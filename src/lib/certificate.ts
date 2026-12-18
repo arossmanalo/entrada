@@ -80,20 +80,25 @@ export async function buildCertificates(people: readonly CertificateInput[], log
     page.drawRectangle({ x: 28, y: 28, width: width - 56, height: height - 56, borderColor: color(person.primary), borderWidth: 3 });
     page.drawRectangle({ x: 40, y: 40, width: width - 80, height: height - 80, borderColor: color(person.accent), borderWidth: 1 });
 
-    let top = height - 96;
+    // Centre the whole block (logo, if any, plus about 290pt of text) on the page.
+    const logoScale = logoImage ? Math.min(72 / logoImage.height, 160 / logoImage.width) : 0;
+    const logoHeight = logoImage ? logoImage.height * logoScale + 16 : 0;
+    let top = (height + 290 + logoHeight) / 2;
     if (logoImage) {
-      const scale = Math.min(72 / logoImage.height, 160 / logoImage.width);
-      const w = logoImage.width * scale;
-      const h = logoImage.height * scale;
-      page.drawImage(logoImage, { x: (width - w) / 2, y: top - h + 24, width: w, height: h });
-      top -= h + 8;
+      const w = logoImage.width * logoScale;
+      const h = logoImage.height * logoScale;
+      page.drawImage(logoImage, { x: (width - w) / 2, y: top - h, width: w, height: h });
+      top -= logoHeight;
     }
     centred(page, 'CERTIFICATE OF ATTENDANCE', bold, 15, top - 20, strong);
     centred(page, 'This certifies that', regular, 15, top - 78, INK);
     centred(page, person.fullName, bold, 44, top - 140, strong);
+    const name = toPdfText(person.fullName);
+    const nameWidth = bold.widthOfTextAtSize(name, fitSize(bold, name, 44, width - 160));
+    const half = Math.max(180, nameWidth / 2 + 20);
     page.drawLine({
-      start: { x: width / 2 - 180, y: top - 156 },
-      end: { x: width / 2 + 180, y: top - 156 },
+      start: { x: width / 2 - half, y: top - 156 },
+      end: { x: width / 2 + half, y: top - 156 },
       thickness: 1,
       color: color(person.accent),
     });
