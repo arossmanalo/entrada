@@ -17,9 +17,11 @@ import { NewEventPage } from './features/events/NewEventPage';
 import { ThemeTab } from './features/events/ThemeTab';
 import { DashboardTab } from './features/dashboard/DashboardTab';
 import { GuestsTab } from './features/guests/GuestsTab';
+import { PrizesTab } from './features/prizes/PrizesTab';
 import { WallPage } from './features/wall/WallPage';
 
 const ScannerTab = lazy(() => import('./features/scanner/ScannerTab').then((m) => ({ default: m.ScannerTab })));
+const StagePage = lazy(() => import('./features/raffle/StagePage').then((m) => ({ default: m.StagePage })));
 const TicketSheetPage = lazy(() =>
   import('./features/tickets/TicketSheetPage').then((m) => ({ default: m.TicketSheetPage })),
 );
@@ -56,6 +58,7 @@ const router = createBrowserRouter([
           { index: true, element: <DetailsTab /> },
           { path: 'theme', element: <ThemeTab /> },
           { path: 'guests', element: <GuestsTab /> },
+          { path: 'prizes', element: <PrizesTab /> },
           { path: 'dashboard', element: <DashboardTab /> },
           {
             path: 'scanner',
@@ -75,6 +78,16 @@ const router = createBrowserRouter([
       <RequireAdmin>
         <Loading>
           <TicketSheetPage />
+        </Loading>
+      </RequireAdmin>
+    ),
+  },
+  {
+    path: '/admin/e/:eventId/stage',
+    element: (
+      <RequireAdmin>
+        <Loading>
+          <StagePage />
         </Loading>
       </RequireAdmin>
     ),

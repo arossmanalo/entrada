@@ -1,0 +1,301 @@
+/* Projector raffle stage. Everything in the event's theme; controls recede during a draw. */
+
+.stage-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--s5);
+}
+
+.stage {
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.stage__controls {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  transition: opacity 200ms var(--ease-out);
+}
+
+.stage__controls--hidden,
+.stage__keys--hidden,
+.stage__winners--hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stage__control-link,
+.stage__icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--ev-border);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ev-text);
+  cursor: pointer;
+}
+
+.stage__icon[aria-pressed='true'] {
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
+}
+
+.stage__select select {
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border: 1px solid var(--ev-border);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ev-text);
+  font-family: var(--ev-font);
+}
+
+.stage__select option {
+  color: #111111;
+  background: #ffffff;
+}
+
+.stage__main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.5vh, 32px);
+  min-height: 0;
+  padding: 0 clamp(16px, 4vw, 64px) clamp(16px, 3vh, 40px);
+}
+
+.stage__prize-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 32px);
+  width: 100%;
+}
+
+.stage__prize-text {
+  display: grid;
+  justify-items: center;
+  gap: var(--s1);
+  min-width: 0;
+  text-align: center;
+}
+
+.stage__eyebrow {
+  font-size: clamp(0.875rem, 1.4vw, 1.25rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ev-text-muted);
+}
+
+.stage__prize {
+  font-size: clamp(2rem, 5vw, 4.5rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.stage__meta {
+  font-size: clamp(1rem, 1.6vw, 1.4rem);
+  color: var(--ev-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage__nav {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border: 1px solid var(--ev-border);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ev-text);
+  cursor: pointer;
+}
+
+.stage__nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.stage__center {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.stage__draw {
+  padding: 0.6em 1.4em;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
+  font-family: var(--ev-font);
+  font-size: clamp(1.75rem, 4vw, 3.5rem);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 150ms var(--ease-out);
+}
+
+.stage__draw:hover {
+  background: var(--ev-primary-hover);
+}
+
+.stage__draw:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.stage :focus-visible {
+  box-shadow: 0 0 0 3px var(--ev-bg), 0 0 0 6px var(--ev-primary);
+}
+
+.stage__error {
+  padding: var(--s2) var(--s4);
+  border-left: 4px solid var(--ev-accent);
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+}
+
+.stage__after {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--s2);
+}
+
+.stage__action {
+  min-height: 48px;
+  padding: 0 var(--s4);
+  border: 1px solid var(--ev-border-strong);
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ev-text);
+  font-family: var(--ev-font);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stage__action--main {
+  background: var(--ev-primary);
+  border-color: var(--ev-primary);
+  color: var(--ev-on-primary);
+}
+
+.stage__keys {
+  font-size: var(--t-sm);
+  color: var(--ev-text-muted);
+  transition: opacity 200ms var(--ease-out);
+}
+
+.stage__winners {
+  width: min(900px, 100%);
+  transition: opacity 200ms var(--ease-out);
+}
+
+.stage__winners h2 {
+  font-size: var(--t-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ev-text-muted);
+  margin-bottom: var(--s2);
+}
+
+.stage__winners ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  font-weight: 600;
+}
+
+.stage__winner--forfeited {
+  text-decoration: line-through;
+  color: var(--ev-text-muted);
+}
+
+/* --- Winner card -------------------------------------------------------- */
+
+.winner-card {
+  display: grid;
+  justify-items: center;
+  gap: clamp(8px, 1.5vh, 16px);
+  max-width: min(1100px, 92vw);
+  padding: clamp(24px, 4vh, 56px) clamp(24px, 5vw, 80px);
+  border-radius: var(--r-md);
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
+  text-align: center;
+  animation: winner-in 350ms var(--ease-out);
+}
+
+@keyframes winner-in {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+}
+
+.winner-card__prize {
+  padding: 4px var(--s3);
+  border-radius: var(--r-sm);
+  background: var(--ev-accent);
+  color: var(--ev-on-accent);
+  font-size: clamp(0.875rem, 1.5vw, 1.25rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.winner-card__name {
+  font-size: clamp(2.5rem, 7.5vw, 7rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+
+.winner-card__group {
+  font-size: clamp(1.1rem, 2.2vw, 2rem);
+  opacity: 0.85;
+}
+
+.winner-card__note {
+  font-size: clamp(1rem, 1.6vw, 1.4rem);
+  font-weight: 600;
+}
+
+.winner-card--forfeited {
+  background: var(--ev-surface);
+  color: var(--ev-on-surface-muted);
+}
+
+.winner-card--forfeited .winner-card__name {
+  text-decoration: line-through;
+}
+
+@media (max-width: 640px) {
+  .stage {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+
+  .stage__nav {
+    width: 44px;
+    height: 44px;
+  }
+}

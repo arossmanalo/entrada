@@ -1,0 +1,39 @@
+.preview-dialog {
+  width: min(1280px, calc(100vw - 2 * var(--s4)));
+  height: min(820px, calc(100dvh - 2 * var(--s4)));
+  overflow: hidden;
+}
+
+.preview-dialog[open] {
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.preview-dialog__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s3) var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+
+.preview-dialog__bar .select {
+  width: auto;
+}
+
+.preview-dialog__note {
+  font-size: var(--t-sm);
+}
+
+.preview-dialog__close {
+  margin-left: auto;
+}
+
+.preview-dialog__stage {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--s5);
+  overflow: hidden;
+}

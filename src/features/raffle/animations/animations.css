@@ -1,0 +1,527 @@
+/* Reveal animations. Colours come from the event theme (--ev-*); motion uses transform and opacity. */
+
+.reveal-area {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 52vh;
+  perspective: 1200px;
+}
+
+/* --- Slot reels --------------------------------------------------------- */
+
+.slot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(8px, 1.5vw, 20px);
+  font-size: clamp(2.25rem, 6.5vw, 6rem);
+  font-weight: 700;
+}
+
+.slot--long {
+  font-size: clamp(1.75rem, 4.2vw, 4rem);
+}
+
+.slot__window {
+  height: 1.25em;
+  max-width: 92vw;
+  overflow: hidden;
+  padding: 0 0.4em;
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
+  box-shadow: inset 0 0 0 2px var(--ev-border-strong);
+  border-radius: var(--r-md);
+}
+
+.slot__strip {
+  display: flex;
+  flex-direction: column;
+  will-change: transform;
+}
+
+.slot__word {
+  display: block;
+  height: 1.25em;
+  line-height: 1.25em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --- Prize wheel -------------------------------------------------------- */
+
+.wheel {
+  width: min(62vh, 86vw);
+}
+
+.wheel__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.wheel__rotor {
+  transform-origin: 0 0;
+}
+
+.wheel__slice path {
+  stroke: var(--ev-bg);
+  stroke-width: 1.2;
+}
+
+.wheel__slice--a path {
+  fill: var(--ev-primary);
+}
+
+.wheel__slice--a text {
+  fill: var(--ev-on-primary);
+}
+
+.wheel__slice--b path {
+  fill: var(--ev-surface);
+}
+
+.wheel__slice--b text {
+  fill: var(--ev-on-surface);
+}
+
+.wheel__slice text {
+  font-size: 8.5px;
+  font-weight: 700;
+  font-family: var(--ev-font);
+}
+
+.wheel__slice--won path {
+  fill: var(--ev-accent);
+}
+
+.wheel__slice--won text {
+  fill: var(--ev-on-accent);
+}
+
+.wheel__hub {
+  fill: var(--ev-bg);
+  stroke: var(--ev-border-strong);
+  stroke-width: 2;
+}
+
+.wheel__pointer {
+  fill: var(--ev-text);
+}
+
+/* --- Raffle drum -------------------------------------------------------- */
+
+.drum {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.drum__body {
+  width: min(46vh, 70vw);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 6px solid var(--ev-primary);
+  background: var(--ev-surface);
+  overflow: hidden;
+  transition: opacity 400ms var(--ease-out);
+}
+
+.drum__body--done {
+  opacity: 0.25;
+}
+
+.drum__rotor {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.drum__stub {
+  position: absolute;
+  padding: 0.25em 0.6em;
+  background: var(--ev-bg);
+  color: var(--ev-text);
+  border: 1px dashed var(--ev-border-strong);
+  border-radius: var(--r-sm);
+  font-size: clamp(0.75rem, 1.4vw, 1.1rem);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.drum__ticket {
+  position: absolute;
+  display: grid;
+  gap: 0.25em;
+  justify-items: center;
+  max-width: 90vw;
+  padding: 0.6em 1.2em;
+  background: var(--ev-accent);
+  color: var(--ev-on-accent);
+  border: 2px dashed var(--ev-on-accent);
+  border-radius: var(--r-md);
+  transform-origin: 50% 0;
+}
+
+.drum__ticket-label {
+  font-size: clamp(0.875rem, 1.6vw, 1.25rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.drum__ticket-name {
+  font-size: clamp(2rem, 6vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.05;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* --- Split-flap board --------------------------------------------------- */
+
+.flap {
+  display: grid;
+  gap: clamp(4px, 0.8vw, 10px);
+  justify-items: center;
+}
+
+.flap__row {
+  display: flex;
+  gap: clamp(2px, 0.4vw, 6px);
+}
+
+.flap__cell {
+  display: grid;
+  place-items: center;
+  width: clamp(1rem, 4.6vw, 4.2rem);
+  height: clamp(1.5rem, 6.6vw, 6rem);
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
+  border-radius: var(--r-sm);
+  font-size: clamp(0.95rem, 4.4vw, 4rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  overflow: hidden;
+  box-shadow: inset 0 -1px 0 var(--ev-border), inset 0 50% 0 transparent;
+  position: relative;
+}
+
+.flap__cell::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--ev-bg);
+}
+
+.flap__cell--blank {
+  background: transparent;
+}
+
+.flap__cell--blank::after {
+  display: none;
+}
+
+.flap__char {
+  display: block;
+  animation: flap-flip 90ms ease-out;
+  transform-origin: 50% 50%;
+}
+
+@keyframes flap-flip {
+  from {
+    transform: rotateX(-80deg);
+    opacity: 0.4;
+  }
+}
+
+/* --- Elimination grid --------------------------------------------------- */
+
+.elim {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+  gap: clamp(6px, 1vw, 12px);
+  width: min(1100px, 92vw);
+}
+
+.elim__name {
+  padding: 0.5em 0.75em;
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
+  border-radius: var(--r-sm);
+  font-size: clamp(0.95rem, 1.7vw, 1.4rem);
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    opacity 250ms var(--ease-out),
+    transform 250ms var(--ease-out);
+}
+
+.elim__name--out {
+  opacity: 0.1;
+  transform: scale(0.92);
+}
+
+.elim__name--won {
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
+  transform: scale(1.12);
+}
+
+/* --- Card shuffle ------------------------------------------------------- */
+
+.cards {
+  --card-w: clamp(5.5rem, 15vw, 13rem);
+  --card-gap: clamp(8px, 1.4vw, 20px);
+  position: relative;
+  width: 100%;
+  height: calc(var(--card-w) * 1.4);
+}
+
+.cards__card {
+  position: absolute;
+  left: calc(50% - var(--card-w) / 2);
+  top: 0;
+  width: var(--card-w);
+  height: calc(var(--card-w) * 1.4);
+  transition:
+    translate 340ms cubic-bezier(0.3, 0.7, 0.3, 1),
+    opacity 300ms var(--ease-out),
+    transform 400ms var(--ease-out);
+}
+
+.cards__inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 700ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.cards__back,
+.cards__front {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-md);
+  backface-visibility: hidden;
+}
+
+.cards__back {
+  background:
+    repeating-linear-gradient(45deg, transparent 0 8px, var(--ev-primary-hover) 8px 10px),
+    var(--ev-primary);
+  border: 4px solid var(--ev-surface);
+}
+
+.cards__front {
+  display: grid;
+  place-items: center;
+  padding: 0.75em;
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
+  border: 4px solid var(--ev-accent);
+  transform: rotateY(180deg);
+  font-size: clamp(0.7rem, calc(var(--card-w) * 0.14), 2rem);
+  font-weight: 700;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.cards__card--pick {
+  z-index: 2;
+  transform: scale(1.5) translateY(6%);
+}
+
+.cards__card--pick .cards__inner {
+  transform: rotateY(180deg);
+}
+
+.cards__card--rest {
+  opacity: 0.15;
+}
+
+/* Narrow screens: bigger cards so the winner's name fits; the outer cards run off the sides. */
+@media (max-width: 560px) {
+  .cards {
+    --card-w: 22vw;
+    --card-gap: 2vw;
+    overflow-x: clip;
+  }
+
+  .cards__front {
+    padding: 0.35em;
+  }
+}
+
+/* --- Lotto balls -------------------------------------------------------- */
+
+.lotto {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
+
+.lotto__chamber {
+  width: min(48vh, 76vw);
+  aspect-ratio: 1;
+  transition: opacity 400ms var(--ease-out);
+}
+
+.lotto__chamber--done {
+  opacity: 0.2;
+}
+
+.lotto__result {
+  position: absolute;
+  display: grid;
+  justify-items: center;
+  gap: var(--s4);
+}
+
+.lotto__ball {
+  display: grid;
+  place-items: center;
+  width: clamp(7rem, 18vh, 12rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ev-accent);
+  color: var(--ev-on-accent);
+  font-size: clamp(3rem, 9vh, 6rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  animation: lotto-roll 700ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes lotto-roll {
+  from {
+    transform: translateX(40vw) rotate(540deg);
+  }
+}
+
+.lotto__name {
+  font-size: clamp(2rem, 5.5vw, 5rem);
+  font-weight: 700;
+  text-align: center;
+  animation: reveal-fade 400ms var(--ease-out);
+}
+
+/* --- Typewriter --------------------------------------------------------- */
+
+.type {
+  display: grid;
+  gap: var(--s4);
+  justify-items: center;
+  width: min(1200px, 92vw);
+}
+
+.type__label {
+  font-size: clamp(1rem, 2vw, 1.6rem);
+  color: var(--ev-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.type__line {
+  min-height: 1.2em;
+  font-size: clamp(2.25rem, 6.5vw, 6rem);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  color: var(--ev-text-muted);
+}
+
+.type__line--typing {
+  color: var(--ev-text);
+}
+
+.type__caret {
+  display: inline-block;
+  width: 0.08em;
+  height: 0.9em;
+  margin-left: 0.06em;
+  vertical-align: -0.08em;
+  background: var(--ev-primary);
+  animation: caret-blink 900ms steps(1) infinite;
+}
+
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* --- Scratch card ------------------------------------------------------- */
+
+.scratch {
+  display: grid;
+  gap: var(--s3);
+  justify-items: center;
+}
+
+.scratch__card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(900px, 88vw);
+  height: clamp(9rem, 26vh, 16rem);
+  padding: 0 1em;
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.scratch__name {
+  font-size: clamp(2rem, 6vw, 5.5rem);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.scratch__foil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  transition: opacity 500ms var(--ease-out);
+}
+
+.scratch__foil--gone {
+  opacity: 0;
+}
+
+.scratch__hint {
+  min-height: 1.5em;
+  color: var(--ev-text-muted);
+}
+
+/* --- Reduced motion fallback ------------------------------------------- */
+
+.fade-reveal span {
+  display: block;
+  font-size: clamp(2.5rem, 7vw, 6.5rem);
+  font-weight: 700;
+  text-align: center;
+  animation: reveal-fade 600ms var(--ease-out);
+}
+
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+  }
+}
