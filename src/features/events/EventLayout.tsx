@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 import { Link, NavLink, Outlet, useParams } from 'react-router';
-import { ArrowLeft, ExternalLink, Presentation, QrCode } from 'lucide-react';
+import { ArrowLeft, ExternalLink, Printer, Presentation, QrCode } from 'lucide-react';
 import { getEvent } from '../../api/events';
 import type { EventRow } from '../../api/types';
 import { useResource } from '../../hooks/useResource';
@@ -62,6 +62,10 @@ export function EventLayout() {
           <a className="btn btn--small" href={`/e/${current.slug}`} target="_blank" rel="noreferrer">
             <QrCode size={16} aria-hidden="true" />
             Check-in page
+          </a>
+          <a className="btn btn--small" href={`/admin/e/${current.id}/qr`} target="_blank" rel="noreferrer">
+            <Printer size={16} aria-hidden="true" />
+            Event QR sign
           </a>
           <a className="btn btn--small" href={`/e/${current.slug}/wall`} target="_blank" rel="noreferrer">
             <ExternalLink size={16} aria-hidden="true" />

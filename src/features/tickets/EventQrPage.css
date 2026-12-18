@@ -1,0 +1,132 @@
+.event-qr__toolbar {
+  display: grid;
+  gap: var(--s2);
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: var(--s5) var(--s4);
+}
+
+.event-qr__toolbar h1 {
+  font-size: var(--t-xl);
+}
+
+.event-qr__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+.event-qr {
+  min-height: 0;
+  padding: 0 var(--s4) var(--s6);
+  background: transparent;
+}
+
+/* A4 proportions on screen, so what you see is what prints. */
+.event-qr__sign {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--s5);
+  width: min(100%, 44rem);
+  aspect-ratio: 210 / 297;
+  margin: 0 auto;
+  padding: var(--s7) var(--s5);
+  background: var(--ev-bg);
+  color: var(--ev-text);
+  border-top: 12px solid var(--ev-primary);
+  text-align: center;
+}
+
+.event-qr__head {
+  display: grid;
+  justify-items: center;
+  gap: var(--s1);
+}
+
+.event-qr__logo {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+  margin-bottom: var(--s2);
+}
+
+.event-qr__event {
+  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.event-qr__date {
+  color: var(--ev-text-muted);
+}
+
+.event-qr__title {
+  font-size: clamp(2rem, 8vw, 4rem);
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+/* Scanners need dark on light with a quiet margin, whatever the event colours. */
+.event-qr__code {
+  padding: var(--s3);
+  background: #ffffff;
+}
+
+.event-qr__code img {
+  display: block;
+  width: min(64vw, 320px);
+  height: auto;
+}
+
+.event-qr__url {
+  font-size: var(--t-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  body {
+    background: #ffffff;
+  }
+
+  .event-qr__toolbar {
+    display: none;
+  }
+
+  .event-qr {
+    padding: 0;
+  }
+
+  .event-qr__sign {
+    width: 210mm;
+    height: 297mm;
+    aspect-ratio: auto;
+    padding: 24mm 18mm;
+    gap: 10mm;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .event-qr__event {
+    font-size: 30pt;
+  }
+
+  .event-qr__title {
+    font-size: 54pt;
+  }
+
+  .event-qr__code img {
+    width: 120mm;
+  }
+
+  .event-qr__url {
+    font-size: 16pt;
+  }
+}

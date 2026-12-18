@@ -22,6 +22,9 @@ import { PrizesTab } from './features/prizes/PrizesTab';
 import { WallPage } from './features/wall/WallPage';
 
 const ScannerTab = lazy(() => import('./features/scanner/ScannerTab').then((m) => ({ default: m.ScannerTab })));
+const EventQrPage = lazy(() =>
+  import('./features/tickets/EventQrPage').then((m) => ({ default: m.EventQrPage })),
+);
 const StagePage = lazy(() => import('./features/raffle/StagePage').then((m) => ({ default: m.StagePage })));
 const TicketSheetPage = lazy(() =>
   import('./features/tickets/TicketSheetPage').then((m) => ({ default: m.TicketSheetPage })),
@@ -80,6 +83,16 @@ const router = createBrowserRouter([
       <RequireAdmin>
         <Loading>
           <TicketSheetPage />
+        </Loading>
+      </RequireAdmin>
+    ),
+  },
+  {
+    path: '/admin/e/:eventId/qr',
+    element: (
+      <RequireAdmin>
+        <Loading>
+          <EventQrPage />
         </Loading>
       </RequireAdmin>
     ),
