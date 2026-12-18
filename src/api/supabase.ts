@@ -5,7 +5,9 @@ function envString(value: unknown): string {
 }
 
 const url = envString(import.meta.env.VITE_SUPABASE_URL);
-const anonKey = envString(import.meta.env.VITE_SUPABASE_ANON_KEY);
+// Supabase now calls the browser key "publishable"; older projects call it "anon".
+const anonKey =
+  envString(import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY) || envString(import.meta.env.VITE_SUPABASE_ANON_KEY);
 
 export const supabaseConfigured = url.startsWith('http') && anonKey.length > 0;
 

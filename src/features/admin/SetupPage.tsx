@@ -10,7 +10,7 @@ export function SetupPage() {
           Run <code>supabase/migrations/0001_init.sql</code> in the project’s SQL editor.
         </li>
         <li>
-          Copy <code>.env.example</code> to <code>.env</code> and fill in the project URL and anon key (Project
+          Copy <code>.env.example</code> to <code>.env</code> and fill in the project URL and publishable key (Project
           Settings → API).
         </li>
         <li>Restart the dev server.</li>
