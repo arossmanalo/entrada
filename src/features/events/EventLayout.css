@@ -59,6 +59,20 @@
   color: var(--ink-1);
 }
 
+.event-tabs__tab--group {
+  position: relative;
+  margin-left: var(--s3);
+}
+
+.event-tabs__tab--group::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--s2));
+  top: 30%;
+  bottom: 30%;
+  border-left: 1px solid var(--line);
+}
+
 .event-tabs__tab--on {
   color: var(--ink-1);
   border-bottom-color: var(--accent);

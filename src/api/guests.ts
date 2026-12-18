@@ -1,4 +1,5 @@
 import type { ImportedGuest } from '../lib/import/mapColumns';
+import { obj, str, strOrNull } from './parse';
 import { fetchAllPages, supabase, unwrap } from './supabase';
 import { parseGuest, type GuestRow, type GuestSource } from './types';
 
@@ -23,13 +24,15 @@ export async function addGuest(eventId: string, guest: NewGuest, source: GuestSo
 }
 
 /** Insert in chunks so a large list never hits request size limits. Returns how many were added. */
+/** Inserts the guests and returns the new rows' ids with their names and emails. */
 export async function importGuests(
   eventId: string,
   guests: readonly ImportedGuest[],
   onProgress?: (done: number) => void,
-): Promise<number> {
+): Promise<{ id: string; fullName: string; email: string | null }[]> {
   const chunkSize = 500;
   let done = 0;
+  const inserted: { id: string; fullName: string; email: string | null }[] = [];
   for (let start = 0; start < guests.length; start += chunkSize) {
     const rows = guests.slice(start, start + chunkSize).map((guest) => ({
       event_id: eventId,
@@ -38,11 +41,14 @@ export async function importGuests(
       group_label: guest.groupLabel,
       source: 'imported' as const,
     }));
-    unwrap(await supabase.from('guests').insert(rows));
+    for (const row of unwrap(await supabase.from('guests').insert(rows).select('id, full_name, email')) ?? []) {
+      const o = obj(row, 'imported guest');
+      inserted.push({ id: str(o, 'id'), fullName: str(o, 'full_name'), email: strOrNull(o, 'email') });
+    }
     done += rows.length;
     onProgress?.(done);
   }
-  return done;
+  return inserted;
 }
 
 export async function updateGuest(id: string, guest: NewGuest): Promise<void> {

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Check } from 'lucide-react';
 import { errorMessage } from '../../api/errors';
+import { getHubBingo, getHubExtras } from '../../api/extras';
 import { castVote, getHubQuiz, getHubState, type HubPoll } from '../../api/hub';
 import { useResource } from '../../hooks/useResource';
 import { useWallPing } from '../../hooks/useWallPing';
@@ -9,11 +10,13 @@ import { ticketPath } from '../../lib/tickets';
 import { PublicMessage, PublicShell } from '../checkin/PublicShell';
 import { forgetTicket, rememberedTicket } from '../checkin/rememberedTicket';
 import { usePublicEvent } from '../checkin/usePublicEvent';
+import { BingoCard } from './BingoCard';
+import { CertificateDownload, PhotoShare, SeatAndTeam, SurveyForm } from './ExtrasSections';
 import { QnaSection } from './QnaSection';
 import { QuizCard } from './QuizCard';
 import './HubPage.css';
 
-const PINGS = ['poll', 'wall_mode', 'qna', 'quiz'];
+const PINGS = ['poll', 'wall_mode', 'qna', 'quiz', 'bingo', 'teams', 'photos'];
 /** Pings are the fast path; this covers missed messages. */
 const RESYNC_MS = 30_000;
 /** A timed quiz question can't wait 30 seconds for a missed ping. */
@@ -101,14 +104,33 @@ export function HubPage() {
   const reloadQuiz = quiz.reload;
   const quizLive = quiz.data?.kind === 'live';
 
+  const loadExtras = useCallback(async () => (token ? getHubExtras(slug, token) : null), [slug, token]);
+  const extras = useResource(loadExtras);
+  const reloadExtras = extras.reload;
+  const loadBingo = useCallback(async () => (token ? getHubBingo(slug, token) : null), [slug, token]);
+  const bingo = useResource(loadBingo);
+  const reloadBingo = bingo.reload;
+  const bingoLive = bingo.data?.status === 'live';
+
   useWallPing(slug, PINGS, (kinds) => {
     if (kinds.has('quiz')) void reloadQuiz();
+    if (kinds.has('bingo')) void reloadBingo();
+    if (kinds.has('teams') || kinds.has('photos')) void reloadExtras();
     if (kinds.has('poll') || kinds.has('wall_mode') || kinds.has('qna')) void reload();
   });
   useEffect(() => {
-    const timer = setInterval(() => void reload(), RESYNC_MS);
+    const timer = setInterval(() => {
+      void reload();
+      void reloadExtras();
+      void reloadBingo();
+    }, RESYNC_MS);
     return () => clearInterval(timer);
-  }, [reload]);
+  }, [reload, reloadExtras, reloadBingo]);
+  useEffect(() => {
+    if (!bingoLive) return;
+    const timer = setInterval(() => void reloadBingo(), QUIZ_RESYNC_MS);
+    return () => clearInterval(timer);
+  }, [bingoLive, reloadBingo]);
   useEffect(() => {
     if (!quizLive) return;
     const timer = setInterval(() => void reloadQuiz(), QUIZ_RESYNC_MS);
@@ -120,10 +142,12 @@ export function HubPage() {
       if (document.visibilityState !== 'visible') return;
       void reload();
       void reloadQuiz();
+      void reloadExtras();
+      void reloadBingo();
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
-  }, [reload, reloadQuiz]);
+  }, [reload, reloadQuiz, reloadExtras, reloadBingo]);
 
   if (event.data === null) {
     if (event.status === 'loading') return <PublicMessage title="Loading…" />;
@@ -186,17 +210,33 @@ export function HubPage() {
         </section>
       );
     }
+    const more = extras.data;
     if (state.eventStatus === 'closed') {
       return (
-        <section className="public__panel">
-          <h2>Thanks for coming, {state.firstName}</h2>
-          <p>The event has ended.</p>
-        </section>
+        <>
+          <section className="public__panel">
+            <h2>Thanks for coming, {state.firstName}</h2>
+            <p>The event has ended.</p>
+          </section>
+          {more?.survey ? <SurveyForm survey={more.survey} slug={slug} token={token} onSaved={() => void reloadExtras()} /> : null}
+          {more ? <CertificateDownload extras={more} /> : null}
+        </>
       );
     }
+    const nothingOpen =
+      state.polls.length === 0 &&
+      state.qna.status === 'off' &&
+      !quiz.data &&
+      !bingo.data &&
+      more?.photos.status !== 'open' &&
+      !more?.survey;
     return (
       <>
         <p className="hub__greeting">Hi {state.firstName}. Anything the host opens appears here.</p>
+        {more ? <SeatAndTeam extras={more} /> : null}
+        {bingo.data ? (
+          <BingoCard bingo={bingo.data} slug={slug} token={token} onClaimed={() => void reloadBingo()} />
+        ) : null}
         {quiz.data ? (
           <QuizCard quiz={quiz.data} slug={slug} token={token} onAnswered={() => void reloadQuiz()} />
         ) : null}
@@ -206,7 +246,12 @@ export function HubPage() {
         {state.qna.status !== 'off' ? (
           <QnaSection qna={state.qna} slug={slug} token={token} onChanged={() => void reload()} />
         ) : null}
-        {state.polls.length === 0 && state.qna.status === 'off' && !quiz.data ? (
+        {more && more.photos.status === 'open' ? (
+          <PhotoShare extras={more} slug={slug} token={token} onChanged={() => void reloadExtras()} />
+        ) : null}
+        {more?.survey ? <SurveyForm survey={more.survey} slug={slug} token={token} onSaved={() => void reloadExtras()} /> : null}
+        {more ? <CertificateDownload extras={more} /> : null}
+        {nothingOpen ? (
           <section className="public__panel" aria-live="polite">
             <h2>Nothing open right now</h2>
             <p>Keep this page open. Polls and questions show up here as soon as the host starts them.</p>

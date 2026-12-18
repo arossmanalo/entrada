@@ -1,0 +1,87 @@
+.bingo {
+  display: grid;
+  gap: var(--s5);
+}
+
+.bingo-host {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s5);
+  border: 2px solid var(--accent);
+  border-radius: var(--r-md);
+}
+
+.bingo-host__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.bingo-host__call {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s4);
+}
+
+.bingo-host__last {
+  min-width: 6ch;
+  font-size: var(--t-2xl);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.bingo-host__button {
+  min-height: 52px;
+  padding-inline: var(--s5);
+}
+
+.bingo-host__winners {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding-left: var(--s5);
+}
+
+.bingo__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s2);
+}
+
+.bingo__add .field {
+  flex: 1 1 16rem;
+  max-width: 28rem;
+}
+
+.bingo__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.bingo__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.bingo__row h3 {
+  font-size: var(--t-lg);
+  margin-bottom: var(--s1);
+  overflow-wrap: anywhere;
+}
+
+.bingo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}

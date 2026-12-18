@@ -13,6 +13,7 @@ import {
   type PollRow,
   type PollStatus,
   type WallSetting,
+  WALL_MODE_TEXT,
 } from '../../api/polls';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useResource } from '../../hooks/useResource';
@@ -131,12 +132,8 @@ export function PollsTab({ kind }: { kind: PollKind }) {
             The welcome wall shows{' '}
             {wallPoll ? (
               <strong>“{wallPoll.question}”</strong>
-            ) : wall.mode === 'questions' ? (
-              'the top questions'
-            ) : wall.mode === 'quiz' ? (
-              'the quiz'
             ) : (
-              'the arrivals'
+              WALL_MODE_TEXT[wall.mode]
             )}
             .
             {wall.mode !== 'welcome' ? (

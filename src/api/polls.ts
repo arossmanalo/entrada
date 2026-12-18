@@ -29,7 +29,20 @@ export interface PollVoteRow {
   optionId: string;
 }
 
-export const WALL_MODES = ['welcome', 'poll', 'questions', 'quiz'] as const;
+export const WALL_MODES = ['welcome', 'poll', 'questions', 'quiz', 'bingo', 'teams', 'pick', 'timer', 'photos'] as const;
+
+/** What the wall is showing, in words, for the admin screens. */
+export const WALL_MODE_TEXT: Record<(typeof WALL_MODES)[number], string> = {
+  welcome: 'the arrivals',
+  poll: 'a poll',
+  questions: 'the top questions',
+  quiz: 'the quiz',
+  bingo: 'bingo',
+  teams: 'the teams',
+  pick: 'the picker',
+  timer: 'the timer',
+  photos: 'the photo wall',
+};
 
 export interface WallSetting {
   mode: (typeof WALL_MODES)[number];

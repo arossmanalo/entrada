@@ -389,3 +389,174 @@
   place-items: center;
   min-height: 0;
 }
+
+/* --- Full-screen modes: teams, picker, timer, photos ------------------- */
+
+.wall__full {
+  grid-area: poll;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vh, 28px);
+  min-height: 0;
+}
+
+.wall__teams-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: clamp(12px, 2vw, 32px);
+  min-height: 0;
+  overflow: hidden;
+}
+
+.wall__team {
+  padding: clamp(14px, 1.6vw, 28px);
+  border-radius: var(--r-md);
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
+  animation: wall-team-in 250ms var(--ease-out) both;
+}
+
+@keyframes wall-team-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.wall__team-name {
+  font-size: clamp(1.25rem, 2.2vw, 2.25rem);
+  margin-bottom: var(--s2);
+}
+
+.wall__team-members {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: clamp(1rem, 1.5vw, 1.6rem);
+}
+
+.wall__timer {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.wall__timer-digits {
+  font-size: clamp(5rem, 22vw, 22rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  color: var(--ev-primary);
+}
+
+.wall__timer-label {
+  font-size: clamp(1.5rem, 3.5vw, 3.5rem);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.wall__sound {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 var(--s4);
+  border: 1px solid var(--ev-border-strong);
+  border-radius: var(--r-md);
+  background: transparent;
+  color: var(--ev-text-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+.wall__sound:focus-visible {
+  outline: 3px solid var(--ev-primary);
+  outline-offset: 2px;
+}
+
+.wall__photos {
+  align-items: center;
+}
+
+.wall__photo {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s3);
+  animation: wall-photo-in 250ms var(--ease-out);
+}
+
+@keyframes wall-photo-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.wall__photo img {
+  flex: 1;
+  min-height: 0;
+  max-width: 100%;
+  object-fit: contain;
+  border-radius: var(--r-md);
+}
+
+.wall__photo figcaption {
+  font-size: clamp(1.25rem, 2.4vw, 2.4rem);
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* --- Bingo ---------------------------------------------------------------- */
+
+.wall__bingo-last {
+  font-size: clamp(4rem, 10vw, 10rem);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--ev-on-surface);
+}
+
+.wall__bingo-board {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 3px;
+  table-layout: fixed;
+  font-variant-numeric: tabular-nums;
+}
+
+.wall__bingo-board th {
+  width: 2.2em;
+  font-size: clamp(1rem, 1.6vw, 1.6rem);
+  text-align: left;
+}
+
+.wall__bingo-cell {
+  padding: clamp(2px, 0.5vh, 8px) 0;
+  border-radius: var(--r-sm);
+  text-align: center;
+  font-size: clamp(0.75rem, 1.1vw, 1.25rem);
+  color: var(--ev-on-surface-muted);
+  opacity: 0.55;
+}
+
+.wall__bingo-cell--called {
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
+  font-weight: 700;
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall__team,
+  .wall__photo {
+    animation: none;
+  }
+}

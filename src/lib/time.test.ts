@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isValidTimeZone, utcIsoToZonedLocal, zonedLocalToUtcIso } from './time';
+import { isValidTimeZone, utcIsoToZonedLocal, zonedLocalToUtcIso, formatDuration } from './time';
 
 describe('zoned time conversion', () => {
   it('converts Manila local time (UTC+8, no DST)', () => {
@@ -28,5 +28,11 @@ describe('zoned time conversion', () => {
   it('validates time zones', () => {
     expect(isValidTimeZone('Asia/Manila')).toBe(true);
     expect(isValidTimeZone('Mars/Olympus')).toBe(false);
+  });
+});
+
+describe('formatDuration', () => {
+  it('shows minutes and seconds, adding hours when needed', () => {
+    expect([0, 5, 75, 600, 3725, -3].map(formatDuration)).toEqual(['0:00', '0:05', '1:15', '10:00', '1:02:05', '0:00']);
   });
 });

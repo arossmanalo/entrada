@@ -1,6 +1,6 @@
 import { cleanName, normalizeName } from '../names/normalize';
 
-export type GuestField = 'fullName' | 'firstName' | 'lastName' | 'email' | 'group';
+export type GuestField = 'fullName' | 'firstName' | 'lastName' | 'email' | 'group' | 'table';
 
 export type ColumnMapping = Partial<Record<GuestField, string>>;
 
@@ -8,6 +8,8 @@ export interface ImportedGuest {
   fullName: string;
   email: string | null;
   groupLabel: string | null;
+  /** Table name for seating, if the file has one. */
+  table: string | null;
 }
 
 export interface SkippedRow {
@@ -22,6 +24,7 @@ export interface ImportResult {
 }
 
 export const MAX_NAME_LENGTH = 120;
+export const MAX_TABLE_LENGTH = 60;
 
 const HEADER_HINTS: Record<GuestField, string[]> = {
   fullName: ['full name', 'fullname', 'name', 'guest', 'guest name', 'attendee', 'participant', 'pangalan'],
@@ -29,6 +32,7 @@ const HEADER_HINTS: Record<GuestField, string[]> = {
   lastName: ['last name', 'lastname', 'surname', 'family name', 'last'],
   email: ['email', 'e-mail', 'email address'],
   group: ['group', 'department', 'dept', 'section', 'team', 'company', 'organization', 'ticket type', 'category', 'class'],
+  table: ['table', 'table no', 'table number', 'table name', 'table #', 'seat', 'seating', 'mesa'],
 };
 
 function headerKey(header: string): string {
@@ -80,6 +84,7 @@ export function rowsToGuests(rows: readonly Record<string, unknown>[], mapping: 
     );
     const rawEmail = cell(row, mapping.email);
     const groupLabel = cell(row, mapping.group) || null;
+    const table = cell(row, mapping.table).replace(/\s+/g, ' ').slice(0, MAX_TABLE_LENGTH).trim() || null;
 
     if (!fullName) {
       const isBlankRow = Object.values(row).every((value) => String(value ?? '').trim() === '');
@@ -97,7 +102,7 @@ export function rowsToGuests(rows: readonly Record<string, unknown>[], mapping: 
       return;
     }
     seen.add(key);
-    guests.push({ fullName, email, groupLabel });
+    guests.push({ fullName, email, groupLabel, table });
   });
 
   return { guests, skipped };

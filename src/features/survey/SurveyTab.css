@@ -1,0 +1,131 @@
+.survey {
+  display: grid;
+  gap: var(--s6);
+}
+
+.survey__status {
+  margin: 0 0 var(--s2);
+  padding: 0;
+  border: 0;
+}
+
+.survey__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s4);
+  margin-top: var(--s2);
+}
+
+.survey__choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  max-width: 16rem;
+  cursor: pointer;
+}
+
+.survey__choice input {
+  width: 20px;
+  height: 20px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.survey__choice > span {
+  display: grid;
+}
+
+.survey__hint {
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+}
+
+.survey__questions {
+  display: grid;
+  gap: var(--s4);
+  margin: 0 0 var(--s4);
+  padding: 0;
+  list-style: none;
+}
+
+.survey__question {
+  display: grid;
+  gap: var(--s2);
+  padding-bottom: var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+
+.survey__question-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s2);
+}
+
+.survey__question-head h3 {
+  font-size: var(--t-md);
+  overflow-wrap: anywhere;
+}
+
+.survey__bars {
+  display: grid;
+  gap: var(--s1);
+  max-width: 32rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.survey__bar-row {
+  display: grid;
+  grid-template-columns: 1.5rem 1fr 6rem;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-sm);
+}
+
+.survey__bar {
+  height: 10px;
+  border-radius: 4px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.survey__fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.survey__comments {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding-left: var(--s5);
+  overflow-wrap: anywhere;
+}
+
+.survey__add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s3);
+}
+
+.survey__add .field {
+  flex: 1 1 18rem;
+  max-width: 30rem;
+}
+
+.survey__add .survey__kind {
+  flex: 0 0 11rem;
+}
+
+.survey__suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s1);
+  margin-top: var(--s2);
+}

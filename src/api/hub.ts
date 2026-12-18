@@ -1,4 +1,5 @@
 import { isMissingSchema } from './errors';
+import { EXTRA_WALL_MODES, parseWallExtra, type WallExtra } from './extras';
 import { numOrNull, textList } from './quiz';
 import { DataShapeError, arr, bool, num, obj, oneOf, str, strOrNull } from './parse';
 import { supabase, unwrap } from './supabase';
@@ -218,6 +219,7 @@ export type WallQuiz =
   | { kind: 'finished'; title: string; leaderboard: { name: string; score: number; rank: number }[] };
 
 export type WallState =
+  | { mode: 'extra'; extra: WallExtra }
   | { mode: 'welcome' }
   | { mode: 'poll'; poll: WallPoll }
   | { mode: 'questions'; questions: WallQuestion[] }
@@ -263,8 +265,11 @@ export async function getWallState(slug: string): Promise<WallState> {
   const data: unknown = unwrap(result);
   if (data === null) return { mode: 'welcome' };
   const o = obj(data, 'wall');
-  const mode = oneOf(o, 'mode', ['welcome', 'poll', 'questions', 'quiz'] as const);
+  const mode = oneOf(o, 'mode', ['welcome', 'poll', 'questions', 'quiz', ...EXTRA_WALL_MODES] as const);
   if (mode === 'welcome') return { mode: 'welcome' };
+  if (mode === 'bingo' || mode === 'teams' || mode === 'pick' || mode === 'timer' || mode === 'photos') {
+    return { mode: 'extra', extra: parseWallExtra(mode, o.extra) };
+  }
   if (mode === 'quiz') return { mode: 'quiz', quiz: parseWallQuiz(o.quiz) };
   if (mode === 'questions') {
     return {

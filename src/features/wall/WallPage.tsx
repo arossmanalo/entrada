@@ -7,6 +7,7 @@ import { ordinal } from '../../lib/ordinal';
 import { resolveAnimation, SHUFFLE } from '../../lib/raffle/animationChoice';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
+import { isFullScreenExtra, WallExtraView } from './WallExtras';
 import { getPublicEvent, getRecentArrivals } from '../../api/public';
 import { assetUrl } from '../../api/storage';
 import { EventThemeScope } from '../../components/EventThemeScope';
@@ -18,7 +19,7 @@ import { percent } from '../../lib/stats';
 import './WallPage.css';
 
 const SHOWN = 10;
-const PINGS = ['check_in', 'poll', 'poll_vote', 'wall_mode', 'qna', 'quiz', 'quiz_answer'];
+const PINGS = ['check_in', 'poll', 'poll_vote', 'wall_mode', 'qna', 'quiz', 'quiz_answer', 'bingo', 'teams', 'pick', 'timer', 'photos'];
 /** The ping is the fast path; this resync covers missed messages and reconnects. */
 const RESYNC_MS = 30_000;
 
@@ -248,7 +249,8 @@ export function WallPage() {
       className={
         wall.mode === 'welcome'
           ? 'wall'
-          : wall.mode === 'poll' && wall.poll.kind === 'award' && wall.poll.revealedAt
+          : (wall.mode === 'poll' && wall.poll.kind === 'award' && wall.poll.revealedAt) ||
+              (wall.mode === 'extra' && isFullScreenExtra(wall.extra))
             ? 'wall wall--reveal'
             : 'wall wall--poll'
       }
@@ -261,6 +263,7 @@ export function WallPage() {
       {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={`${checkInUrl}/me`} /> : null}
       {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={`${checkInUrl}/me`} /> : null}
       {wall.mode === 'quiz' ? <QuizWall quiz={wall.quiz} hubUrl={`${checkInUrl}/me`} /> : null}
+      {wall.mode === 'extra' ? <WallExtraView extra={wall.extra} hubUrl={`${checkInUrl}/me`} /> : null}
 
       <section className="wall__count" aria-live="polite">
         <span className="wall__number">{count.toLocaleString('en-PH')}</span>

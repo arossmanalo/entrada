@@ -23,8 +23,17 @@ describe('rowsToGuests', () => {
       [{ Name: '  Ana  Cruz ', Email: 'ANA@x.com', Dept: 'IT' }],
       { fullName: 'Name', email: 'Email', group: 'Dept' },
     );
-    expect(result.guests).toEqual([{ fullName: 'Ana Cruz', email: 'ana@x.com', groupLabel: 'IT' }]);
+    expect(result.guests).toEqual([{ fullName: 'Ana Cruz', email: 'ana@x.com', groupLabel: 'IT', table: null }]);
     expect(result.skipped).toEqual([]);
+  });
+
+  it('reads a table column, tidying spaces', () => {
+    const result = rowsToGuests([{ Name: 'Ana', Table: '  Table   3 ' }, { Name: 'Ben', Table: '' }], {
+      fullName: 'Name',
+      table: 'Table',
+    });
+    expect(result.guests.map((guest) => guest.table)).toEqual(['Table 3', null]);
+    expect(guessMapping(['Name', 'Table No.']).table).toBe('Table No.');
   });
 
   it('joins first and last name columns', () => {

@@ -1,0 +1,64 @@
+.seating {
+  display: grid;
+  gap: var(--s5);
+}
+
+.seating__add,
+.seating__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s3);
+  margin-bottom: var(--s3);
+}
+
+.seating__add .field,
+.seating__filters .field {
+  flex: 1 1 14rem;
+  max-width: 22rem;
+}
+
+.seating__add .seating__capacity-field {
+  flex: 0 0 9rem;
+}
+
+.seating__tables {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.seating__table {
+  display: grid;
+  grid-template-columns: minmax(10rem, 18rem) 6.5rem 1fr auto;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.seating__count {
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.seating__count--over {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.seating__row-actions {
+  display: flex;
+  gap: var(--s1);
+}
+
+.seating__guests .select {
+  min-width: 10rem;
+}
+
+@media (max-width: 640px) {
+  .seating__table {
+    grid-template-columns: 1fr 6rem;
+  }
+}

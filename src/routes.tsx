@@ -22,6 +22,12 @@ import { PrizesTab } from './features/prizes/PrizesTab';
 import { PollsTab } from './features/polls/PollsTab';
 import { QuestionsTab } from './features/questions/QuestionsTab';
 import { QuizzesTab } from './features/quiz/QuizzesTab';
+import { BingoTab } from './features/bingo/BingoTab';
+import { PhotosTab } from './features/photos/PhotosTab';
+import { ReportPage } from './features/report/ReportPage';
+import { SeatingTab } from './features/seating/SeatingTab';
+import { SurveyTab } from './features/survey/SurveyTab';
+import { ToolsTab } from './features/tools/ToolsTab';
 import { HubPage } from './features/hub/HubPage';
 import { WallPage } from './features/wall/WallPage';
 
@@ -71,6 +77,11 @@ const router = createBrowserRouter([
           { path: 'awards', element: <PollsTab kind="award" /> },
           { path: 'questions', element: <QuestionsTab /> },
           { path: 'quiz', element: <QuizzesTab /> },
+          { path: 'bingo', element: <BingoTab /> },
+          { path: 'tools', element: <ToolsTab /> },
+          { path: 'seating', element: <SeatingTab /> },
+          { path: 'photos', element: <PhotosTab /> },
+          { path: 'survey', element: <SurveyTab /> },
           { path: 'dashboard', element: <DashboardTab /> },
           { path: 'export', element: <ExportTab /> },
           {
@@ -101,6 +112,16 @@ const router = createBrowserRouter([
       <RequireAdmin>
         <Loading>
           <EventQrPage />
+        </Loading>
+      </RequireAdmin>
+    ),
+  },
+  {
+    path: '/admin/e/:eventId/report',
+    element: (
+      <RequireAdmin>
+        <Loading>
+          <ReportPage />
         </Loading>
       </RequireAdmin>
     ),

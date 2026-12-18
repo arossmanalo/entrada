@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { FileSpreadsheet } from 'lucide-react';
 import { errorMessage } from '../../api/errors';
 import { importGuests } from '../../api/guests';
+import { assignTablesByName } from '../../api/seating';
+import { isMissingSchema } from '../../api/errors';
 import type { GuestRow } from '../../api/types';
 import {
   guessMapping,
@@ -20,6 +22,7 @@ const FIELD_LABELS: Record<GuestField, string> = {
   lastName: 'Last name',
   email: 'Email',
   group: 'Group',
+  table: 'Table',
 };
 
 interface Props {
@@ -55,7 +58,8 @@ export function ImportDialog({ open, eventId, existing, onImported, onClose }: P
     const result = rowsToGuests(sheet.rows, mapping);
     const existingKeys = new Set(existing.map((guest) => guestKey(guest.fullName, guest.email)));
     const fresh = result.guests.filter((guest) => !existingKeys.has(guestKey(guest.fullName, guest.email)));
-    return { ...result, fresh, alreadyListed: result.guests.length - fresh.length };
+    const withTables = result.guests.filter((guest) => guest.table !== null).length;
+    return { ...result, fresh, withTables, alreadyListed: result.guests.length - fresh.length };
   }, [sheet, mapping, existing]);
 
   function reset() {
@@ -83,11 +87,32 @@ export function ImportDialog({ open, eventId, existing, onImported, onClose }: P
   }
 
   async function handleImport() {
-    if (!plan || plan.fresh.length === 0 || progress !== null) return;
+    if (!plan || (plan.fresh.length === 0 && plan.withTables === 0) || progress !== null) return;
     setProgress(0);
     setError(null);
     try {
-      await importGuests(eventId, plan.fresh, setProgress);
+      const inserted = await importGuests(eventId, plan.fresh, setProgress);
+      if (plan.withTables > 0) {
+        // Seat everyone in the file, including guests who were already on the list.
+        const ids = new Map(existing.map((guest) => [guestKey(guest.fullName, guest.email), guest.id]));
+        for (const guest of inserted) ids.set(guestKey(guest.fullName, guest.email), guest.id);
+        const assignments = plan.guests.flatMap((guest) => {
+          const id = ids.get(guestKey(guest.fullName, guest.email));
+          return id && guest.table ? [{ guestId: id, table: guest.table }] : [];
+        });
+        try {
+          await assignTablesByName(eventId, assignments);
+        } catch (tableError: unknown) {
+          onImported();
+          setProgress(null);
+          setError(
+            isMissingSchema(tableError)
+              ? 'Guests were added, but tables need a database update: run supabase/migrations/0009_seating.sql, then import the file again to seat everyone.'
+              : `Guests were added, but tables weren’t assigned. ${errorMessage(tableError)}`,
+          );
+          return;
+        }
+      }
       onImported();
       reset();
       onClose();
@@ -161,6 +186,7 @@ export function ImportDialog({ open, eventId, existing, onImported, onClose }: P
               <strong className="tabular">{plan.fresh.length}</strong> new guests to add
               {plan.alreadyListed > 0 ? ` · ${plan.alreadyListed} already on the list` : ''}
               {plan.skipped.length > 0 ? ` · ${plan.skipped.length} rows skipped` : ''}
+              {plan.withTables > 0 ? ` · ${plan.withTables} with a table` : ''}
             </p>
             {plan.fresh.length > 0 ? (
               <table className="table">
@@ -169,6 +195,7 @@ export function ImportDialog({ open, eventId, existing, onImported, onClose }: P
                     <th>Name</th>
                     <th>Email</th>
                     <th>Group</th>
+                    {plan.withTables > 0 ? <th>Table</th> : null}
                   </tr>
                 </thead>
                 <tbody>
@@ -177,6 +204,7 @@ export function ImportDialog({ open, eventId, existing, onImported, onClose }: P
                       <td>{guest.fullName}</td>
                       <td>{guest.email ?? '—'}</td>
                       <td>{guest.groupLabel ?? '—'}</td>
+                      {plan.withTables > 0 ? <td>{guest.table ?? '—'}</td> : null}
                     </tr>
                   ))}
                 </tbody>
@@ -211,12 +239,14 @@ export function ImportDialog({ open, eventId, existing, onImported, onClose }: P
           <button
             className="btn btn--primary"
             type="button"
-            disabled={!plan || plan.fresh.length === 0 || progress !== null}
+            disabled={!plan || (plan.fresh.length === 0 && plan.withTables === 0) || progress !== null}
             onClick={() => void handleImport()}
           >
             {progress !== null
               ? `Adding… ${progress} of ${plan?.fresh.length ?? 0}`
-              : `Add ${plan?.fresh.length ?? 0} guests`}
+              : plan && plan.fresh.length === 0 && plan.withTables > 0
+                ? `Assign ${plan.withTables} tables`
+                : `Add ${plan?.fresh.length ?? 0} guests`}
           </button>
         </div>
       </div>
