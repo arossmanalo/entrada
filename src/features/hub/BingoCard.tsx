@@ -14,21 +14,27 @@ interface Props {
 /** The guest's card. Called numbers are marked for them; pressing BINGO is their move. */
 export function BingoCard({ bingo, slug, token, onClaimed }: Props) {
   const [claiming, setClaiming] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  // Tied to the number of calls it answered, so "Not yet" disappears once a new number is called.
+  const [feedback, setFeedback] = useState<{ text: string; calls: number } | null>(null);
   const called = new Set(bingo.called);
   const last = bingo.called[bingo.called.length - 1];
   const card = bingo.card;
   const lineReady = card !== null && hasBingoLine(card, called);
+  const message = feedback && feedback.calls === bingo.called.length ? feedback.text : null;
 
   async function claim() {
     if (claiming) return;
     setClaiming(true);
-    setMessage(null);
+    setFeedback(null);
+    const calls = bingo.called.length;
     try {
       await claimBingo(slug, token, bingo.id);
       onClaimed();
     } catch (claimError: unknown) {
-      setMessage(isErrorCode(claimError, 'bingo_not_yet') ? 'Not yet. You need a full row, column or diagonal.' : errorMessage(claimError));
+      setFeedback({
+        text: isErrorCode(claimError, 'bingo_not_yet') ? 'Not yet. You need a full row, column or diagonal.' : errorMessage(claimError),
+        calls,
+      });
     } finally {
       setClaiming(false);
     }
