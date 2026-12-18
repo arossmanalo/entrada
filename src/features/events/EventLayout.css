@@ -100,3 +100,9 @@
 .branding-row__wide {
   flex: 1 1 18rem;
 }
+
+.export__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}

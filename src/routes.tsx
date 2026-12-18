@@ -16,6 +16,7 @@ import { EventsPage } from './features/events/EventsPage';
 import { NewEventPage } from './features/events/NewEventPage';
 import { ThemeTab } from './features/events/ThemeTab';
 import { DashboardTab } from './features/dashboard/DashboardTab';
+import { ExportTab } from './features/export/ExportTab';
 import { GuestsTab } from './features/guests/GuestsTab';
 import { PrizesTab } from './features/prizes/PrizesTab';
 import { WallPage } from './features/wall/WallPage';
@@ -60,6 +61,7 @@ const router = createBrowserRouter([
           { path: 'guests', element: <GuestsTab /> },
           { path: 'prizes', element: <PrizesTab /> },
           { path: 'dashboard', element: <DashboardTab /> },
+          { path: 'export', element: <ExportTab /> },
           {
             path: 'scanner',
             element: (
