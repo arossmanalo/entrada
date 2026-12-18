@@ -102,3 +102,22 @@ begin
   );
 end;
 $$;
+
+-- For the raffle stage's "N people in the draw" counter: who is inside a quiz's top N.
+create or replace function public.admin_quiz_top(p_quiz_id uuid, p_top integer)
+returns uuid[]
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.is_admin() then
+    raise exception 'not_admin';
+  end if;
+  return coalesce((select array_agg(l.guest_id) from public.quiz_leaderboard(p_quiz_id) l where l.rank <= p_top), '{}');
+end;
+$$;
+
+revoke execute on function public.admin_quiz_top(uuid, integer) from public, anon;
+grant execute on function public.admin_quiz_top(uuid, integer) to authenticated;

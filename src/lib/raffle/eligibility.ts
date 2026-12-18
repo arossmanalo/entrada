@@ -17,6 +17,8 @@ export interface EligibilityOptions {
   groupLabel?: string | null;
   /** The prize being drawn: guests forfeited for it (no-shows) are not drawn for it again. */
   prizeId?: string;
+  /** Only these guests (a quiz's top players); null or missing means no such limit. */
+  onlyIds?: ReadonlySet<string> | null;
 }
 
 /** A draw counts against a prize and a guest unless it was forfeited (no-show redraw). */
@@ -40,6 +42,7 @@ export function eligibleGuestIds(
   const group = options.groupLabel?.trim() || null;
   return guests
     .filter((guest) => group === null || guest.groupLabel === group)
+    .filter((guest) => !options.onlyIds || options.onlyIds.has(guest.id))
     .filter((guest) => !forfeitedForPrize.has(guest.id))
     .filter((guest) => !options.excludePreviousWinners || !winners.has(guest.id))
     .map((guest) => guest.id);

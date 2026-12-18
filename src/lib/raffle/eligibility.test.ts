@@ -9,6 +9,11 @@ const guests: CheckedInGuest[] = [
 ];
 
 describe('eligibleGuestIds', () => {
+  it('limits the pool to a quiz\'s top players when given', () => {
+    expect(eligibleGuestIds(guests, [], { excludePreviousWinners: true, onlyIds: new Set(['b', 'd', 'zz']) })).toEqual(['b', 'd']);
+    expect(eligibleGuestIds(guests, [], { excludePreviousWinners: true, onlyIds: null })).toHaveLength(4);
+  });
+
   it('everyone is eligible before any draw', () => {
     expect(eligibleGuestIds(guests, [], { excludePreviousWinners: true })).toEqual(['a', 'b', 'c', 'd']);
   });

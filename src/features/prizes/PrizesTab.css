@@ -104,3 +104,12 @@
     width: 100%;
   }
 }
+
+.prize-dialog__quiz {
+  display: grid;
+  gap: var(--s2);
+}
+
+.prize-dialog__top {
+  max-width: 12rem;
+}

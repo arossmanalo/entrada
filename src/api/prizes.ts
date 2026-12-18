@@ -8,6 +8,9 @@ export interface PrizeInput {
   groupLabel: string | null;
   animation: string;
   imagePath: string | null;
+  /** Left out for prizes without a quiz limit, so they still save before migration 0013. */
+  quizId?: string | null;
+  quizTop?: number | null;
 }
 
 function toRow(input: Partial<PrizeInput>): Record<string, unknown> {
@@ -18,6 +21,8 @@ function toRow(input: Partial<PrizeInput>): Record<string, unknown> {
   if (input.groupLabel !== undefined) row.group_label = input.groupLabel;
   if (input.animation !== undefined) row.animation = input.animation;
   if (input.imagePath !== undefined) row.image_path = input.imagePath;
+  if (input.quizId !== undefined) row.quiz_id = input.quizId;
+  if (input.quizTop !== undefined) row.quiz_top = input.quizTop;
   return row;
 }
 

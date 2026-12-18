@@ -90,6 +90,9 @@ export interface PrizeRow {
   groupLabel: string | null;
   animation: string;
   imagePath: string | null;
+  /** Only the top `quizTop` players of this quiz can win (migration 0013). */
+  quizId: string | null;
+  quizTop: number | null;
 }
 
 export function parsePrize(value: unknown): PrizeRow {
@@ -104,6 +107,8 @@ export function parsePrize(value: unknown): PrizeRow {
     groupLabel: strOrNull(o, 'group_label'),
     animation: str(o, 'animation'),
     imagePath: strOrNull(o, 'image_path'),
+    quizId: o.quiz_id === undefined ? null : strOrNull(o, 'quiz_id'),
+    quizTop: o.quiz_top === undefined || o.quiz_top === null ? null : num(o, 'quiz_top'),
   };
 }
 

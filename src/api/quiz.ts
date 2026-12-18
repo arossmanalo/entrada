@@ -121,6 +121,17 @@ export async function quizControl(quizId: string, action: QuizAction, expectedIn
   );
 }
 
+/** Guest ids inside a quiz's top N (ties at the cut-off included). */
+export async function quizTopIds(quizId: string, top: number): Promise<Set<string>> {
+  const value: unknown = unwrap(await supabase.rpc('admin_quiz_top', { p_quiz_id: quizId, p_top: top }));
+  return new Set(
+    arr(value, 'top players').map((id) => {
+      if (typeof id !== 'string') throw new DataShapeError('player id is not text');
+      return id;
+    }),
+  );
+}
+
 export async function deleteQuiz(quizId: string): Promise<void> {
   unwrap(await supabase.from('quizzes').delete().eq('id', quizId));
 }

@@ -4,6 +4,7 @@ import { forfeitDraw, listDraws, setDrawClaimed } from '../../api/draws';
 import { errorMessage } from '../../api/errors';
 import { listGuests } from '../../api/guests';
 import { createPrize, deletePrize, listPrizes, reorderPrizes, updatePrize, type PrizeInput } from '../../api/prizes';
+import { loadQuizzes } from '../../api/quiz';
 import type { DrawRow, PrizeRow } from '../../api/types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useResource } from '../../hooks/useResource';
@@ -32,8 +33,18 @@ function animationLabel(animation: string): string {
 export function PrizesTab() {
   const { event } = useEventContext();
   const load = useCallback(async () => {
-    const [prizes, draws, guests] = await Promise.all([listPrizes(event.id), listDraws(event.id), listGuests(event.id)]);
-    return { prizes, draws, guests };
+    const [prizes, draws, guests, quizzes] = await Promise.all([
+      listPrizes(event.id),
+      listDraws(event.id),
+      listGuests(event.id),
+      loadQuizzes(event.id),
+    ]);
+    return {
+      prizes,
+      draws,
+      guests,
+      quizzes: quizzes.kind === 'ok' ? quizzes.data.quizzes.map((quiz) => ({ id: quiz.id, title: quiz.title })) : [],
+    };
   }, [event.id]);
   const data = useResource(load);
   const { reload } = data;
@@ -44,6 +55,7 @@ export function PrizesTab() {
   const prizes = useMemo(() => data.data?.prizes ?? [], [data.data]);
   const draws = useMemo(() => data.data?.draws ?? [], [data.data]);
   const guests = useMemo(() => data.data?.guests ?? [], [data.data]);
+  const quizzes = useMemo(() => data.data?.quizzes ?? [], [data.data]);
   const groups = useMemo(
     () => [...new Set(guests.map((guest) => guest.groupLabel).filter((group): group is string => group !== null))].sort(),
     [guests],
@@ -133,6 +145,9 @@ export function PrizesTab() {
                     </span>
                     {' · '}
                     {prize.groupLabel ? `${prize.groupLabel} only` : 'Everyone'}
+                    {prize.quizId && prize.quizTop
+                      ? ` · top ${prize.quizTop} of ${quizzes.find((quiz) => quiz.id === prize.quizId)?.title ?? 'a quiz'}`
+                      : ''}
                     {' · '}
                     {prize.animation === SHUFFLE ? 'Shuffle animations' : animationLabel(prize.animation)}
                   </p>
@@ -231,6 +246,7 @@ export function PrizesTab() {
           submitLabel="Add prize"
           initial={{ name: '', description: null, quantity: 1, groupLabel: null, animation: SHUFFLE, imagePath: null }}
           groups={groups}
+          quizzes={quizzes}
           onClose={() => setDialog(null)}
           onSubmit={async (prize: PrizeInput) => {
             await createPrize(event.id, prize, prizes.length);
@@ -245,6 +261,7 @@ export function PrizesTab() {
           submitLabel="Save"
           initial={dialog.prize}
           groups={groups}
+          quizzes={quizzes}
           onClose={() => setDialog(null)}
           onSubmit={async (prize: PrizeInput) => {
             await updatePrize(dialog.prize.id, prize);

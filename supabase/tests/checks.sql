@@ -1313,6 +1313,9 @@ begin
   if (select count(distinct guest_id) from public.draws where prize_id = '30000000-0000-0000-0000-000000000077') <> 2 then
     raise exception 'FAIL: tied top players not both in the pool';
   end if;
+  if (select count(*) from unnest(public.admin_quiz_top(current_setting('test.quiz')::uuid, 1))) <> 2 then
+    raise exception 'FAIL: admin_quiz_top';
+  end if;
 end $$;
 reset role;
 delete from public.draws where prize_id = '30000000-0000-0000-0000-000000000077';

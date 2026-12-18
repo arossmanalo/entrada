@@ -6,6 +6,7 @@ import { getEvent } from '../../api/events';
 import { errorMessage } from '../../api/errors';
 import { listGuests } from '../../api/guests';
 import { listPrizes } from '../../api/prizes';
+import { quizTopIds } from '../../api/quiz';
 import type { DrawRow } from '../../api/types';
 import { EventThemeScope } from '../../components/EventThemeScope';
 import { useResource } from '../../hooks/useResource';
@@ -45,7 +46,17 @@ export function StagePage() {
       listDraws(eventId),
       listGuests(eventId),
     ]);
-    return { event, prizes, draws, guests };
+    // Prizes only a quiz's top players can win: who those players are, for the counter.
+    const quizLimits = new Map<string, Set<string>>(
+      await Promise.all(
+        prizes.flatMap((prize) =>
+          prize.quizId && prize.quizTop
+            ? [quizTopIds(prize.quizId, prize.quizTop).then((ids): [string, Set<string>] => [prize.id, ids])]
+            : [],
+        ),
+      ),
+    );
+    return { event, prizes, draws, guests, quizLimits };
   }, [eventId]);
   const data = useResource(load);
   const { setData } = data;
@@ -79,6 +90,7 @@ export function StagePage() {
         excludePreviousWinners: data.data?.event.excludePreviousWinners ?? true,
         groupLabel: prize.groupLabel,
         prizeId: prize.id,
+        onlyIds: data.data?.quizLimits.get(prize.id) ?? null,
       }).length
     : 0;
   const prizeWinners = prize ? draws.filter((draw) => draw.prizeId === prize.id) : [];
@@ -262,6 +274,7 @@ export function StagePage() {
               <p className="stage__meta">
                 {remaining} of {prize?.quantity} left · {eligible} {eligible === 1 ? 'person' : 'people'} in the draw
                 {prize?.groupLabel ? ` · ${prize.groupLabel} only` : ''}
+                {prize?.quizId && prize.quizTop ? ` · top ${prize.quizTop} quiz players only` : ''}
               </p>
             </div>
             <button className="stage__nav" type="button" onClick={() => changePrize(1)} disabled={busy}>
