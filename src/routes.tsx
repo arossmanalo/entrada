@@ -21,6 +21,7 @@ import { GuestsTab } from './features/guests/GuestsTab';
 import { PrizesTab } from './features/prizes/PrizesTab';
 import { PollsTab } from './features/polls/PollsTab';
 import { QuestionsTab } from './features/questions/QuestionsTab';
+import { QuizzesTab } from './features/quiz/QuizzesTab';
 import { HubPage } from './features/hub/HubPage';
 import { WallPage } from './features/wall/WallPage';
 
@@ -68,6 +69,7 @@ const router = createBrowserRouter([
           { path: 'prizes', element: <PrizesTab /> },
           { path: 'polls', element: <PollsTab /> },
           { path: 'questions', element: <QuestionsTab /> },
+          { path: 'quiz', element: <QuizzesTab /> },
           { path: 'dashboard', element: <DashboardTab /> },
           { path: 'export', element: <ExportTab /> },
           {

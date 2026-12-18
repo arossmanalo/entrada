@@ -24,7 +24,7 @@ export interface PollVoteRow {
   optionId: string;
 }
 
-export const WALL_MODES = ['welcome', 'poll', 'questions'] as const;
+export const WALL_MODES = ['welcome', 'poll', 'questions', 'quiz'] as const;
 
 export interface WallSetting {
   mode: (typeof WALL_MODES)[number];

@@ -24,7 +24,7 @@ import './PollsTab.css';
 type Dialog = { kind: 'add' } | { kind: 'edit'; poll: PollRow } | { kind: 'delete'; poll: PollRow };
 
 const STATUS_TEXT: Record<PollStatus, string> = { draft: 'Draft', open: 'Voting open', closed: 'Closed' };
-const PINGS = ['poll', 'wall_mode'];
+const PINGS = ['poll', 'poll_vote', 'wall_mode'];
 
 export function PollsTab() {
   const { event } = useEventContext();
@@ -95,6 +95,8 @@ export function PollsTab() {
               <strong>the results of “{wallPoll.question}”</strong>
             ) : wall.mode === 'questions' ? (
               'the top questions'
+            ) : wall.mode === 'quiz' ? (
+              'the quiz'
             ) : (
               'the arrivals'
             )}

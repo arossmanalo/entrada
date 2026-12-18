@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { Check } from 'lucide-react';
 import { errorMessage } from '../../api/errors';
-import { castVote, getHubState, type HubPoll } from '../../api/hub';
+import { castVote, getHubQuiz, getHubState, type HubPoll } from '../../api/hub';
 import { useResource } from '../../hooks/useResource';
 import { useWallPing } from '../../hooks/useWallPing';
 import { ticketPath } from '../../lib/tickets';
@@ -10,11 +10,14 @@ import { PublicMessage, PublicShell } from '../checkin/PublicShell';
 import { forgetTicket, rememberedTicket } from '../checkin/rememberedTicket';
 import { usePublicEvent } from '../checkin/usePublicEvent';
 import { QnaSection } from './QnaSection';
+import { QuizCard } from './QuizCard';
 import './HubPage.css';
 
-const PINGS = ['poll', 'wall_mode', 'qna'];
-/** Pings are the fast path; this covers missed messages and phones waking from sleep. */
+const PINGS = ['poll', 'wall_mode', 'qna', 'quiz'];
+/** Pings are the fast path; this covers missed messages. */
 const RESYNC_MS = 30_000;
+/** A timed quiz question can't wait 30 seconds for a missed ping. */
+const QUIZ_RESYNC_MS = 8_000;
 
 function PollCard({ poll, slug, token, onVoted }: { poll: HubPoll; slug: string; token: string; onVoted: () => void }) {
   const [sending, setSending] = useState<string | null>(null);
@@ -88,11 +91,34 @@ export function HubPage() {
   const token = hub.data?.kind === 'unknown-ticket' ? null : savedToken;
   const { reload } = hub;
 
-  useWallPing(slug, PINGS, () => void reload());
+  const loadQuiz = useCallback(async () => (token ? getHubQuiz(slug, token) : null), [slug, token]);
+  const quiz = useResource(loadQuiz);
+  const reloadQuiz = quiz.reload;
+  const quizLive = quiz.data?.kind === 'live';
+
+  useWallPing(slug, PINGS, (kinds) => {
+    if (kinds.has('quiz')) void reloadQuiz();
+    if (kinds.has('poll') || kinds.has('wall_mode') || kinds.has('qna')) void reload();
+  });
   useEffect(() => {
     const timer = setInterval(() => void reload(), RESYNC_MS);
     return () => clearInterval(timer);
   }, [reload]);
+  useEffect(() => {
+    if (!quizLive) return;
+    const timer = setInterval(() => void reloadQuiz(), QUIZ_RESYNC_MS);
+    return () => clearInterval(timer);
+  }, [quizLive, reloadQuiz]);
+  // A phone that was locked missed every ping; catch up as soon as it's looked at again.
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      void reload();
+      void reloadQuiz();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => document.removeEventListener('visibilitychange', onVisible);
+  }, [reload, reloadQuiz]);
 
   if (event.data === null) {
     if (event.status === 'loading') return <PublicMessage title="Loading…" />;
@@ -166,13 +192,16 @@ export function HubPage() {
     return (
       <>
         <p className="hub__greeting">Hi {state.firstName}. Anything the host opens appears here.</p>
+        {quiz.data ? (
+          <QuizCard quiz={quiz.data} slug={slug} token={token} onAnswered={() => void reloadQuiz()} />
+        ) : null}
         {state.polls.map((poll) => (
           <PollCard key={poll.id} poll={poll} slug={slug} token={token} onVoted={() => void reload()} />
         ))}
         {state.qna.status !== 'off' ? (
           <QnaSection qna={state.qna} slug={slug} token={token} onChanged={() => void reload()} />
         ) : null}
-        {state.polls.length === 0 && state.qna.status === 'off' ? (
+        {state.polls.length === 0 && state.qna.status === 'off' && !quiz.data ? (
           <section className="public__panel" aria-live="polite">
             <h2>Nothing open right now</h2>
             <p>Keep this page open. Polls and questions show up here as soon as the host starts them.</p>

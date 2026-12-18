@@ -356,7 +356,7 @@ begin
   if (select count(*) from public.poll_votes where poll_id = '40000000-0000-0000-0000-000000000001') <> 1 then
     raise exception 'FAIL: expected one vote row';
   end if;
-  if not exists (select 1 from realtime.sent where topic = 'wall:open-night' and event = 'poll' and payload = '{}'::jsonb) then
+  if not exists (select 1 from realtime.sent where topic = 'wall:open-night' and event = 'poll_vote' and payload = '{}'::jsonb) then
     raise exception 'FAIL: vote did not ping the wall';
   end if;
   begin
@@ -526,6 +526,243 @@ do $$
 begin
   if not exists (select 1 from realtime.sent where topic = 'wall:open-night' and event = 'qna' and payload = '{}'::jsonb) then
     raise exception 'FAIL: Q&A changes did not ping the wall';
+  end if;
+end $$;
+
+-- 10. Quiz: the answer key never reaches phones or the wall before the reveal; answers are
+--     one per guest, refused when late, not checked in or from another event; steps can't
+--     be skipped by repeating them; ties share a rank; the wall shows short names only.
+do $$
+begin
+  perform set_config('test.ana', ticket_token, false) from public.guests where id = '20000000-0000-0000-0000-000000000002';
+end $$;
+delete from realtime.sent;
+
+set role anon;
+do $$
+begin
+  begin
+    perform 1 from public.quizzes;
+    raise exception 'FAIL: anon read quizzes';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.save_quiz('10000000-0000-0000-0000-000000000001', null, 'Sneaky', '[]');
+    raise exception 'FAIL: anon can call save_quiz';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false); end $$;
+do $$
+begin
+  perform public.save_quiz('10000000-0000-0000-0000-000000000001', null, 'Not admin', '[{"prompt":"Q","choices":["a","b"],"correct":0}]');
+  raise exception 'FAIL: non-admin saved a quiz';
+exception when raise_exception then
+  if sqlerrm <> 'not_admin' then raise; end if;
+end $$;
+
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+do $$
+declare v_id uuid;
+begin
+  begin
+    perform public.save_quiz('10000000-0000-0000-0000-000000000001', null, 'Bad', '[{"prompt":"Q","choices":["only one"],"correct":0}]');
+    raise exception 'FAIL: one-choice question accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'quiz_invalid' then raise; end if;
+  end;
+  begin
+    perform public.save_quiz('10000000-0000-0000-0000-000000000001', null, 'Bad', '[{"prompt":"Q","choices":["a","b"],"correct":2}]');
+    raise exception 'FAIL: out-of-range answer key accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'quiz_invalid' then raise; end if;
+  end;
+
+  v_id := public.save_quiz('10000000-0000-0000-0000-000000000001', null, 'Party trivia',
+    '[{"prompt":"Capital of the Philippines?","choices":["Cebu","Manila","Davao"],"correct":1,"seconds":20},
+      {"prompt":"2 + 2?","choices":["3","4"],"correct":1,"seconds":20}]');
+  perform set_config('test.quiz', v_id::text, false);
+  v_id := public.save_quiz('10000000-0000-0000-0000-000000000001', null, 'Second quiz',
+    '[{"prompt":"Q","choices":["a","b"],"correct":0}]');
+  perform set_config('test.quiz2', v_id::text, false);
+
+  perform public.quiz_control(current_setting('test.quiz')::uuid, 'start');
+  perform public.quiz_control(current_setting('test.quiz')::uuid, 'start');
+  begin
+    perform public.quiz_control(current_setting('test.quiz2')::uuid, 'start');
+    raise exception 'FAIL: two quizzes live at once';
+  exception when raise_exception then
+    if sqlerrm <> 'quiz_already_live' then raise; end if;
+  end;
+end $$;
+reset role;
+
+update public.events set wall_mode = 'quiz', wall_quiz_id = current_setting('test.quiz')::uuid
+where id = '10000000-0000-0000-0000-000000000001';
+do $$
+begin
+  perform set_config('test.q1id', id::text, false) from public.quiz_questions
+  where quiz_id = current_setting('test.quiz')::uuid and position = 0;
+  perform set_config('test.q2id', id::text, false) from public.quiz_questions
+  where quiz_id = current_setting('test.quiz')::uuid and position = 1;
+  perform set_config('test.otherq', id::text, false) from public.quiz_questions
+  where quiz_id = current_setting('test.quiz2')::uuid;
+end $$;
+
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.hub_quiz('open-night', current_setting('test.remy'));
+  if v ->> 'prompt' <> 'Capital of the Philippines?' or (v ->> 'seconds_left')::numeric <= 0 then
+    raise exception 'FAIL: hub quiz question %', v;
+  end if;
+  if v ->> 'correct_index' is not null then raise exception 'FAIL: answer key sent to a phone %', v; end if;
+  v := public.public_wall('open-night');
+  if v ->> 'mode' <> 'quiz' or v -> 'quiz' ->> 'correct_index' is not null or v -> 'quiz' ->> 'counts' is not null then
+    raise exception 'FAIL: answer key or spread on the wall before reveal %', v;
+  end if;
+
+  perform public.answer_quiz('open-night', current_setting('test.remy'), current_setting('test.q1id')::uuid, 1);
+  perform public.answer_quiz('open-night', current_setting('test.jose'), current_setting('test.q1id')::uuid, 1);
+  perform public.answer_quiz('open-night', current_setting('test.ana'), current_setting('test.q1id')::uuid, 0);
+  v := public.answer_quiz('open-night', current_setting('test.remy'), current_setting('test.q1id')::uuid, 2);
+  if not (v ->> 'already_answered')::boolean then raise exception 'FAIL: second answer accepted %', v; end if;
+
+  v := public.hub_quiz('open-night', current_setting('test.remy'));
+  if (v ->> 'my_choice')::int <> 1 then raise exception 'FAIL: answer changed %', v; end if;
+  if (v ->> 'my_score')::int <> 0 then raise exception 'FAIL: score leaked before reveal %', v; end if;
+
+  begin
+    perform public.answer_quiz('open-night', current_setting('test.nora'), current_setting('test.q1id')::uuid, 1);
+    raise exception 'FAIL: guest not checked in answered';
+  exception when raise_exception then
+    if sqlerrm <> 'not_checked_in' then raise; end if;
+  end;
+  begin
+    perform public.answer_quiz('open-night', repeat('0', 32), current_setting('test.q1id')::uuid, 1);
+    raise exception 'FAIL: unknown ticket answered';
+  exception when raise_exception then
+    if sqlerrm <> 'ticket_unknown' then raise; end if;
+  end;
+  begin
+    perform public.answer_quiz('open-night', current_setting('test.jose'), current_setting('test.otherq')::uuid, 0);
+    raise exception 'FAIL: answered a question that is not open';
+  exception when raise_exception then
+    if sqlerrm <> 'quiz_question_closed' then raise; end if;
+  end;
+  begin
+    perform public.answer_quiz('open-night', current_setting('test.jose'), current_setting('test.q2id')::uuid, 9);
+    raise exception 'FAIL: answered ahead of the host';
+  exception when raise_exception then
+    if sqlerrm <> 'quiz_question_closed' then raise; end if;
+  end;
+end $$;
+reset role;
+
+-- Same speed for the two right answers, so they tie.
+update public.quiz_answers set elapsed_ms = 1000 where question_id = current_setting('test.q1id')::uuid;
+
+set role authenticated;
+do $$
+begin
+  perform public.quiz_control(current_setting('test.quiz')::uuid, 'reveal', 0);
+  perform public.quiz_control(current_setting('test.quiz')::uuid, 'reveal', 0);
+end $$;
+reset role;
+
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.hub_quiz('open-night', current_setting('test.remy'));
+  if (v ->> 'correct_index')::int <> 1 or (v ->> 'my_points')::int <> 975 or (v ->> 'my_score')::int <> 975
+     or (v ->> 'my_rank')::int <> 1 then
+    raise exception 'FAIL: reveal for a right answer %', v;
+  end if;
+  v := public.hub_quiz('open-night', current_setting('test.ana'));
+  if (v ->> 'my_points')::int <> 0 or (v ->> 'my_rank')::int <> 3 then
+    raise exception 'FAIL: reveal for a wrong answer %', v;
+  end if;
+  v := public.public_wall('open-night') -> 'quiz';
+  if (v ->> 'correct_index')::int <> 1 or v -> 'counts' <> '[1, 2, 0]'::jsonb then
+    raise exception 'FAIL: wall reveal %', v;
+  end if;
+end $$;
+reset role;
+
+set role authenticated;
+do $$
+begin
+  perform public.quiz_control(current_setting('test.quiz')::uuid, 'next', 0);
+  perform public.quiz_control(current_setting('test.quiz')::uuid, 'next', 0);
+  if (select current_index from public.quizzes where id = current_setting('test.quiz')::uuid) <> 1 then
+    raise exception 'FAIL: double next skipped a question';
+  end if;
+  begin
+    perform public.quiz_control(current_setting('test.quiz')::uuid, 'reveal', 0);
+    raise exception 'FAIL: stale reveal accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'quiz_step_changed' then raise; end if;
+  end;
+end $$;
+reset role;
+
+update public.quizzes set question_started_at = now() - interval '30 seconds'
+where id = current_setting('test.quiz')::uuid;
+
+set role anon;
+do $$
+begin
+  perform public.answer_quiz('open-night', current_setting('test.remy'), current_setting('test.q2id')::uuid, 1);
+  raise exception 'FAIL: late answer accepted';
+exception when raise_exception then
+  if sqlerrm <> 'quiz_time_up' then raise; end if;
+end $$;
+reset role;
+
+set role authenticated;
+do $$
+declare v jsonb;
+begin
+  perform public.quiz_control(current_setting('test.quiz')::uuid, 'finish');
+  v := public.admin_quiz_state(current_setting('test.quiz')::uuid) -> 'results';
+  if jsonb_array_length(v) <> 3 or v -> 0 ->> 'name' <> 'José Peña' then
+    raise exception 'FAIL: admin results %', v;
+  end if;
+end $$;
+reset role;
+
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.public_wall('open-night') -> 'quiz';
+  if v ->> 'status' <> 'finished'
+     or v -> 'leaderboard' -> 0 ->> 'name' <> 'José P.' or (v -> 'leaderboard' -> 0 ->> 'rank')::int <> 1
+     or v -> 'leaderboard' -> 1 ->> 'name' <> 'Remy S.' or (v -> 'leaderboard' -> 1 ->> 'rank')::int <> 1
+     or (v -> 'leaderboard' -> 2 ->> 'rank')::int <> 3 then
+    raise exception 'FAIL: wall leaderboard %', v;
+  end if;
+  if v::text ilike '%Santos%' or v::text ilike '%Peña%' then raise exception 'FAIL: full name on the wall'; end if;
+  v := public.hub_quiz('open-night', current_setting('test.remy'));
+  if v ->> 'status' <> 'finished' or (v ->> 'my_rank')::int <> 1 or (v ->> 'players')::int <> 3 then
+    raise exception 'FAIL: finished hub %', v;
+  end if;
+end $$;
+reset role;
+
+delete from public.quizzes where id = current_setting('test.quiz2')::uuid;
+do $$
+begin
+  if not exists (select 1 from realtime.sent where topic = 'wall:open-night' and event = 'quiz_answer') then
+    raise exception 'FAIL: answers did not ping the wall';
+  end if;
+  if not exists (select 1 from realtime.sent where topic = 'wall:open-night' and event = 'quiz') then
+    raise exception 'FAIL: quiz steps did not ping';
   end if;
 end $$;
 

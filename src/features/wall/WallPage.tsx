@@ -1,6 +1,9 @@
 import { useCallback, useEffect } from 'react';
 import { useParams } from 'react-router';
-import { getWallState, type WallPoll, type WallQuestion } from '../../api/hub';
+import { getWallState, type WallPoll, type WallQuestion, type WallQuiz } from '../../api/hub';
+import { Check } from 'lucide-react';
+import { Countdown } from '../../components/Countdown';
+import { ordinal } from '../../lib/ordinal';
 import { getPublicEvent, getRecentArrivals } from '../../api/public';
 import { assetUrl } from '../../api/storage';
 import { EventThemeScope } from '../../components/EventThemeScope';
@@ -12,7 +15,7 @@ import { percent } from '../../lib/stats';
 import './WallPage.css';
 
 const SHOWN = 10;
-const PINGS = ['check_in', 'poll', 'wall_mode', 'qna'];
+const PINGS = ['check_in', 'poll', 'poll_vote', 'wall_mode', 'qna', 'quiz', 'quiz_answer'];
 /** The ping is the fast path; this resync covers missed messages and reconnects. */
 const RESYNC_MS = 30_000;
 
@@ -62,6 +65,79 @@ function TopQuestions({ questions, hubUrl }: { questions: WallQuestion[]; hubUrl
         </ol>
       )}
       <p className="wall__poll-foot">Ask and upvote on your phone at {hubUrl.replace(/^https?:\/\//, '')}</p>
+    </section>
+  );
+}
+
+const LETTERS = ['A', 'B', 'C', 'D'];
+
+function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
+  if (quiz.kind === 'finished') {
+    return (
+      <section className="wall__poll" aria-live="polite">
+        <p className="wall__arrivals-title">{quiz.title} · Final scores</p>
+        {quiz.leaderboard.length === 0 ? (
+          <p className="wall__waiting">Nobody answered this time.</p>
+        ) : (
+          <ol className="wall__board">
+            {quiz.leaderboard.map((row) => (
+              <li key={`${row.rank}-${row.name}`} className="wall__board-row">
+                <span className="wall__board-rank">{ordinal(row.rank)}</span>
+                <span className="wall__board-name">{row.name}</span>
+                <span className="wall__board-score tabular">{row.score.toLocaleString('en-PH')}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </section>
+    );
+  }
+
+  const revealed = quiz.phase === 'reveal';
+  const totalAnswers = quiz.counts?.reduce((sum, count) => sum + count, 0) ?? 0;
+  return (
+    <section className="wall__poll" aria-live="polite">
+      <div className="wall__quiz-top">
+        <p className="wall__arrivals-title">
+          {quiz.title} · Question {quiz.index + 1} of {quiz.total}
+        </p>
+        {!revealed && quiz.secondsLeft !== null ? (
+          <Countdown key={`${quiz.index}-${quiz.secondsLeft}`} seconds={quiz.secondsLeft}>
+            {(left) => <span className="wall__quiz-timer tabular">{Math.ceil(left)}</span>}
+          </Countdown>
+        ) : null}
+      </div>
+      <h2 className="wall__poll-question">{quiz.prompt}</h2>
+      <ol className="wall__poll-options">
+        {quiz.choices.map((choice, index) => {
+          const isCorrect = revealed && quiz.correctIndex === index;
+          const count = quiz.counts?.[index] ?? 0;
+          const share = totalAnswers === 0 ? 0 : count / totalAnswers;
+          return (
+            <li key={index} className={isCorrect ? 'wall__poll-option wall__quiz-correct' : 'wall__poll-option'}>
+              <div className="wall__poll-row">
+                <span className="wall__poll-label">
+                  <span className="wall__quiz-letter">{LETTERS[index]}</span> {choice}
+                </span>
+                {revealed ? (
+                  <span className="wall__poll-share">
+                    {isCorrect ? <Check size={28} aria-label="Correct answer" /> : null} {count}
+                  </span>
+                ) : null}
+              </div>
+              {revealed ? (
+                <span className="wall__poll-bar" aria-hidden="true">
+                  <span className="wall__poll-fill" style={{ transform: `scaleX(${share})` }} />
+                </span>
+              ) : null}
+            </li>
+          );
+        })}
+      </ol>
+      <p className="wall__poll-foot">
+        {quiz.answers} {quiz.answers === 1 ? 'answer' : 'answers'}
+        {revealed ? '' : ` · Play on your phone at ${hubUrl.replace(/^https?:\/\//, '')}`}
+      </p>
     </section>
   );
 }
@@ -117,6 +193,7 @@ export function WallPage() {
 
       {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={`${checkInUrl}/me`} /> : null}
       {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={`${checkInUrl}/me`} /> : null}
+      {wall.mode === 'quiz' ? <QuizWall quiz={wall.quiz} hubUrl={`${checkInUrl}/me`} /> : null}
 
       <section className="wall__count" aria-live="polite">
         <span className="wall__number">{count.toLocaleString('en-PH')}</span>

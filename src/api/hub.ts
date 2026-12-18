@@ -1,5 +1,6 @@
 import { isMissingSchema } from './errors';
-import { arr, bool, num, obj, oneOf, str, strOrNull } from './parse';
+import { numOrNull, textList } from './quiz';
+import { DataShapeError, arr, bool, num, obj, oneOf, str, strOrNull } from './parse';
 import { supabase, unwrap } from './supabase';
 import { EVENT_STATUSES, type EventStatus } from './types';
 
@@ -103,6 +104,79 @@ export async function voteQuestion(slug: string, token: string, questionId: stri
   );
 }
 
+export interface HubQuizLive {
+  kind: 'live';
+  id: string;
+  title: string;
+  total: number;
+  index: number;
+  phase: 'question' | 'reveal';
+  questionId: string;
+  prompt: string;
+  choices: string[];
+  secondsLeft: number | null;
+  myChoice: number | null;
+  correctIndex: number | null;
+  myPoints: number | null;
+  myScore: number;
+  myRank: number | null;
+  players: number;
+}
+
+export interface HubQuizFinished {
+  kind: 'finished';
+  id: string;
+  title: string;
+  myScore: number;
+  myRank: number | null;
+  players: number;
+}
+
+export type HubQuiz = HubQuizLive | HubQuizFinished;
+
+/** The quiz this guest can play, or null when none is running (or the database has no quiz yet). */
+export async function getHubQuiz(slug: string, token: string): Promise<HubQuiz | null> {
+  const result = await supabase.rpc('hub_quiz', { p_slug: slug, p_token: token });
+  if (result.error && isMissingSchema(result.error)) return null;
+  const data: unknown = unwrap(result);
+  if (data === null) return null;
+  const o = obj(data, 'quiz');
+  if (oneOf(o, 'status', ['live', 'finished'] as const) === 'finished') {
+    return {
+      kind: 'finished',
+      id: str(o, 'id'),
+      title: str(o, 'title'),
+      myScore: num(o, 'my_score'),
+      myRank: numOrNull(o, 'my_rank'),
+      players: num(o, 'players'),
+    };
+  }
+  return {
+    kind: 'live',
+    id: str(o, 'id'),
+    title: str(o, 'title'),
+    total: num(o, 'total'),
+    index: num(o, 'index'),
+    phase: oneOf(o, 'phase', ['question', 'reveal'] as const),
+    questionId: str(o, 'question_id'),
+    prompt: str(o, 'prompt'),
+    choices: textList(o.choices, 'choices'),
+    secondsLeft: numOrNull(o, 'seconds_left'),
+    myChoice: numOrNull(o, 'my_choice'),
+    correctIndex: numOrNull(o, 'correct_index'),
+    myPoints: numOrNull(o, 'my_points'),
+    myScore: num(o, 'my_score'),
+    myRank: numOrNull(o, 'my_rank'),
+    players: num(o, 'players'),
+  };
+}
+
+export async function answerQuiz(slug: string, token: string, questionId: string, choice: number): Promise<void> {
+  unwrap(
+    await supabase.rpc('answer_quiz', { p_slug: slug, p_token: token, p_question_id: questionId, p_choice: choice }),
+  );
+}
+
 export interface WallPollOption {
   label: string;
   votes: number;
@@ -120,10 +194,60 @@ export interface WallQuestion {
   votes: number;
 }
 
+export type WallQuiz =
+  | {
+      kind: 'live';
+      title: string;
+      total: number;
+      index: number;
+      phase: 'question' | 'reveal';
+      prompt: string;
+      choices: string[];
+      secondsLeft: number | null;
+      answers: number;
+      counts: number[] | null;
+      correctIndex: number | null;
+    }
+  | { kind: 'finished'; title: string; leaderboard: { name: string; score: number; rank: number }[] };
+
 export type WallState =
   | { mode: 'welcome' }
   | { mode: 'poll'; poll: WallPoll }
-  | { mode: 'questions'; questions: WallQuestion[] };
+  | { mode: 'questions'; questions: WallQuestion[] }
+  | { mode: 'quiz'; quiz: WallQuiz };
+
+function parseWallQuiz(value: unknown): WallQuiz {
+  const o = obj(value, 'wall quiz');
+  if (oneOf(o, 'status', ['live', 'finished'] as const) === 'finished') {
+    return {
+      kind: 'finished',
+      title: str(o, 'title'),
+      leaderboard: arr(o.leaderboard, 'leaderboard').map((row) => {
+        const r = obj(row, 'leaderboard row');
+        return { name: str(r, 'name'), score: num(r, 'score'), rank: num(r, 'rank') };
+      }),
+    };
+  }
+  return {
+    kind: 'live',
+    title: str(o, 'title'),
+    total: num(o, 'total'),
+    index: num(o, 'index'),
+    phase: oneOf(o, 'phase', ['question', 'reveal'] as const),
+    prompt: str(o, 'prompt'),
+    choices: textList(o.choices, 'choices'),
+    secondsLeft: numOrNull(o, 'seconds_left'),
+    answers: num(o, 'answers'),
+    counts:
+      o.counts === null || o.counts === undefined
+        ? null
+        : arr(o.counts, 'answer counts').map((count) => {
+            if (typeof count !== 'number') throw new DataShapeError('answer count is not a number');
+            return count;
+          }),
+    correctIndex: numOrNull(o, 'correct_index'),
+  };
+}
 
 /** What the projector shows. A database without the polls migration always shows arrivals. */
 export async function getWallState(slug: string): Promise<WallState> {
@@ -132,8 +256,9 @@ export async function getWallState(slug: string): Promise<WallState> {
   const data: unknown = unwrap(result);
   if (data === null) return { mode: 'welcome' };
   const o = obj(data, 'wall');
-  const mode = oneOf(o, 'mode', ['welcome', 'poll', 'questions'] as const);
+  const mode = oneOf(o, 'mode', ['welcome', 'poll', 'questions', 'quiz'] as const);
   if (mode === 'welcome') return { mode: 'welcome' };
+  if (mode === 'quiz') return { mode: 'quiz', quiz: parseWallQuiz(o.quiz) };
   if (mode === 'questions') {
     return {
       mode: 'questions',

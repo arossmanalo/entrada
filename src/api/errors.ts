@@ -21,6 +21,15 @@ const MESSAGES: Record<string, string> = {
   question_too_soon: 'Wait a few seconds before sending another question.',
   question_limit: 'You’ve sent the most questions allowed for this event.',
   question_unavailable: 'That question isn’t open for votes any more.',
+  quiz_invalid: 'Each question needs text, 2 to 4 answers, one marked correct, and 5 to 120 seconds.',
+  quiz_not_draft: 'This quiz has already been played. Run it again from the start to edit it.',
+  quiz_not_found: 'That quiz no longer exists. Reload the page.',
+  quiz_already_live: 'Another quiz is running. Finish it before starting this one.',
+  quiz_step_changed: 'The quiz moved on in another window. The screen has been refreshed.',
+  quiz_no_more_questions: 'That was the last question. Finish the quiz to show the leaderboard.',
+  quiz_question_closed: 'This question is closed.',
+  quiz_time_up: 'Time’s up for this question.',
+  quiz_choice_invalid: 'That answer isn’t one of the choices.',
 };
 
 function messageOf(error: unknown): string | null {
