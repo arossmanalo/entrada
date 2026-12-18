@@ -863,6 +863,472 @@ begin
   end if;
 end $$;
 
+-- 12. Bingo: cards follow the 75-ball layout; calls can't be doubled by a double click;
+--     only a real line wins; places are kept in order; the wall shows short names.
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+insert into public.bingo_games (id, event_id, title) values
+  ('44000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Bingo night');
+do $$
+declare n integer; m integer;
+begin
+  begin
+    perform public.bingo_call('44000000-0000-0000-0000-000000000001', 0);
+    raise exception 'FAIL: called a number before the game started';
+  exception when raise_exception then
+    if sqlerrm <> 'bingo_not_live' then raise; end if;
+  end;
+  perform public.bingo_control('44000000-0000-0000-0000-000000000001', 'start');
+  n := public.bingo_call('44000000-0000-0000-0000-000000000001', 0);
+  m := public.bingo_call('44000000-0000-0000-0000-000000000001', 0);
+  if n <> m or (select count(*) from public.bingo_calls) <> 1 then raise exception 'FAIL: double call'; end if;
+  begin
+    perform public.bingo_call('44000000-0000-0000-0000-000000000001', 5);
+    raise exception 'FAIL: stale call accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'bingo_step_changed' then raise; end if;
+  end;
+end $$;
+reset role;
+delete from public.bingo_calls;
+
+set role anon;
+do $$
+declare v jsonb; c integer[]; i integer; col integer;
+begin
+  if public.hub_bingo('open-night', current_setting('test.nora')) is not null then
+    raise exception 'FAIL: guest not checked in got a card';
+  end if;
+  v := public.hub_bingo('open-night', current_setting('test.remy'));
+  select array_agg(x::integer order by o) into c from jsonb_array_elements_text(v -> 'card') with ordinality t(x, o);
+  if array_length(c, 1) <> 25 or c[13] <> 0 then raise exception 'FAIL: card shape %', v; end if;
+  for i in 1..25 loop
+    col := (i - 1) % 5;
+    if i <> 13 and (c[i] < col * 15 + 1 or c[i] > col * 15 + 15) then raise exception 'FAIL: number in wrong column %', c; end if;
+  end loop;
+  if (select count(distinct x) from unnest(c) x) <> 25 then raise exception 'FAIL: repeated number %', c; end if;
+  if public.hub_bingo('open-night', current_setting('test.remy')) -> 'card' <> v -> 'card' then
+    raise exception 'FAIL: card changed between looks';
+  end if;
+  perform public.hub_bingo('open-night', current_setting('test.jose'));
+end $$;
+reset role;
+
+-- Known cards so the result doesn't depend on chance.
+update public.bingo_cards set numbers = array[1,16,31,46,61, 2,17,32,47,62, 3,18,0,48,63, 4,19,33,49,64, 5,20,34,50,65]
+where guest_id = '20000000-0000-0000-0000-000000000021';
+update public.bingo_cards set numbers = array[6,21,35,51,66, 7,22,36,52,67, 8,23,0,53,68, 9,24,37,54,69, 10,25,38,55,70]
+where guest_id = '20000000-0000-0000-0000-000000000001';
+insert into public.bingo_calls (game_id, number) values
+  ('44000000-0000-0000-0000-000000000001', 1), ('44000000-0000-0000-0000-000000000001', 17),
+  ('44000000-0000-0000-0000-000000000001', 49);
+
+do $$
+begin
+  if not public.bingo_has_line(array[1,16,31,46,61, 2,17,32,47,62, 3,18,0,48,63, 4,19,33,49,64, 5,20,34,50,65], array[31,32,33,34])
+     or not public.bingo_has_line(array[1,16,31,46,61, 2,17,32,47,62, 3,18,0,48,63, 4,19,33,49,64, 5,20,34,50,65], array[61,47,19,5])
+     or public.bingo_has_line(array[1,16,31,46,61, 2,17,32,47,62, 3,18,0,48,63, 4,19,33,49,64, 5,20,34,50,65], array[1,16,31,46]) then
+    raise exception 'FAIL: bingo_has_line';
+  end if;
+end $$;
+
+set role anon;
+do $$
+declare v jsonb;
+begin
+  begin
+    perform public.claim_bingo('open-night', current_setting('test.remy'), '44000000-0000-0000-0000-000000000001');
+    raise exception 'FAIL: claimed without a line';
+  exception when raise_exception then
+    if sqlerrm <> 'bingo_not_yet' then raise; end if;
+  end;
+end $$;
+reset role;
+insert into public.bingo_calls (game_id, number) values ('44000000-0000-0000-0000-000000000001', 65);
+insert into public.bingo_calls (game_id, number) values
+  ('44000000-0000-0000-0000-000000000001', 6), ('44000000-0000-0000-0000-000000000001', 22),
+  ('44000000-0000-0000-0000-000000000001', 54), ('44000000-0000-0000-0000-000000000001', 70);
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.claim_bingo('open-night', current_setting('test.remy'), '44000000-0000-0000-0000-000000000001');
+  if (v ->> 'place')::int <> 1 then raise exception 'FAIL: first claim %', v; end if;
+  v := public.claim_bingo('open-night', current_setting('test.remy'), '44000000-0000-0000-0000-000000000001');
+  if (v ->> 'place')::int <> 1 then raise exception 'FAIL: repeat claim %', v; end if;
+  v := public.claim_bingo('open-night', current_setting('test.jose'), '44000000-0000-0000-0000-000000000001');
+  if (v ->> 'place')::int <> 2 then raise exception 'FAIL: second claim %', v; end if;
+  begin
+    perform public.claim_bingo('open-night', current_setting('test.ana'), '44000000-0000-0000-0000-000000000001');
+    raise exception 'FAIL: claimed with no card';
+  exception when raise_exception then
+    if sqlerrm <> 'bingo_no_card' then raise; end if;
+  end;
+  v := public.hub_bingo('open-night', current_setting('test.jose'));
+  if (v ->> 'my_place')::int <> 2 or v -> 'winners' <> '["Remy S.", "José P."]'::jsonb then
+    raise exception 'FAIL: hub bingo winners %', v;
+  end if;
+end $$;
+reset role;
+
+-- 13. Teams, picker and timer.
+set role authenticated;
+do $$
+declare v_id uuid; v jsonb;
+begin
+  begin
+    perform public.save_team_split('10000000-0000-0000-0000-000000000001', 'Bad',
+      '[["20000000-0000-0000-0000-000000000021"], ["20000000-0000-0000-0000-000000000023"]]');
+    raise exception 'FAIL: team with a guest not checked in';
+  exception when raise_exception then
+    if sqlerrm <> 'teams_invalid' then raise; end if;
+  end;
+  begin
+    perform public.save_team_split('10000000-0000-0000-0000-000000000001', 'Bad',
+      '[["20000000-0000-0000-0000-000000000021"], ["20000000-0000-0000-0000-000000000021"]]');
+    raise exception 'FAIL: guest in two teams';
+  exception when raise_exception then
+    if sqlerrm <> 'teams_invalid' then raise; end if;
+  end;
+  v_id := public.save_team_split('10000000-0000-0000-0000-000000000001', 'Games',
+    '[["20000000-0000-0000-0000-000000000021", "20000000-0000-0000-0000-000000000002"], ["20000000-0000-0000-0000-000000000001"]]');
+  perform set_config('test.split', v_id::text, false);
+
+  begin
+    perform public.timer_control('10000000-0000-0000-0000-000000000001', 'start', 0, 'x');
+    raise exception 'FAIL: zero-second timer';
+  exception when raise_exception then
+    if sqlerrm <> 'timer_invalid' then raise; end if;
+  end;
+  perform public.timer_control('10000000-0000-0000-0000-000000000001', 'start', 300, 'Dinner');
+  perform public.timer_control('10000000-0000-0000-0000-000000000001', 'pause');
+  v := public.wall_timer('10000000-0000-0000-0000-000000000001');
+  if (v ->> 'running')::boolean or (v ->> 'seconds_left')::numeric not between 295 and 300 then
+    raise exception 'FAIL: paused timer %', v;
+  end if;
+  perform public.timer_control('10000000-0000-0000-0000-000000000001', 'resume');
+  v := public.wall_timer('10000000-0000-0000-0000-000000000001');
+  if not (v ->> 'running')::boolean or v ->> 'label' <> 'Dinner' then raise exception 'FAIL: resumed timer %', v; end if;
+
+  v := public.pick_guest('10000000-0000-0000-0000-000000000001', 'Karaoke', true);
+  if v ->> 'full_name' is null then raise exception 'FAIL: pick %', v; end if;
+end $$;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false); end $$;
+do $$
+begin
+  perform public.pick_guest('10000000-0000-0000-0000-000000000001', null, false);
+  raise exception 'FAIL: non-admin picked';
+exception when raise_exception then
+  if sqlerrm <> 'not_admin' then raise; end if;
+end $$;
+reset role;
+
+-- Excluding earlier picks: every checked-in guest gets picked once, then the pool is empty.
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+do $$
+declare v_checked integer; i integer;
+begin
+  select count(*) into v_checked from public.check_ins where event_id = '10000000-0000-0000-0000-000000000001';
+  for i in 2..v_checked loop
+    perform public.pick_guest('10000000-0000-0000-0000-000000000001', null, true);
+  end loop;
+  if (select count(distinct guest_id) from public.picks) <> v_checked then raise exception 'FAIL: picked someone twice'; end if;
+  begin
+    perform public.pick_guest('10000000-0000-0000-0000-000000000001', null, true);
+    raise exception 'FAIL: picked from an empty pool';
+  exception when raise_exception then
+    if sqlerrm <> 'pool_empty' then raise; end if;
+  end;
+end $$;
+reset role;
+
+-- 14. Seating: names create tables once (any case); clearing works; other events' guests untouched.
+set role authenticated;
+do $$
+begin
+  perform public.assign_tables('10000000-0000-0000-0000-000000000001', '[
+    {"guest_id": "20000000-0000-0000-0000-000000000021", "table": "Table 1"},
+    {"guest_id": "20000000-0000-0000-0000-000000000001", "table": " table 1 "},
+    {"guest_id": "20000000-0000-0000-0000-000000000002", "table": "VIP"},
+    {"guest_id": "20000000-0000-0000-0000-000000000022", "table": "VIP"}]');
+  if (select count(*) from public.seat_tables where event_id = '10000000-0000-0000-0000-000000000001') <> 2 then
+    raise exception 'FAIL: duplicate tables created';
+  end if;
+  if (select table_id from public.guests where id = '20000000-0000-0000-0000-000000000022') is not null then
+    raise exception 'FAIL: assigned a guest of another event';
+  end if;
+  perform public.assign_tables('10000000-0000-0000-0000-000000000001',
+    '[{"guest_id": "20000000-0000-0000-0000-000000000002", "table": null}]');
+  if (select table_id from public.guests where id = '20000000-0000-0000-0000-000000000002') is not null then
+    raise exception 'FAIL: table not cleared';
+  end if;
+end $$;
+reset role;
+
+-- 15. Photos: only checked-in guests while photos are open; storage accepts only requested,
+--     unconfirmed paths; rate and count limits; only approved photos reach the wall.
+set role anon;
+do $$
+begin
+  perform public.request_photo_upload('open-night', current_setting('test.remy'), null, 'jpg');
+  raise exception 'FAIL: photo while photos are off';
+exception when raise_exception then
+  if sqlerrm <> 'photos_closed' then raise; end if;
+end $$;
+reset role;
+update public.events set photos_status = 'open' where id = '10000000-0000-0000-0000-000000000001';
+set role anon;
+do $$
+declare v jsonb;
+begin
+  begin
+    perform public.request_photo_upload('open-night', current_setting('test.nora'), null, 'jpg');
+    raise exception 'FAIL: photo from a guest not checked in';
+  exception when raise_exception then
+    if sqlerrm <> 'not_checked_in' then raise; end if;
+  end;
+  begin
+    perform public.request_photo_upload('open-night', current_setting('test.remy'), null, 'gif');
+    raise exception 'FAIL: odd file type accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'photo_invalid' then raise; end if;
+  end;
+  v := public.request_photo_upload('open-night', current_setting('test.remy'), 'Cake!', 'jpg');
+  perform set_config('test.photo', v ->> 'id', false);
+  perform set_config('test.photo_path', v ->> 'path', false);
+  if not public.photo_upload_allowed(v ->> 'path') or public.photo_upload_allowed('10000000-0000-0000-0000-000000000001/other.jpg') then
+    raise exception 'FAIL: upload permission';
+  end if;
+  begin
+    perform public.confirm_photo('open-night', current_setting('test.remy'), (v ->> 'id')::uuid);
+    raise exception 'FAIL: confirmed a photo that was never uploaded';
+  exception when raise_exception then
+    if sqlerrm <> 'photo_not_uploaded' then raise; end if;
+  end;
+  begin
+    perform public.request_photo_upload('open-night', current_setting('test.remy'), null, 'jpg');
+    raise exception 'FAIL: second photo within 10 seconds';
+  exception when raise_exception then
+    if sqlerrm <> 'photo_too_soon' then raise; end if;
+  end;
+end $$;
+reset role;
+insert into storage.objects (bucket_id, name) values ('event-photos', current_setting('test.photo_path'));
+set role anon;
+do $$
+begin
+  perform public.confirm_photo('open-night', current_setting('test.remy'), current_setting('test.photo')::uuid);
+  if public.photo_upload_allowed(current_setting('test.photo_path')) then
+    raise exception 'FAIL: confirmed path can be uploaded again';
+  end if;
+  begin
+    perform public.confirm_photo('open-night', current_setting('test.jose'), current_setting('test.photo')::uuid);
+    raise exception 'FAIL: confirmed another guest''s photo';
+  exception when raise_exception then
+    if sqlerrm <> 'photo_not_uploaded' then raise; end if;
+  end;
+end $$;
+reset role;
+do $$
+begin
+  if jsonb_array_length(public.wall_photos('10000000-0000-0000-0000-000000000001')) <> 0 then
+    raise exception 'FAIL: unapproved photo on the wall';
+  end if;
+end $$;
+update public.photos set status = 'approved', reviewed_at = now(), created_at = now() - interval '1 hour'
+where id = current_setting('test.photo')::uuid;
+insert into public.photos (event_id, guest_id, storage_path, created_at)
+select '10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000021', 'old/' || n, now() - interval '1 hour'
+from generate_series(1, 9) n;
+set role anon;
+do $$
+begin
+  perform public.request_photo_upload('open-night', current_setting('test.remy'), null, 'jpg');
+  raise exception 'FAIL: photo past the limit';
+exception when raise_exception then
+  if sqlerrm <> 'photo_limit' then raise; end if;
+end $$;
+reset role;
+
+-- 16. Survey and certificates (still available once the event is closed).
+insert into public.survey_questions (id, event_id, kind, prompt, sort_order) values
+  ('45000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'rating', 'How was the food?', 0),
+  ('45000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 'text', 'Anything else?', 1),
+  ('45000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000003', 'rating', 'Other event', 0);
+set role anon;
+do $$
+begin
+  perform public.submit_survey('open-night', current_setting('test.remy'), '[]');
+  raise exception 'FAIL: survey answered while off';
+exception when raise_exception then
+  if sqlerrm <> 'survey_closed' then raise; end if;
+end $$;
+reset role;
+update public.events set survey_status = 'open', status = 'closed', certificates_enabled = true
+where id = '10000000-0000-0000-0000-000000000001';
+set role anon;
+do $$
+declare v jsonb;
+begin
+  begin
+    perform public.submit_survey('open-night', current_setting('test.remy'),
+      '[{"question_id": "45000000-0000-0000-0000-000000000003", "rating": 5}]');
+    raise exception 'FAIL: answered another event''s question';
+  exception when raise_exception then
+    if sqlerrm <> 'survey_invalid' then raise; end if;
+  end;
+  begin
+    perform public.submit_survey('open-night', current_setting('test.remy'),
+      '[{"question_id": "45000000-0000-0000-0000-000000000001", "rating": 9}]');
+    raise exception 'FAIL: rating out of range';
+  exception when raise_exception then
+    if sqlerrm <> 'survey_invalid' then raise; end if;
+  end;
+  begin
+    perform public.submit_survey('open-night', current_setting('test.nora'), '[]');
+    raise exception 'FAIL: survey from a guest not checked in';
+  exception when raise_exception then
+    if sqlerrm <> 'not_checked_in' then raise; end if;
+  end;
+  perform public.submit_survey('open-night', current_setting('test.remy'),
+    '[{"question_id": "45000000-0000-0000-0000-000000000001", "rating": 4},
+      {"question_id": "45000000-0000-0000-0000-000000000002", "comment": "  Lovely  "}]');
+  perform public.submit_survey('open-night', current_setting('test.remy'),
+    '[{"question_id": "45000000-0000-0000-0000-000000000001", "rating": 5}]');
+  perform public.submit_survey('open-night', current_setting('test.jose'),
+    '[{"question_id": "45000000-0000-0000-0000-000000000001", "rating": 2}]');
+
+  v := public.hub_extras('open-night', current_setting('test.remy'));
+  if v -> 'survey' -> 'questions' -> 0 ->> 'my_rating' <> '5' or v -> 'survey' -> 'questions' -> 1 ->> 'my_comment' <> 'Lovely'
+     or v -> 'certificate' ->> 'full_name' <> 'Remy Santos' or v ->> 'table' <> 'Table 1'
+     or v -> 'team' <> 'null'::jsonb or v -> 'photos' ->> 'status' <> 'off' then
+    raise exception 'FAIL: hub extras after close %', v;
+  end if;
+  if public.hub_extras('open-night', current_setting('test.nora')) is not null then
+    raise exception 'FAIL: hub extras for a guest not checked in';
+  end if;
+end $$;
+reset role;
+
+set role authenticated;
+do $$
+declare v jsonb;
+begin
+  v := public.admin_survey_results('10000000-0000-0000-0000-000000000001');
+  if (v -> 0 ->> 'average')::numeric <> 3.5 or v -> 0 -> 'counts' <> '[0, 1, 0, 0, 1]'::jsonb
+     or v -> 1 -> 'comments' <> '["Lovely"]'::jsonb then
+    raise exception 'FAIL: survey results %', v;
+  end if;
+  if v::text ilike '%Remy%' then raise exception 'FAIL: survey results show names'; end if;
+end $$;
+reset role;
+update public.events set status = 'open', certificates_enabled = false where id = '10000000-0000-0000-0000-000000000001';
+
+-- 17. Wall modes and the guest's extras while the event is open.
+update public.events set wall_mode = 'teams', wall_split_id = current_setting('test.split')::uuid
+where id = '10000000-0000-0000-0000-000000000001';
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.public_wall('open-night');
+  if v ->> 'mode' <> 'teams' or v -> 'extra' -> 'teams' <> '[["Ana C.", "Remy S."], ["José P."]]'::jsonb then
+    raise exception 'FAIL: wall teams %', v;
+  end if;
+  v := public.hub_extras('open-night', current_setting('test.remy'));
+  if (v -> 'team' ->> 'team')::int <> 1 or v -> 'team' -> 'teammates' <> '["Ana C."]'::jsonb
+     or v -> 'certificate' <> 'null'::jsonb or v -> 'photos' -> 'mine' -> 0 ->> 'status' <> 'approved' then
+    raise exception 'FAIL: hub extras %', v;
+  end if;
+end $$;
+reset role;
+update public.events set wall_mode = 'bingo' where id = '10000000-0000-0000-0000-000000000001';
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.public_wall('open-night');
+  if v ->> 'mode' <> 'bingo' or v -> 'extra' -> 'winners' <> '["Remy S.", "José P."]'::jsonb
+     or jsonb_array_length(v -> 'extra' -> 'called') <> 8 then
+    raise exception 'FAIL: wall bingo %', v;
+  end if;
+end $$;
+reset role;
+update public.events set wall_mode = 'photos' where id = '10000000-0000-0000-0000-000000000001';
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.public_wall('open-night');
+  if v ->> 'mode' <> 'photos' or jsonb_array_length(v -> 'extra') <> 1 or v -> 'extra' -> 0 ->> 'caption' <> 'Cake!' then
+    raise exception 'FAIL: wall photos %', v;
+  end if;
+end $$;
+reset role;
+update public.events set wall_mode = 'pick' where id = '10000000-0000-0000-0000-000000000001';
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.public_wall('open-night');
+  if v ->> 'mode' <> 'pick' or v -> 'extra' ->> 'full_name' is null then raise exception 'FAIL: wall pick %', v; end if;
+end $$;
+reset role;
+-- A finished bingo game leaves the wall after an hour; the wall falls back to arrivals.
+update public.bingo_games set status = 'finished', finished_at = now() - interval '2 hours';
+update public.events set wall_mode = 'bingo' where id = '10000000-0000-0000-0000-000000000001';
+set role anon;
+do $$
+begin
+  if public.public_wall('open-night') ->> 'mode' <> 'welcome' then raise exception 'FAIL: stale bingo on the wall'; end if;
+  begin
+    perform public.claim_bingo('open-night', current_setting('test.remy'), '44000000-0000-0000-0000-000000000001');
+    raise exception 'FAIL: claimed after the game finished';
+  exception when raise_exception then
+    if sqlerrm <> 'bingo_not_live' then raise; end if;
+  end;
+end $$;
+reset role;
+
+-- 18. A prize only the quiz's top players can win (ties at the cut-off are in).
+update public.events set exclude_previous_winners = false where id = '10000000-0000-0000-0000-000000000001';
+insert into public.prizes (id, event_id, name, quantity, quiz_id, quiz_top) values
+  ('30000000-0000-0000-0000-000000000077', '10000000-0000-0000-0000-000000000001', 'Quiz champs', 20,
+   current_setting('test.quiz')::uuid, 1);
+set role authenticated;
+do $$
+declare i integer;
+begin
+  for i in 1..12 loop
+    perform public.draw_winner('30000000-0000-0000-0000-000000000077', 'x');
+  end loop;
+  if exists (
+    select 1 from public.draws
+    where prize_id = '30000000-0000-0000-0000-000000000077'
+      and guest_id not in ('20000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000021')
+  ) then
+    raise exception 'FAIL: quiz prize went to someone outside the top';
+  end if;
+  if (select count(distinct guest_id) from public.draws where prize_id = '30000000-0000-0000-0000-000000000077') <> 2 then
+    raise exception 'FAIL: tied top players not both in the pool';
+  end if;
+end $$;
+reset role;
+delete from public.draws where prize_id = '30000000-0000-0000-0000-000000000077';
+update public.events set exclude_previous_winners = true where id = '10000000-0000-0000-0000-000000000001';
+
+do $$
+begin
+  if not exists (select 1 from realtime.sent where event = 'bingo')
+     or not exists (select 1 from realtime.sent where event = 'teams')
+     or not exists (select 1 from realtime.sent where event = 'pick')
+     or not exists (select 1 from realtime.sent where event = 'timer')
+     or not exists (select 1 from realtime.sent where event = 'photos') then
+    raise exception 'FAIL: a new feature did not ping the wall';
+  end if;
+end $$;
+
 -- Prize for the concurrency check (run separately by the test script).
 insert into public.prizes (id, event_id, name, quantity) values
   ('30000000-0000-0000-0000-000000000099', '10000000-0000-0000-0000-000000000001', 'Race', 1);
