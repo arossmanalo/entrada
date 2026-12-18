@@ -1,0 +1,216 @@
+-- Access and raffle checks. Run after stubs.sql and the migrations on a scratch database:
+--   psql -v ON_ERROR_STOP=1 -f supabase/tests/checks.sql
+-- Each block raises an exception (and stops the run) if a check fails.
+
+\set QUIET on
+insert into auth.users (id) values
+  ('00000000-0000-0000-0000-00000000000a'),
+  ('00000000-0000-0000-0000-00000000000b');
+insert into public.app_admins (user_id) values ('00000000-0000-0000-0000-00000000000a');
+
+-- Seed as admin.
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+insert into public.events (id, slug, name, status) values
+  ('10000000-0000-0000-0000-000000000001', 'open-night', 'Open night', 'open'),
+  ('10000000-0000-0000-0000-000000000002', 'secret-draft', 'Draft', 'draft'),
+  ('10000000-0000-0000-0000-000000000003', 'done-event', 'Done', 'closed');
+insert into public.guests (id, event_id, full_name, email, group_label, source) values
+  ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'José Peña', null, 'Sales', 'imported'),
+  ('20000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 'Ana Cruz', 'ana@x.com', 'IT', 'imported'),
+  ('20000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000001', 'Ben Reyes', null, 'IT', 'imported'),
+  ('20000000-0000-0000-0000-000000000009', '10000000-0000-0000-0000-000000000002', 'Draft Guest', null, null, 'imported');
+reset role;
+
+-- 1. Anonymous users cannot read tables.
+set role anon;
+do $$
+begin
+  begin
+    perform 1 from public.guests;
+    raise exception 'FAIL: anon read guests';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.draws;
+    raise exception 'FAIL: anon read draws';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.check_ins;
+    raise exception 'FAIL: anon read check_ins';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.draw_winner('00000000-0000-0000-0000-000000000000', 'x');
+    raise exception 'FAIL: anon can call draw_winner';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.ticket_check_in('10000000-0000-0000-0000-000000000001', 'x');
+    raise exception 'FAIL: anon can call ticket_check_in';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- 2. Public event: draft is invisible, open shows no guest data.
+do $$
+declare v jsonb;
+begin
+  if public.public_event('secret-draft') is not null then raise exception 'FAIL: draft visible'; end if;
+  v := public.public_event('open-night');
+  if v ->> 'name' <> 'Open night' then raise exception 'FAIL: public_event %', v; end if;
+  if v::text ilike '%Peña%' then raise exception 'FAIL: guest names leaked'; end if;
+end $$;
+
+-- 3. Self check-in: accent-insensitive match, idempotent, no token for matched guests.
+do $$
+declare v jsonb;
+begin
+  v := public.self_check_in('open-night', '  jose   PENA ');
+  if (v ->> 'already_checked_in')::boolean or (v ->> 'registered_now')::boolean then
+    raise exception 'FAIL: first self check-in %', v;
+  end if;
+  if v ->> 'ticket_token' is not null then raise exception 'FAIL: token leaked for matched guest'; end if;
+  if v ->> 'first_name' <> 'José' then raise exception 'FAIL: first name %', v; end if;
+
+  v := public.self_check_in('open-night', 'José Peña');
+  if not (v ->> 'already_checked_in')::boolean then raise exception 'FAIL: second check-in not idempotent %', v; end if;
+
+  v := public.self_check_in('open-night', 'Someone', 'ANA@x.com');
+  if (v ->> 'first_name') <> 'Ana' then raise exception 'FAIL: email match %', v; end if;
+
+  v := public.self_check_in('open-night', 'Walk In Person');
+  if not (v ->> 'registered_now')::boolean or v ->> 'ticket_token' is null then
+    raise exception 'FAIL: walk-in registration %', v;
+  end if;
+
+  begin
+    perform public.self_check_in('done-event', 'Late Person');
+    raise exception 'FAIL: closed event accepted check-in';
+  exception when raise_exception then
+    if sqlerrm <> 'checkin_closed' then raise; end if;
+  end;
+  begin
+    perform public.self_check_in('secret-draft', 'Draft Guest');
+    raise exception 'FAIL: draft event accepted check-in';
+  exception when raise_exception then
+    if sqlerrm <> 'event_not_found' then raise; end if;
+  end;
+  begin
+    perform public.self_check_in('open-night', 'x');
+    raise exception 'FAIL: one-letter name accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'name_invalid' then raise; end if;
+  end;
+end $$;
+reset role;
+
+do $$
+begin
+  if (select count(*) from public.check_ins where event_id = '10000000-0000-0000-0000-000000000001') <> 3 then
+    raise exception 'FAIL: expected 3 check-ins';
+  end if;
+  if (select count(*) from realtime.sent where topic = 'wall:open-night') <> 3 then
+    raise exception 'FAIL: expected 3 wall broadcasts';
+  end if;
+  if exists (select 1 from realtime.sent where payload::text ilike '%Peña%') then
+    raise exception 'FAIL: broadcast carried a last name';
+  end if;
+end $$;
+
+-- 4. A signed-in user who is not on the admin list sees nothing and cannot draw.
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false); end $$;
+do $$
+begin
+  if exists (select 1 from public.guests) then raise exception 'FAIL: non-admin reads guests'; end if;
+  begin
+    perform public.draw_winner('00000000-0000-0000-0000-000000000000', 'x');
+    raise exception 'FAIL: non-admin drew';
+  exception when raise_exception then
+    if sqlerrm <> 'not_admin' then raise; end if;
+  end;
+end $$;
+
+-- 5. Draws as admin.
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+insert into public.prizes (id, event_id, name, quantity) values
+  ('30000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Grand prize', 1),
+  ('30000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 'Mugs', 5);
+insert into public.prizes (id, event_id, name, quantity, group_label) values
+  ('30000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000001', 'IT only', 3, 'IT');
+
+do $$
+declare
+  v jsonb;
+  v_first uuid;
+  v_second uuid;
+begin
+  -- Ticket scan: Ben has not checked in yet.
+  v := public.ticket_check_in(
+    '10000000-0000-0000-0000-000000000001',
+    (select ticket_token from public.guests where id = '20000000-0000-0000-0000-000000000003')
+  );
+  if (v ->> 'already_checked_in')::boolean then raise exception 'FAIL: ticket scan %', v; end if;
+  v := public.ticket_check_in(
+    '10000000-0000-0000-0000-000000000001',
+    (select ticket_token from public.guests where id = '20000000-0000-0000-0000-000000000003')
+  );
+  if not (v ->> 'already_checked_in')::boolean then raise exception 'FAIL: double scan %', v; end if;
+  begin
+    perform public.ticket_check_in('10000000-0000-0000-0000-000000000003',
+      (select ticket_token from public.guests where id = '20000000-0000-0000-0000-000000000003'));
+    raise exception 'FAIL: ticket accepted at another event';
+  exception when raise_exception then
+    if sqlerrm <> 'ticket_other_event' then raise; end if;
+  end;
+
+  -- Quantity 1: one draw, then exhausted.
+  v := public.draw_winner('30000000-0000-0000-0000-000000000001', 'slot-reel');
+  v_first := (v ->> 'guest_id')::uuid;
+  if (v ->> 'pool_size')::int <> 4 then raise exception 'FAIL: pool size %', v; end if;
+  begin
+    perform public.draw_winner('30000000-0000-0000-0000-000000000001', 'slot-reel');
+    raise exception 'FAIL: drew past quantity';
+  exception when raise_exception then
+    if sqlerrm <> 'prize_exhausted' then raise; end if;
+  end;
+
+  -- No-show: forfeit then redraw picks someone else.
+  perform public.forfeit_draw((v ->> 'draw_id')::uuid);
+  v := public.draw_winner('30000000-0000-0000-0000-000000000001', 'wheel');
+  v_second := (v ->> 'guest_id')::uuid;
+  if v_second = v_first then raise exception 'FAIL: forfeited guest redrawn for same prize'; end if;
+  if (v ->> 'pool_size')::int <> 3 then raise exception 'FAIL: redraw pool %', v; end if;
+
+  -- Previous winners excluded: 4 checked in, 1 winner -> 3 left for mugs.
+  v := public.draw_winner('30000000-0000-0000-0000-000000000002', 'drum');
+  if (v ->> 'pool_size')::int <> 3 then raise exception 'FAIL: exclude winners pool %', v; end if;
+  if (v ->> 'guest_id')::uuid = v_second then raise exception 'FAIL: previous winner drawn again'; end if;
+  perform public.draw_winner('30000000-0000-0000-0000-000000000002', 'drum');
+  perform public.draw_winner('30000000-0000-0000-0000-000000000002', 'drum');
+  begin
+    perform public.draw_winner('30000000-0000-0000-0000-000000000002', 'drum');
+    raise exception 'FAIL: empty pool still drew';
+  exception when raise_exception then
+    if sqlerrm <> 'pool_empty' then raise; end if;
+  end;
+end $$;
+
+-- 6. Toggle off: winners can win again; group filter limits the pool.
+update public.events set exclude_previous_winners = false where id = '10000000-0000-0000-0000-000000000001';
+do $$
+declare v jsonb;
+begin
+  v := public.draw_winner('30000000-0000-0000-0000-000000000003', 'cards');
+  if (v ->> 'pool_size')::int <> 2 then raise exception 'FAIL: group pool %', v; end if;
+  if v ->> 'group_label' <> 'IT' then raise exception 'FAIL: group winner %', v; end if;
+end $$;
+reset role;
+
+-- Prize for the concurrency check (run separately by the test script).
+insert into public.prizes (id, event_id, name, quantity) values
+  ('30000000-0000-0000-0000-000000000099', '10000000-0000-0000-0000-000000000001', 'Race', 1);
+
+\echo 'checks.sql: all checks passed'
