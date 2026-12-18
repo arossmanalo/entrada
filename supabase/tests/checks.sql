@@ -766,6 +766,103 @@ begin
   end if;
 end $$;
 
+-- 11. Awards: counts stay secret until the reveal; only an admin reveals; revealing closes
+--     voting and puts the award on the wall; ties name every winner.
+insert into public.polls (id, event_id, question, status, kind) values
+  ('42000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Best dressed', 'open', 'award'),
+  ('42000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 'Best dancer', 'open', 'award'),
+  ('42000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000001', 'Not opened', 'draft', 'award');
+insert into public.poll_options (id, poll_id, label, sort_order) values
+  ('43000000-0000-0000-0000-000000000001', '42000000-0000-0000-0000-000000000001', 'Tita Baby', 0),
+  ('43000000-0000-0000-0000-000000000002', '42000000-0000-0000-0000-000000000001', 'Kuya Jun', 1),
+  ('43000000-0000-0000-0000-000000000003', '42000000-0000-0000-0000-000000000002', 'Lola', 0),
+  ('43000000-0000-0000-0000-000000000004', '42000000-0000-0000-0000-000000000002', 'Lolo', 1);
+update public.events set wall_mode = 'poll', wall_poll_id = '42000000-0000-0000-0000-000000000001'
+where id = '10000000-0000-0000-0000-000000000001';
+
+set role anon;
+do $$
+declare v jsonb;
+begin
+  perform public.cast_vote('open-night', current_setting('test.remy'), '43000000-0000-0000-0000-000000000001');
+  perform public.cast_vote('open-night', current_setting('test.jose'), '43000000-0000-0000-0000-000000000001');
+  perform public.cast_vote('open-night', current_setting('test.ana'), '43000000-0000-0000-0000-000000000002');
+  perform public.cast_vote('open-night', current_setting('test.remy'), '43000000-0000-0000-0000-000000000003');
+  perform public.cast_vote('open-night', current_setting('test.jose'), '43000000-0000-0000-0000-000000000004');
+
+  v := public.hub_state('open-night', current_setting('test.remy'));
+  if not exists (select 1 from jsonb_array_elements(v -> 'polls') x where x ->> 'kind' = 'award') then
+    raise exception 'FAIL: hub did not label awards %', v;
+  end if;
+
+  v := public.public_wall('open-night') -> 'poll';
+  if v ->> 'kind' <> 'award' or v -> 'winners' <> 'null'::jsonb
+     or exists (select 1 from jsonb_array_elements(v -> 'options') o where o -> 'votes' <> 'null'::jsonb) then
+    raise exception 'FAIL: award counts shown before reveal %', v;
+  end if;
+end $$;
+reset role;
+
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false); end $$;
+do $$
+begin
+  perform public.reveal_award('42000000-0000-0000-0000-000000000001');
+  raise exception 'FAIL: non-admin revealed an award';
+exception when raise_exception then
+  if sqlerrm <> 'not_admin' then raise; end if;
+end $$;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+do $$
+begin
+  begin
+    perform public.reveal_award('42000000-0000-0000-0000-000000000003');
+    raise exception 'FAIL: revealed an award nobody voted on';
+  exception when raise_exception then
+    if sqlerrm <> 'award_not_voted' then raise; end if;
+  end;
+  perform public.reveal_award('42000000-0000-0000-0000-000000000002');
+  perform public.reveal_award('42000000-0000-0000-0000-000000000001');
+  perform public.reveal_award('42000000-0000-0000-0000-000000000001');
+end $$;
+reset role;
+
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.public_wall('open-night') -> 'poll';
+  if v -> 'winners' <> '["Tita Baby"]'::jsonb or (v -> 'options' -> 0 ->> 'votes')::int <> 2 or v ->> 'status' <> 'closed' then
+    raise exception 'FAIL: award reveal %', v;
+  end if;
+  begin
+    perform public.cast_vote('open-night', current_setting('test.ana'), '43000000-0000-0000-0000-000000000001');
+    raise exception 'FAIL: voted after the reveal';
+  exception when raise_exception then
+    if sqlerrm <> 'poll_closed' then raise; end if;
+  end;
+end $$;
+reset role;
+
+update public.events set wall_poll_id = '42000000-0000-0000-0000-000000000002'
+where id = '10000000-0000-0000-0000-000000000001';
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.public_wall('open-night') -> 'poll';
+  if v -> 'winners' <> '["Lola", "Lolo"]'::jsonb then raise exception 'FAIL: tie not shown as a tie %', v; end if;
+end $$;
+reset role;
+
+update public.polls set status = 'open' where id = '42000000-0000-0000-0000-000000000002';
+do $$
+begin
+  if (select revealed_at from public.polls where id = '42000000-0000-0000-0000-000000000002') is not null then
+    raise exception 'FAIL: reopening kept the reveal';
+  end if;
+end $$;
+
 -- Prize for the concurrency check (run separately by the test script).
 insert into public.prizes (id, event_id, name, quantity) values
   ('30000000-0000-0000-0000-000000000099', '10000000-0000-0000-0000-000000000001', 'Race', 1);

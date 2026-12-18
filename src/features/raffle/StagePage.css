@@ -227,66 +227,6 @@
   color: var(--ev-text-muted);
 }
 
-/* --- Winner card -------------------------------------------------------- */
-
-.winner-card {
-  display: grid;
-  justify-items: center;
-  gap: clamp(8px, 1.5vh, 16px);
-  max-width: min(1100px, 92vw);
-  padding: clamp(24px, 4vh, 56px) clamp(24px, 5vw, 80px);
-  border-radius: var(--r-md);
-  background: var(--ev-primary);
-  color: var(--ev-on-primary);
-  text-align: center;
-  animation: winner-in 350ms var(--ease-out);
-}
-
-@keyframes winner-in {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-}
-
-.winner-card__prize {
-  padding: 4px var(--s3);
-  border-radius: var(--r-sm);
-  background: var(--ev-accent);
-  color: var(--ev-on-accent);
-  font-size: clamp(0.875rem, 1.5vw, 1.25rem);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-}
-
-.winner-card__name {
-  font-size: clamp(2.5rem, 7.5vw, 7rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
-}
-
-.winner-card__group {
-  font-size: clamp(1.1rem, 2.2vw, 2rem);
-  opacity: 0.85;
-}
-
-.winner-card__note {
-  font-size: clamp(1rem, 1.6vw, 1.4rem);
-  font-weight: 600;
-}
-
-.winner-card--forfeited {
-  background: var(--ev-surface);
-  color: var(--ev-on-surface-muted);
-}
-
-.winner-card--forfeited .winner-card__name {
-  text-decoration: line-through;
-}
-
 @media (max-width: 640px) {
   .stage {
     height: auto;

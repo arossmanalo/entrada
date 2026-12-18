@@ -1,13 +1,15 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Monitor, Pencil, Plus, Trash2 } from 'lucide-react';
+import { Monitor, Pencil, Plus, Trophy, Trash2 } from 'lucide-react';
 import { errorMessage } from '../../api/errors';
 import {
   createPoll,
   deletePoll,
   loadPolls,
+  revealAward,
   rewritePoll,
   setPollStatus,
   setWall,
+  type PollKind,
   type PollRow,
   type PollStatus,
   type WallSetting,
@@ -26,9 +28,41 @@ type Dialog = { kind: 'add' } | { kind: 'edit'; poll: PollRow } | { kind: 'delet
 const STATUS_TEXT: Record<PollStatus, string> = { draft: 'Draft', open: 'Voting open', closed: 'Closed' };
 const PINGS = ['poll', 'poll_vote', 'wall_mode'];
 
-export function PollsTab() {
+const WORDS = {
+  poll: {
+    one: 'poll',
+    add: 'Add poll',
+    addTitle: 'Add a poll',
+    editTitle: 'Edit poll',
+    emptyTitle: 'No polls yet',
+    empty: 'Add a question with two to eight answers. Open voting when you’re ready and put the results on the wall.',
+    migration: '0003_hub_and_polls.sql',
+    questionLabel: 'Question',
+    optionsLabel: 'Answers',
+    placeholder: 'e.g. Which song should the band play next?',
+    addOption: 'Add answer',
+  },
+  award: {
+    one: 'award',
+    add: 'Add award',
+    addTitle: 'Add an award',
+    editTitle: 'Edit award',
+    emptyTitle: 'No awards yet',
+    empty:
+      'Add an award like “Best dressed” with its nominees. Guests vote on their phones; the votes stay secret until you reveal the winner on the wall.',
+    migration: '0006_awards.sql',
+    questionLabel: 'Award',
+    optionsLabel: 'Nominees',
+    placeholder: 'e.g. Best dressed',
+    addOption: 'Add nominee',
+  },
+} as const;
+
+/** Polls and awards share this screen; an award keeps its votes secret until the reveal. */
+export function PollsTab({ kind }: { kind: PollKind }) {
   const { event } = useEventContext();
-  const load = useCallback(() => loadPolls(event.id), [event.id]);
+  const words = WORDS[kind];
+  const load = useCallback(() => loadPolls(event.id, kind), [event.id, kind]);
   const data = useResource(load);
   const { reload } = data;
   const [dialog, setDialog] = useState<Dialog | null>(null);
@@ -60,7 +94,9 @@ export function PollsTab() {
     if (!data.error) return <p className="muted">Loading polls…</p>;
     return (
       <div className="notice notice--error" role="alert">
-        <p>Couldn’t load polls. {data.error}</p>
+        <p>
+          Couldn’t load {words.one}s. {data.error}
+        </p>
         <button className="btn btn--small" type="button" onClick={() => void reload()}>
           Try again
         </button>
@@ -71,8 +107,8 @@ export function PollsTab() {
     return (
       <div className="notice notice--warn">
         <p>
-          Polls need a database update. In Supabase, open the SQL Editor and run{' '}
-          <code>supabase/migrations/0003_hub_and_polls.sql</code>, then reload this page.
+          This needs a database update. In Supabase, open the SQL Editor and run{' '}
+          <code>supabase/migrations/{words.migration}</code>, then reload this page.
         </p>
       </div>
     );
@@ -92,7 +128,7 @@ export function PollsTab() {
           <p className="muted">
             The welcome wall shows{' '}
             {wallPoll ? (
-              <strong>the results of “{wallPoll.question}”</strong>
+              <strong>“{wallPoll.question}”</strong>
             ) : wall.mode === 'questions' ? (
               'the top questions'
             ) : wall.mode === 'quiz' ? (
@@ -118,7 +154,7 @@ export function PollsTab() {
         </div>
         <button className="btn btn--primary" type="button" onClick={() => setDialog({ kind: 'add' })}>
           <Plus size={18} aria-hidden="true" />
-          Add poll
+          {words.add}
         </button>
       </div>
 
@@ -130,8 +166,8 @@ export function PollsTab() {
 
       {polls.length === 0 ? (
         <div className="empty">
-          <h3>No polls yet</h3>
-          <p>Add a question with two to eight answers. Open voting when you’re ready and put the results on the wall.</p>
+          <h3>{words.emptyTitle}</h3>
+          <p>{words.empty}</p>
         </div>
       ) : null}
 
@@ -151,6 +187,7 @@ export function PollsTab() {
                   <p className="poll__meta">
                     <span className={`tag${poll.status === 'open' ? ' tag--ok' : ''}`}>{STATUS_TEXT[poll.status]}</span>
                     {onWall ? <span className="tag tag--warn">On the wall</span> : null}
+                    {poll.revealedAt ? <span className="tag tag--ok">Winner revealed</span> : null}
                     <span className="tabular">
                       {total} {total === 1 ? 'vote' : 'votes'}
                     </span>
@@ -176,6 +213,18 @@ export function PollsTab() {
                       {poll.status === 'draft' ? 'Open voting' : 'Reopen voting'}
                     </button>
                   )}
+                  {poll.kind === 'award' && poll.status !== 'draft' && !poll.revealedAt ? (
+                    <button
+                      className="btn btn--small btn--primary"
+                      type="button"
+                      disabled={busy || total === 0}
+                      title={total === 0 ? 'Nobody has voted yet.' : undefined}
+                      onClick={() => void act(() => revealAward(poll.id))}
+                    >
+                      <Trophy size={16} aria-hidden="true" />
+                      Reveal winner on wall
+                    </button>
+                  ) : null}
                   {poll.status !== 'draft' ? (
                     <button
                       className="btn btn--small"
@@ -231,13 +280,14 @@ export function PollsTab() {
 
       {dialog?.kind === 'add' ? (
         <PollDialog
-          title="Add a poll"
-          submitLabel="Add poll"
+          title={words.addTitle}
+          submitLabel={words.add}
+          labels={words}
           initialQuestion=""
           initialOptions={[]}
           onClose={() => setDialog(null)}
           onSubmit={async (question, options) => {
-            await createPoll(event.id, question, options, polls.length);
+            await createPoll(event.id, kind, question, options, polls.length);
             await reload();
           }}
         />
@@ -245,8 +295,9 @@ export function PollsTab() {
 
       {dialog?.kind === 'edit' ? (
         <PollDialog
-          title="Edit poll"
+          title={words.editTitle}
           submitLabel="Save"
+          labels={words}
           initialQuestion={dialog.poll.question}
           initialOptions={dialog.poll.options.map((option) => option.label)}
           onClose={() => setDialog(null)}
@@ -259,8 +310,8 @@ export function PollsTab() {
 
       <ConfirmDialog
         open={dialog?.kind === 'delete'}
-        title="Delete this poll?"
-        confirmLabel="Delete poll"
+        title={`Delete this ${words.one}?`}
+        confirmLabel={`Delete ${words.one}`}
         danger
         onClose={() => setDialog(null)}
         onConfirm={async () => {

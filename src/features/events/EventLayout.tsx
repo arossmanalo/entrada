@@ -18,6 +18,7 @@ const TABS = [
   { to: 'polls', label: 'Polls' },
   { to: 'questions', label: 'Q&A' },
   { to: 'quiz', label: 'Quiz' },
+  { to: 'awards', label: 'Awards' },
   { to: 'dashboard', label: 'Dashboard' },
   { to: 'export', label: 'Export' },
 ];

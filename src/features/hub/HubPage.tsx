@@ -42,6 +42,7 @@ function PollCard({ poll, slug, token, onVoted }: { poll: HubPoll; slug: string;
 
   return (
     <section className="public__panel hub-poll" aria-labelledby={`poll-${poll.id}`}>
+      {poll.kind === 'award' ? <p className="hub-quiz__step">Award · your vote is secret</p> : null}
       <h2 id={`poll-${poll.id}`}>{poll.question}</h2>
       <div className="hub-poll__options" role="group" aria-label="Answers">
         {poll.options.map((option) => {
@@ -68,7 +69,11 @@ function PollCard({ poll, slug, token, onVoted }: { poll: HubPoll; slug: string;
         </p>
       ) : (
         <p className="ev-muted">
-          {chosen ? 'Your answer is in. Tap another to change it while voting is open.' : 'Tap your answer.'}
+          {chosen
+            ? 'Your vote is in. Tap another to change it while voting is open.'
+            : poll.kind === 'award'
+              ? 'Tap who gets your vote. The winner is revealed on the big screen.'
+              : 'Tap your answer.'}
         </p>
       )}
     </section>

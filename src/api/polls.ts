@@ -11,8 +11,13 @@ export interface PollOptionRow {
   sortOrder: number;
 }
 
+export const POLL_KINDS = ['poll', 'award'] as const;
+export type PollKind = (typeof POLL_KINDS)[number];
+
 export interface PollRow {
   id: string;
+  kind: PollKind;
+  revealedAt: string | null;
   question: string;
   status: PollStatus;
   sortOrder: number;
@@ -49,6 +54,9 @@ function parsePoll(value: unknown): PollRow {
   options.sort((a, b) => a.sortOrder - b.sortOrder);
   return {
     id: str(o, 'id'),
+    // Rows from before the awards migration (0006) have no kind and are all polls.
+    kind: o.kind === undefined ? 'poll' : oneOf(o, 'kind', POLL_KINDS),
+    revealedAt: typeof o.revealed_at === 'string' ? o.revealed_at : null,
     question: str(o, 'question'),
     status: oneOf(o, 'status', POLL_STATUSES),
     sortOrder: num(o, 'sort_order'),
@@ -56,14 +64,24 @@ function parsePoll(value: unknown): PollRow {
   };
 }
 
-export async function loadPolls(eventId: string): Promise<PollsResult> {
+const POLL_COLUMNS = 'id, question, status, sort_order, created_at, poll_options(id, label, sort_order)';
+
+/** Polls of one kind. Awards need migration 0006; plain polls also load from a database without it. */
+async function selectPolls(eventId: string, kind: PollKind) {
+  const withKind = await supabase
+    .from('polls')
+    .select(`kind, revealed_at, ${POLL_COLUMNS}`)
+    .eq('event_id', eventId)
+    .eq('kind', kind)
+    .order('sort_order')
+    .order('created_at');
+  if (!withKind.error || !isMissingSchema(withKind.error) || kind === 'award') return withKind;
+  return supabase.from('polls').select(POLL_COLUMNS).eq('event_id', eventId).order('sort_order').order('created_at');
+}
+
+export async function loadPolls(eventId: string, kind: PollKind): Promise<PollsResult> {
   const [polls, votes, wall] = await Promise.all([
-    supabase
-      .from('polls')
-      .select('id, question, status, sort_order, created_at, poll_options(id, label, sort_order)')
-      .eq('event_id', eventId)
-      .order('sort_order')
-      .order('created_at'),
+    selectPolls(eventId, kind),
     supabase.from('poll_votes').select('poll_id, option_id').eq('event_id', eventId),
     supabase.from('events').select('wall_mode, wall_poll_id').eq('id', eventId).single(),
   ]);
@@ -92,14 +110,18 @@ async function insertOptions(pollId: string, labels: readonly string[]): Promise
 
 export async function createPoll(
   eventId: string,
+  kind: PollKind,
   question: string,
   labels: readonly string[],
   sortOrder: number,
 ): Promise<void> {
+  // Plain polls leave `kind` to its default so they still save on a database without 0006.
+  const row: Record<string, unknown> = { event_id: eventId, question, sort_order: sortOrder };
+  if (kind === 'award') row.kind = kind;
   const created = unwrap(
     await supabase
       .from('polls')
-      .insert({ event_id: eventId, question, sort_order: sortOrder })
+      .insert(row)
       .select('id')
       .single(),
   );
@@ -122,6 +144,11 @@ export async function rewritePoll(pollId: string, question: string, labels: read
 
 export async function setPollStatus(pollId: string, status: PollStatus): Promise<void> {
   unwrap(await supabase.from('polls').update({ status }).eq('id', pollId));
+}
+
+/** Closes voting, stamps the reveal and puts the award on the wall, where the winner animates in. */
+export async function revealAward(pollId: string): Promise<void> {
+  unwrap(await supabase.rpc('reveal_award', { p_poll_id: pollId }));
 }
 
 export async function deletePoll(pollId: string): Promise<void> {

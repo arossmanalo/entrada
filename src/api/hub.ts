@@ -11,6 +11,7 @@ export interface HubPollOption {
 
 export interface HubPoll {
   id: string;
+  kind: 'poll' | 'award';
   question: string;
   myOptionId: string | null;
   options: HubPollOption[];
@@ -62,6 +63,7 @@ function parseHubPoll(value: unknown): HubPoll {
   const o = obj(value, 'poll');
   return {
     id: str(o, 'id'),
+    kind: o.kind === undefined ? 'poll' : oneOf(o, 'kind', ['poll', 'award'] as const),
     question: str(o, 'question'),
     myOptionId: strOrNull(o, 'my_option_id'),
     options: arr(o.options, 'poll options').map((option) => {
@@ -179,14 +181,19 @@ export async function answerQuiz(slug: string, token: string, questionId: string
 
 export interface WallPollOption {
   label: string;
-  votes: number;
+  /** Null for an award until its winner is revealed. */
+  votes: number | null;
 }
 
 export interface WallPoll {
+  kind: 'poll' | 'award';
   question: string;
   status: 'open' | 'closed';
+  revealedAt: string | null;
   total: number;
   options: WallPollOption[];
+  /** For a revealed award: every option tied for most votes. */
+  winners: string[] | null;
 }
 
 export interface WallQuestion {
@@ -272,13 +279,16 @@ export async function getWallState(slug: string): Promise<WallState> {
   return {
     mode: 'poll',
     poll: {
+      kind: poll.kind === undefined ? 'poll' : oneOf(poll, 'kind', ['poll', 'award'] as const),
       question: str(poll, 'question'),
       status: oneOf(poll, 'status', ['open', 'closed'] as const),
+      revealedAt: typeof poll.revealed_at === 'string' ? poll.revealed_at : null,
       total: num(poll, 'total'),
       options: arr(poll.options, 'wall poll options').map((option) => {
         const p = obj(option, 'wall poll option');
-        return { label: str(p, 'label'), votes: num(p, 'votes') };
+        return { label: str(p, 'label'), votes: numOrNull(p, 'votes') };
       }),
+      winners: poll.winners === null || poll.winners === undefined ? null : textList(poll.winners, 'winners'),
     },
   };
 }

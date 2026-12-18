@@ -5,6 +5,7 @@ import { MAX_OPTION_LENGTH, MAX_POLL_OPTIONS, MAX_QUESTION_LENGTH, cleanOptions,
 
 interface Props {
   title: string;
+  labels: { questionLabel: string; optionsLabel: string; placeholder: string; addOption: string };
   submitLabel: string;
   initialQuestion: string;
   initialOptions: readonly string[];
@@ -12,7 +13,7 @@ interface Props {
   onClose: () => void;
 }
 
-export function PollDialog({ title, submitLabel, initialQuestion, initialOptions, onSubmit, onClose }: Props) {
+export function PollDialog({ title, labels, submitLabel, initialQuestion, initialOptions, onSubmit, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [question, setQuestion] = useState(initialQuestion);
   const [options, setOptions] = useState<string[]>(initialOptions.length >= 2 ? [...initialOptions] : ['', '']);
@@ -49,19 +50,19 @@ export function PollDialog({ title, submitLabel, initialQuestion, initialOptions
       <form className="dialog__body" onSubmit={(event) => void handleSubmit(event)}>
         <h2 id="poll-dialog-title">{title}</h2>
         <label className="field">
-          <span className="field__label">Question</span>
+          <span className="field__label">{labels.questionLabel}</span>
           <input
             className="input"
             value={question}
             maxLength={MAX_QUESTION_LENGTH}
             required
             autoFocus
-            placeholder="e.g. Which song should the band play next?"
+            placeholder={labels.placeholder}
             onChange={(event) => setQuestion(event.target.value)}
           />
         </label>
         <fieldset className="poll-dialog__options">
-          <legend className="field__label">Answers</legend>
+          <legend className="field__label">{labels.optionsLabel}</legend>
           {options.map((option, index) => (
             <div key={index} className="poll-dialog__option">
               <input
@@ -91,7 +92,7 @@ export function PollDialog({ title, submitLabel, initialQuestion, initialOptions
             onClick={() => setOptions((current) => [...current, ''])}
           >
             <Plus size={16} aria-hidden="true" />
-            Add answer
+            {labels.addOption}
           </button>
         </fieldset>
         {error ? (

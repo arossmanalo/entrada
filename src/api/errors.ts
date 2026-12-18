@@ -30,6 +30,8 @@ const MESSAGES: Record<string, string> = {
   quiz_question_closed: 'This question is closed.',
   quiz_time_up: 'Time’s up for this question.',
   quiz_choice_invalid: 'That answer isn’t one of the choices.',
+  award_not_found: 'That award no longer exists. Reload the page.',
+  award_not_voted: 'Open voting on this award before revealing a winner.',
 };
 
 function messageOf(error: unknown): string | null {

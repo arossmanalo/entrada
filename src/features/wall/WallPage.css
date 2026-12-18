@@ -353,3 +353,39 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+.wall__nominees {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(8px, 1.4vh, 18px);
+  font-size: clamp(1.375rem, 2.6vw, 2.75rem);
+  font-weight: 600;
+}
+
+.wall__nominees li {
+  overflow-wrap: anywhere;
+}
+
+/* Award reveal: the animation and winner take the whole screen under the event name. */
+.wall--reveal {
+  grid-template-columns: 1fr;
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    'head'
+    'poll';
+}
+
+.wall--reveal .wall__count,
+.wall--reveal .wall__arrivals,
+.wall--reveal .wall__qr {
+  display: none;
+}
+
+.wall__award {
+  grid-area: poll;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}

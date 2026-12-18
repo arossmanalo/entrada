@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { themeColor } from './animations/shared';
+import './WinnerCard.css';
 
 interface Props {
   name: string;

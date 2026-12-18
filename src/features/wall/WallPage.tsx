@@ -1,9 +1,12 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useParams } from 'react-router';
 import { getWallState, type WallPoll, type WallQuestion, type WallQuiz } from '../../api/hub';
 import { Check } from 'lucide-react';
 import { Countdown } from '../../components/Countdown';
 import { ordinal } from '../../lib/ordinal';
+import { resolveAnimation, SHUFFLE } from '../../lib/raffle/animationChoice';
+import { RevealPlayer } from '../raffle/RevealPlayer';
+import { WinnerCard } from '../raffle/WinnerCard';
 import { getPublicEvent, getRecentArrivals } from '../../api/public';
 import { assetUrl } from '../../api/storage';
 import { EventThemeScope } from '../../components/EventThemeScope';
@@ -19,14 +22,69 @@ const PINGS = ['check_in', 'poll', 'poll_vote', 'wall_mode', 'qna', 'quiz', 'qui
 /** The ping is the fast path; this resync covers missed messages and reconnects. */
 const RESYNC_MS = 30_000;
 
+/** Plays once per reveal (the parent keys it by the reveal time), then shows the winner. */
+function AwardReveal({ poll }: { poll: WallPoll }) {
+  const [animation] = useState(() => resolveAnimation(SHUFFLE, null, Math.random));
+  const [done, setDone] = useState(false);
+  const winners = poll.winners ?? [];
+  const winner = winners[0];
+
+  if (winner === undefined) {
+    return (
+      <section className="wall__award">
+        <p className="wall__waiting">Nobody voted for “{poll.question}”.</p>
+      </section>
+    );
+  }
+  if (winners.length > 1) {
+    return (
+      <section className="wall__award" aria-live="polite">
+        <WinnerCard name={winners.join(' & ')} groupLabel="It’s a tie" prizeName={poll.question} status="won" celebrate />
+      </section>
+    );
+  }
+  return (
+    <section className="wall__award" aria-live="polite">
+      {done ? (
+        <WinnerCard name={winner} groupLabel={null} prizeName={poll.question} status="won" celebrate />
+      ) : (
+        <RevealPlayer
+          animation={animation}
+          winner={winner}
+          names={poll.options.map((option) => option.label)}
+          onDone={() => setDone(true)}
+        />
+      )}
+    </section>
+  );
+}
+
 function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
+  if (poll.kind === 'award' && poll.revealedAt) return <AwardReveal key={poll.revealedAt} poll={poll} />;
+  if (poll.kind === 'award') {
+    return (
+      <section className="wall__poll" aria-live="polite">
+        <p className="wall__arrivals-title">{poll.status === 'open' ? 'Vote now' : 'Voting closed'}</p>
+        <h2 className="wall__poll-question">{poll.question}</h2>
+        <ul className="wall__nominees">
+          {poll.options.map((option, index) => (
+            <li key={`${index}-${option.label}`}>{option.label}</li>
+          ))}
+        </ul>
+        <p className="wall__poll-foot">
+          {poll.total} {poll.total === 1 ? 'vote' : 'votes'} so far · the winner is revealed here
+          {poll.status === 'open' ? ` · Vote on your phone at ${hubUrl.replace(/^https?:\/\//, '')}` : ''}
+        </p>
+      </section>
+    );
+  }
   return (
     <section className="wall__poll" aria-live="polite">
       <p className="wall__arrivals-title">{poll.status === 'open' ? 'Live poll' : 'Final results'}</p>
       <h2 className="wall__poll-question">{poll.question}</h2>
       <ol className="wall__poll-options">
         {poll.options.map((option, index) => {
-          const share = percent(option.votes, poll.total);
+          const share = percent(option.votes ?? 0, poll.total);
           return (
             <li key={`${index}-${option.label}`} className="wall__poll-option">
               <div className="wall__poll-row">
@@ -185,7 +243,16 @@ export function WallPage() {
   const wall = data.data.wall;
 
   return (
-    <EventThemeScope theme={event.theme} className={wall.mode === 'welcome' ? 'wall' : 'wall wall--poll'}>
+    <EventThemeScope
+      theme={event.theme}
+      className={
+        wall.mode === 'welcome'
+          ? 'wall'
+          : wall.mode === 'poll' && wall.poll.kind === 'award' && wall.poll.revealedAt
+            ? 'wall wall--reveal'
+            : 'wall wall--poll'
+      }
+    >
       <header className="wall__head">
         {logo ? <img className="wall__logo" src={logo} alt="" /> : null}
         <h1 className="wall__title">{event.name}</h1>
