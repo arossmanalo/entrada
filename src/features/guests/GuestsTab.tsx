@@ -1,0 +1,350 @@
+import { useCallback, useMemo, useState } from 'react';
+import { Download, Pencil, Printer, Search, Trash2, Upload, UserPlus } from 'lucide-react';
+import { errorMessage } from '../../api/errors';
+import { addGuest, checkInGuest, deleteGuest, listGuests, undoCheckIn, updateGuest } from '../../api/guests';
+import type { GuestRow } from '../../api/types';
+import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { useCheckInFeed } from '../../hooks/useCheckInFeed';
+import { useResource } from '../../hooks/useResource';
+import { downloadText } from '../../lib/download';
+import { safeFileName, toCsv } from '../../lib/export/csv';
+import { normalizeName } from '../../lib/names/normalize';
+import { ticketUrl } from '../../lib/tickets';
+import { formatClock } from '../../lib/time';
+import { useEventContext } from '../events/eventContext';
+import { GuestDialog } from './GuestDialog';
+import { ImportDialog } from './ImportDialog';
+import './GuestsTab.css';
+
+type Filter = 'all' | 'in' | 'out';
+type Dialog = { kind: 'add' } | { kind: 'edit'; guest: GuestRow } | { kind: 'delete'; guest: GuestRow } | { kind: 'import' };
+
+const PAGE = 200;
+
+const METHOD_LABELS = { qr_ticket: 'ticket scan', self: 'self check-in', staff: 'staff' } as const;
+
+export function GuestsTab() {
+  const { event } = useEventContext();
+  const load = useCallback(() => listGuests(event.id), [event.id]);
+  const guests = useResource(load);
+  const { setData, reload } = guests;
+  const [query, setQuery] = useState('');
+  const [filter, setFilter] = useState<Filter>('all');
+  const [visible, setVisible] = useState(PAGE);
+  const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [pending, setPending] = useState<ReadonlySet<string>>(new Set());
+  const [rowError, setRowError] = useState<string | null>(null);
+
+  const all = useMemo(() => guests.data ?? [], [guests.data]);
+
+  useCheckInFeed(event.id, (change) => {
+    if (change.kind === 'insert') {
+      // A walk-in who registered on the public form is not in our list yet.
+      if (!all.some((guest) => guest.id === change.guestId)) {
+        void reload();
+        return;
+      }
+      setData((rows) =>
+        rows.map((guest) =>
+          guest.id === change.guestId
+            ? { ...guest, checkInId: change.id, checkedInAt: change.checkedInAt, checkInMethod: change.method }
+            : guest,
+        ),
+      );
+    } else {
+      setData((rows) =>
+        rows.map((guest) =>
+          guest.checkInId === change.id ? { ...guest, checkInId: null, checkedInAt: null, checkInMethod: null } : guest,
+        ),
+      );
+    }
+  });
+  const checkedIn = all.filter((guest) => guest.checkedInAt !== null).length;
+  const groups = useMemo(
+    () => [...new Set(all.map((guest) => guest.groupLabel).filter((group): group is string => group !== null))].sort(),
+    [all],
+  );
+
+  const filtered = useMemo(() => {
+    const needle = normalizeName(query);
+    return all.filter((guest) => {
+      if (filter === 'in' && guest.checkedInAt === null) return false;
+      if (filter === 'out' && guest.checkedInAt !== null) return false;
+      if (!needle) return true;
+      return (
+        normalizeName(guest.fullName).includes(needle) ||
+        (guest.email?.includes(needle) ?? false) ||
+        normalizeName(guest.groupLabel ?? '').includes(needle)
+      );
+    });
+  }, [all, query, filter]);
+
+  async function withPending(guestId: string, action: () => Promise<void>) {
+    if (pending.has(guestId)) return;
+    setPending((current) => new Set(current).add(guestId));
+    setRowError(null);
+    try {
+      await action();
+    } catch (actionError: unknown) {
+      setRowError(errorMessage(actionError));
+    } finally {
+      setPending((current) => {
+        const next = new Set(current);
+        next.delete(guestId);
+        return next;
+      });
+    }
+  }
+
+  function toggleCheckIn(guest: GuestRow) {
+    void withPending(guest.id, async () => {
+      if (guest.checkedInAt) await undoCheckIn(guest.id);
+      else await checkInGuest(event.id, guest.id);
+      await reload();
+    });
+  }
+
+  function downloadTicketLinks() {
+    const csv = toCsv(all, [
+      { header: 'Name', value: (guest) => guest.fullName },
+      { header: 'Email', value: (guest) => guest.email },
+      { header: 'Group', value: (guest) => guest.groupLabel },
+      { header: 'Ticket link', value: (guest) => ticketUrl(window.location.origin, event.slug, guest.ticketToken) },
+    ]);
+    downloadText(csv, `${safeFileName(event.name)}-ticket-links.csv`, 'text/csv;charset=utf-8');
+  }
+
+  return (
+    <div className="guests">
+      <div className="guests__summary">
+        <p>
+          <strong className="tabular">{all.length}</strong> guests ·{' '}
+          <strong className="tabular">{checkedIn}</strong> checked in
+        </p>
+        <div className="guests__actions">
+          <button className="btn btn--primary" type="button" onClick={() => setDialog({ kind: 'add' })}>
+            <UserPlus size={18} aria-hidden="true" />
+            Add walk-in
+          </button>
+          <button className="btn" type="button" onClick={() => setDialog({ kind: 'import' })}>
+            <Upload size={18} aria-hidden="true" />
+            Import list
+          </button>
+          <a className="btn" href={`/admin/e/${event.id}/tickets`} target="_blank" rel="noreferrer">
+            <Printer size={18} aria-hidden="true" />
+            Print tickets
+          </a>
+          <button className="btn" type="button" disabled={all.length === 0} onClick={downloadTicketLinks}>
+            <Download size={18} aria-hidden="true" />
+            Ticket links (CSV)
+          </button>
+        </div>
+      </div>
+
+      <div className="guests__filters">
+        <label className="guests__search">
+          <Search size={18} aria-hidden="true" />
+          <span className="visually-hidden">Search guests</span>
+          <input
+            className="input"
+            type="search"
+            placeholder="Search by name, email or group"
+            value={query}
+            onChange={(changeEvent) => {
+              setQuery(changeEvent.target.value);
+              setVisible(PAGE);
+            }}
+          />
+        </label>
+        <div className="segmented" role="group" aria-label="Show">
+          {(
+            [
+              ['all', 'Everyone'],
+              ['in', 'Checked in'],
+              ['out', 'Not yet'],
+            ] as const
+          ).map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              className={`segmented__item${filter === value ? ' segmented__item--on' : ''}`}
+              aria-pressed={filter === value}
+              onClick={() => {
+                setFilter(value);
+                setVisible(PAGE);
+              }}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {guests.error ? (
+        <div className="notice notice--error" role="alert">
+          <p>Couldn’t load the guest list. {guests.error}</p>
+          <button className="btn btn--small" type="button" onClick={() => void reload()}>
+            Try again
+          </button>
+        </div>
+      ) : null}
+      {rowError ? (
+        <div className="notice notice--error" role="alert">
+          {rowError}
+        </div>
+      ) : null}
+
+      {guests.data === null && guests.status === 'loading' ? <p className="muted">Loading guests…</p> : null}
+
+      {guests.data !== null && all.length === 0 ? (
+        <div className="empty">
+          <h3>No guests yet</h3>
+          <p>
+            Import a spreadsheet of registered guests, add walk-ins one by one, or just open check-in: anyone who signs
+            in on the event page is added here.
+          </p>
+        </div>
+      ) : null}
+
+      {all.length > 0 && filtered.length === 0 ? <p className="muted">No guests match “{query}”.</p> : null}
+
+      {filtered.length > 0 ? (
+        <div className="guests__table-wrap">
+          <table className="table guests__table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th className="guests__col-group">Group</th>
+                <th>Status</th>
+                <th>
+                  <span className="visually-hidden">Actions</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.slice(0, visible).map((guest) => {
+                const busy = pending.has(guest.id);
+                return (
+                  <tr key={guest.id}>
+                    <td>
+                      <span className="guests__name">{guest.fullName}</span>
+                      {guest.email ? <span className="guests__email">{guest.email}</span> : null}
+                    </td>
+                    <td className="guests__col-group">{guest.groupLabel ?? <span className="muted">—</span>}</td>
+                    <td>
+                      {guest.checkedInAt ? (
+                        <span className="tag tag--ok">
+                          In at {formatClock(guest.checkedInAt, event.timezone)}
+                          {guest.checkInMethod ? ` · ${METHOD_LABELS[guest.checkInMethod]}` : ''}
+                        </span>
+                      ) : (
+                        <span className="tag">Not yet</span>
+                      )}
+                    </td>
+                    <td className="guests__row-actions">
+                      <button
+                        className={`btn btn--small${guest.checkedInAt ? '' : ' btn--primary'}`}
+                        type="button"
+                        disabled={busy}
+                        onClick={() => toggleCheckIn(guest)}
+                      >
+                        {busy ? '…' : guest.checkedInAt ? 'Undo' : 'Check in'}
+                      </button>
+                      <button
+                        className="btn btn--small btn--quiet"
+                        type="button"
+                        aria-label={`Edit ${guest.fullName}`}
+                        onClick={() => setDialog({ kind: 'edit', guest })}
+                      >
+                        <Pencil size={16} aria-hidden="true" />
+                      </button>
+                      <button
+                        className="btn btn--small btn--quiet"
+                        type="button"
+                        aria-label={`Remove ${guest.fullName}`}
+                        onClick={() => setDialog({ kind: 'delete', guest })}
+                      >
+                        <Trash2 size={16} aria-hidden="true" />
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          {filtered.length > visible ? (
+            <button className="btn" type="button" onClick={() => setVisible((count) => count + PAGE)}>
+              Show {Math.min(PAGE, filtered.length - visible)} more of {filtered.length - visible}
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      {dialog?.kind === 'add' ? (
+        <GuestDialog
+          open
+          title="Add a walk-in guest"
+          submitLabel="Add guest"
+          initial={{ fullName: '', email: null, groupLabel: null }}
+          offerCheckIn
+          groups={groups}
+          onClose={() => setDialog(null)}
+          onSubmit={async (guest, checkInNow) => {
+            const created = await addGuest(event.id, guest, 'walk_in');
+            if (checkInNow) await checkInGuest(event.id, created.id);
+            await reload();
+          }}
+        />
+      ) : null}
+
+      {dialog?.kind === 'edit' ? (
+        <GuestDialog
+          open
+          title="Edit guest"
+          submitLabel="Save"
+          initial={{ fullName: dialog.guest.fullName, email: dialog.guest.email, groupLabel: dialog.guest.groupLabel }}
+          offerCheckIn={false}
+          groups={groups}
+          onClose={() => setDialog(null)}
+          onSubmit={async (guest) => {
+            await updateGuest(dialog.guest.id, guest);
+            setData((rows) =>
+              rows.map((row) =>
+                row.id === dialog.guest.id
+                  ? { ...row, fullName: guest.fullName, email: guest.email, groupLabel: guest.groupLabel }
+                  : row,
+              ),
+            );
+          }}
+        />
+      ) : null}
+
+      <ConfirmDialog
+        open={dialog?.kind === 'delete'}
+        title="Remove this guest?"
+        confirmLabel="Remove guest"
+        danger
+        onClose={() => setDialog(null)}
+        onConfirm={async () => {
+          if (dialog?.kind !== 'delete') return;
+          const removedId = dialog.guest.id;
+          await deleteGuest(removedId);
+          setData((rows) => rows.filter((row) => row.id !== removedId));
+        }}
+      >
+        <p>
+          {dialog?.kind === 'delete' ? <strong>{dialog.guest.fullName}</strong> : null} will be removed with their
+          check-in and any raffle wins. Their ticket stops working.
+        </p>
+      </ConfirmDialog>
+
+      <ImportDialog
+        open={dialog?.kind === 'import'}
+        eventId={event.id}
+        existing={all}
+        onImported={() => void reload()}
+        onClose={() => setDialog(null)}
+      />
+    </div>
+  );
+}

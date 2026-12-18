@@ -2,7 +2,7 @@ import type { ImportedGuest } from '../lib/import/mapColumns';
 import { fetchAllPages, supabase, unwrap } from './supabase';
 import { parseGuest, type GuestRow, type GuestSource } from './types';
 
-const GUEST_COLUMNS = 'id, event_id, full_name, email, group_label, ticket_token, source, created_at, check_ins(checked_in_at, method)';
+const GUEST_COLUMNS = 'id, event_id, full_name, email, group_label, ticket_token, source, created_at, check_ins(id, checked_in_at, method)';
 
 export async function listGuests(eventId: string): Promise<GuestRow[]> {
   const rows = await fetchAllPages((from, to) =>

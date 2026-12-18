@@ -57,6 +57,7 @@ export interface GuestRow {
   ticketToken: string;
   source: GuestSource;
   createdAt: string;
+  checkInId: string | null;
   checkedInAt: string | null;
   checkInMethod: CheckInMethod | null;
 }
@@ -73,6 +74,7 @@ export function parseGuest(value: unknown): GuestRow {
     ticketToken: str(o, 'ticket_token'),
     source: oneOf(o, 'source', GUEST_SOURCES),
     createdAt: str(o, 'created_at'),
+    checkInId: checkIn ? str(checkIn, 'id') : null,
     checkedInAt: checkIn ? str(checkIn, 'checked_in_at') : null,
     checkInMethod: checkIn ? oneOf(checkIn, 'method', CHECK_IN_METHODS) : null,
   };

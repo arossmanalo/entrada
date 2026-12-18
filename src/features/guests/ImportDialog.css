@@ -1,0 +1,43 @@
+.import-dialog {
+  width: min(760px, calc(100vw - 2 * var(--s4)));
+}
+
+.import-dialog__drop {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 64px;
+  padding: var(--s3) var(--s4);
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--paper-1);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.import-dialog__drop:hover {
+  background: var(--paper-2);
+}
+
+.import-dialog__drop:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.import-dialog__mapping {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--s3);
+}
+
+.import-dialog__summary {
+  display: grid;
+  gap: var(--s3);
+  overflow-x: auto;
+}
+
+.import-dialog__skipped {
+  margin: var(--s2) 0 0;
+  padding-left: var(--s5);
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+}

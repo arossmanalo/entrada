@@ -1,3 +1,4 @@
+import { lazy, Suspense, type ReactNode } from 'react';
 import { createBrowserRouter, Navigate } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { supabaseConfigured } from './api/supabase';
@@ -7,11 +8,23 @@ import { SetupPage } from './features/admin/SetupPage';
 import { RequireAdmin } from './features/auth/RequireAdmin';
 import { SessionProvider } from './features/auth/session';
 import { SignInPage } from './features/auth/SignInPage';
+import { CheckInPage } from './features/checkin/CheckInPage';
+import { TicketPage } from './features/checkin/TicketPage';
 import { DetailsTab } from './features/events/DetailsTab';
 import { EventLayout } from './features/events/EventLayout';
 import { EventsPage } from './features/events/EventsPage';
 import { NewEventPage } from './features/events/NewEventPage';
 import { ThemeTab } from './features/events/ThemeTab';
+import { GuestsTab } from './features/guests/GuestsTab';
+
+const ScannerTab = lazy(() => import('./features/scanner/ScannerTab').then((m) => ({ default: m.ScannerTab })));
+const TicketSheetPage = lazy(() =>
+  import('./features/tickets/TicketSheetPage').then((m) => ({ default: m.TicketSheetPage })),
+);
+
+function Loading({ children }: { children: ReactNode }) {
+  return <Suspense fallback={<p className="muted">Loading…</p>}>{children}</Suspense>;
+}
 
 function NotFound() {
   return (
@@ -40,10 +53,31 @@ const router = createBrowserRouter([
         children: [
           { index: true, element: <DetailsTab /> },
           { path: 'theme', element: <ThemeTab /> },
+          { path: 'guests', element: <GuestsTab /> },
+          {
+            path: 'scanner',
+            element: (
+              <Loading>
+                <ScannerTab />
+              </Loading>
+            ),
+          },
         ],
       },
     ],
   },
+  {
+    path: '/admin/e/:eventId/tickets',
+    element: (
+      <RequireAdmin>
+        <Loading>
+          <TicketSheetPage />
+        </Loading>
+      </RequireAdmin>
+    ),
+  },
+  { path: '/e/:slug', element: <CheckInPage /> },
+  { path: '/e/:slug/t/:token', element: <TicketPage /> },
   { path: '*', element: <NotFound /> },
 ]);
 

@@ -1,0 +1,88 @@
+.public {
+  display: flex;
+  flex-direction: column;
+}
+
+.public__banner {
+  width: 100%;
+  max-height: 32vh;
+  object-fit: cover;
+}
+
+.public__main {
+  display: grid;
+  gap: var(--s5);
+  width: 100%;
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: var(--s6) var(--s4) calc(var(--s7) + env(safe-area-inset-bottom));
+}
+
+.public__head {
+  display: grid;
+  gap: var(--s2);
+}
+
+.public__logo {
+  width: 72px;
+  height: 72px;
+  object-fit: contain;
+}
+
+.public__title {
+  font-size: clamp(1.75rem, 7vw, 2.5rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.public__panel {
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s5);
+  border-radius: var(--r-md);
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
+}
+
+.public__panel .ev-muted {
+  color: var(--ev-on-surface-muted);
+}
+
+.public__panel h2 {
+  font-size: var(--t-xl);
+}
+
+.public__link-button {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: var(--t-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.public__panel .ev-alert {
+  background: var(--ev-bg);
+  color: var(--ev-text);
+}
+
+.public__panel .ev-input {
+  background: var(--ev-bg);
+  color: var(--ev-text);
+}
+
+.ticket-card h2 {
+  overflow-wrap: anywhere;
+}
+
+.ticket-card__qr {
+  justify-self: center;
+  padding: var(--s3);
+  background: #ffffff;
+  border-radius: var(--r-sm);
+}
