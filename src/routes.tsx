@@ -15,7 +15,9 @@ import { EventLayout } from './features/events/EventLayout';
 import { EventsPage } from './features/events/EventsPage';
 import { NewEventPage } from './features/events/NewEventPage';
 import { ThemeTab } from './features/events/ThemeTab';
+import { DashboardTab } from './features/dashboard/DashboardTab';
 import { GuestsTab } from './features/guests/GuestsTab';
+import { WallPage } from './features/wall/WallPage';
 
 const ScannerTab = lazy(() => import('./features/scanner/ScannerTab').then((m) => ({ default: m.ScannerTab })));
 const TicketSheetPage = lazy(() =>
@@ -54,6 +56,7 @@ const router = createBrowserRouter([
           { index: true, element: <DetailsTab /> },
           { path: 'theme', element: <ThemeTab /> },
           { path: 'guests', element: <GuestsTab /> },
+          { path: 'dashboard', element: <DashboardTab /> },
           {
             path: 'scanner',
             element: (
@@ -78,6 +81,7 @@ const router = createBrowserRouter([
   },
   { path: '/e/:slug', element: <CheckInPage /> },
   { path: '/e/:slug/t/:token', element: <TicketPage /> },
+  { path: '/e/:slug/wall', element: <WallPage /> },
   { path: '*', element: <NotFound /> },
 ]);
 

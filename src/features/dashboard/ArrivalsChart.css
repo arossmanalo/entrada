@@ -1,0 +1,67 @@
+.arrivals-chart {
+  display: grid;
+  gap: var(--s3);
+  margin: 0;
+}
+
+.arrivals-chart__caption {
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+}
+
+.arrivals-chart__plot {
+  position: relative;
+  overflow-x: auto;
+}
+
+.arrivals-chart svg {
+  display: block;
+  width: 100%;
+  min-width: 320px;
+  height: auto;
+}
+
+.arrivals-chart__baseline {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.arrivals-chart__bar {
+  fill: var(--accent);
+}
+
+.arrivals-chart__bar--on {
+  fill: var(--accent-hover);
+}
+
+.arrivals-chart__hit {
+  fill: transparent;
+}
+
+.arrivals-chart__tick {
+  font-size: 11px;
+  fill: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.arrivals-chart__tooltip {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  padding: var(--s1) var(--s2);
+  border-radius: var(--r-sm);
+  background: var(--ink-1);
+  color: var(--paper-0);
+  font-size: var(--t-xs);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: var(--shadow-float);
+}
+
+.arrivals-chart__table summary {
+  font-size: var(--t-sm);
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
