@@ -17,11 +17,16 @@ const MESSAGES: Record<string, string> = {
 
 function messageOf(error: unknown): string | null {
   if (error instanceof Error) return error.message;
-  if (typeof error === 'object' && error !== null && 'message' in error) {
-    const { message } = error as { message: unknown };
+  if (typeof error === 'object' && error !== null) {
+    const message: unknown = Reflect.get(error, 'message');
     if (typeof message === 'string') return message;
   }
   return null;
+}
+
+/** True when the server refused with this exception code (e.g. 'ticket_unknown'). */
+export function isErrorCode(error: unknown, code: string): boolean {
+  return messageOf(error)?.trim() === code;
 }
 
 export function errorMessage(error: unknown): string {

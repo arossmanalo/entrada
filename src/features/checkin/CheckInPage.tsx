@@ -1,11 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
-import { errorMessage } from '../../api/errors';
-import { selfCheckIn, type SelfCheckInResult } from '../../api/public';
+import { errorMessage, isErrorCode } from '../../api/errors';
+import { rememberedCheckIn, selfCheckIn, type SelfCheckInResult } from '../../api/public';
 import { cleanName } from '../../lib/names/normalize';
 import { ticketPath } from '../../lib/tickets';
 import { PublicMessage, PublicShell } from './PublicShell';
-import { rememberedTicket, rememberTicket } from './rememberedTicket';
+import { forgetTicket, rememberedTicket, rememberTicket } from './rememberedTicket';
 import { usePublicEvent } from './usePublicEvent';
 
 export function CheckInPage() {
@@ -17,6 +17,32 @@ export function CheckInPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<SelfCheckInResult | null>(null);
+  const [savedTicket, setSavedTicket] = useState(() => rememberedTicket(slug));
+  const [autoFinished, setAutoFinished] = useState(false);
+  const autoStarted = useRef(false);
+
+  const canSelfCheckIn = event.data?.status === 'open' && event.data.selfCheckinEnabled;
+  const autoCheckingIn = canSelfCheckIn && savedTicket !== null && !autoFinished;
+
+  // Scanning the venue QR on a phone that knows the guest checks them in with no typing.
+  useEffect(() => {
+    if (!autoCheckingIn || savedTicket === null || autoStarted.current) return;
+    autoStarted.current = true;
+    rememberedCheckIn(slug, savedTicket)
+      .then((checkIn) => {
+        setResult({ ...checkIn, registeredNow: false, ticketToken: savedTicket });
+      })
+      .catch((autoError: unknown) => {
+        if (isErrorCode(autoError, 'ticket_unknown')) {
+          forgetTicket(slug);
+          setSavedTicket(null);
+          setError('This phone’s saved ticket isn’t on the guest list any more. Check in with your name.');
+        } else {
+          setError(errorMessage(autoError));
+        }
+      })
+      .finally(() => setAutoFinished(true));
+  }, [autoCheckingIn, savedTicket, slug]);
 
   if (event.data === null) {
     if (event.status === 'loading') return <PublicMessage title="Loading…" />;
@@ -38,7 +64,6 @@ export function CheckInPage() {
   }
 
   const current = event.data;
-  const savedTicket = rememberedTicket(slug);
 
   async function handleSubmit(formEvent: FormEvent) {
     formEvent.preventDefault();
@@ -87,6 +112,17 @@ export function CheckInPage() {
           >
             Check in someone else
           </button>
+        </section>
+      </PublicShell>
+    );
+  }
+
+  if (autoCheckingIn) {
+    return (
+      <PublicShell event={current}>
+        <section className="public__panel" aria-live="polite">
+          <h2>Checking you in…</h2>
+          <p>This phone has your ticket, so there’s nothing to type.</p>
         </section>
       </PublicShell>
     );

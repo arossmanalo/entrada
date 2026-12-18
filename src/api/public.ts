@@ -28,6 +28,18 @@ export async function selfCheckIn(slug: string, fullName: string, email: string 
   };
 }
 
+export interface RememberedCheckInResult {
+  firstName: string;
+  alreadyCheckedIn: boolean;
+}
+
+/** Venue QR on a phone that remembers the guest's ticket: check in without typing. */
+export async function rememberedCheckIn(slug: string, token: string): Promise<RememberedCheckInResult> {
+  const data: unknown = unwrap(await supabase.rpc('remembered_check_in', { p_slug: slug, p_token: token }));
+  const o = obj(data, 'check-in result');
+  return { firstName: str(o, 'first_name'), alreadyCheckedIn: bool(o, 'already_checked_in') };
+}
+
 export interface PublicTicket {
   fullName: string;
   groupLabel: string | null;

@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useParams } from 'react-router';
 import { getPublicTicket } from '../../api/public';
 import { QrImage } from '../../components/QrImage';
@@ -6,6 +6,7 @@ import { useResource } from '../../hooks/useResource';
 import { ticketUrl } from '../../lib/tickets';
 import { formatClock } from '../../lib/time';
 import { PublicMessage, PublicShell } from './PublicShell';
+import { rememberTicket } from './rememberedTicket';
 import { usePublicEvent } from './usePublicEvent';
 
 export function TicketPage() {
@@ -13,6 +14,12 @@ export function TicketPage() {
   const event = usePublicEvent(slug);
   const load = useCallback(() => getPublicTicket(slug, token), [slug, token]);
   const ticket = useResource(load);
+  const validToken = ticket.data?.ticketToken ?? null;
+
+  // Opening the ticket link once is what lets the venue QR check this guest in without typing.
+  useEffect(() => {
+    if (validToken) rememberTicket(slug, validToken);
+  }, [slug, validToken]);
 
   if (event.status === 'loading' || ticket.status === 'loading') return <PublicMessage title="Loading your ticket…" />;
   if (event.error || ticket.error) {
@@ -46,7 +53,7 @@ export function TicketPage() {
         <p>
           {ticket.data.checkedInAt
             ? `Checked in at ${formatClock(ticket.data.checkedInAt, event.data.timezone)}.`
-            : 'Show this code at the entrance.'}
+            : 'At the entrance, scan the event QR code with this phone to check in. Or show this code to the staff.'}
         </p>
       </section>
     </PublicShell>

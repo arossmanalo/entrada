@@ -209,6 +209,64 @@ begin
 end $$;
 reset role;
 
+-- 7. Venue QR with a remembered ticket: checks in that guest only, idempotent,
+--    refused for unknown tokens, other events' tickets, closed or draft events.
+insert into public.guests (id, event_id, full_name, source) values
+  ('20000000-0000-0000-0000-000000000021', '10000000-0000-0000-0000-000000000001', 'Remy Santos', 'imported'),
+  ('20000000-0000-0000-0000-000000000022', '10000000-0000-0000-0000-000000000003', 'Closed Guest', 'imported');
+do $$
+begin
+  perform set_config('test.remy', ticket_token, false) from public.guests where id = '20000000-0000-0000-0000-000000000021';
+  perform set_config('test.closed', ticket_token, false) from public.guests where id = '20000000-0000-0000-0000-000000000022';
+  perform set_config('test.draft', ticket_token, false) from public.guests where id = '20000000-0000-0000-0000-000000000009';
+end $$;
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.remembered_check_in('open-night', current_setting('test.remy'));
+  if (v ->> 'already_checked_in')::boolean or v ->> 'first_name' <> 'Remy' then
+    raise exception 'FAIL: remembered check-in %', v;
+  end if;
+  v := public.remembered_check_in('open-night', current_setting('test.remy'));
+  if not (v ->> 'already_checked_in')::boolean then raise exception 'FAIL: remembered not idempotent %', v; end if;
+
+  begin
+    perform public.remembered_check_in('open-night', repeat('0', 32));
+    raise exception 'FAIL: unknown token accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'ticket_unknown' then raise; end if;
+  end;
+  begin
+    perform public.remembered_check_in('open-night', current_setting('test.closed'));
+    raise exception 'FAIL: other event ticket accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'ticket_unknown' then raise; end if;
+  end;
+  begin
+    perform public.remembered_check_in('done-event', current_setting('test.closed'));
+    raise exception 'FAIL: closed event accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'checkin_closed' then raise; end if;
+  end;
+  begin
+    perform public.remembered_check_in('secret-draft', current_setting('test.draft'));
+    raise exception 'FAIL: draft event accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'event_not_found' then raise; end if;
+  end;
+end $$;
+reset role;
+do $$
+begin
+  if (select method from public.check_ins where guest_id = '20000000-0000-0000-0000-000000000021') <> 'self' then
+    raise exception 'FAIL: remembered check-in method';
+  end if;
+  if exists (select 1 from public.check_ins where guest_id = '20000000-0000-0000-0000-000000000022') then
+    raise exception 'FAIL: closed-event guest checked in';
+  end if;
+end $$;
+
 -- Prize for the concurrency check (run separately by the test script).
 insert into public.prizes (id, event_id, name, quantity) values
   ('30000000-0000-0000-0000-000000000099', '10000000-0000-0000-0000-000000000001', 'Race', 1);

@@ -1,4 +1,7 @@
-/** The phone keeps the ticket of a guest who registered on the spot, so they can reopen it. */
+/**
+ * The phone keeps the guest's ticket (from opening their ticket link, or registering on the
+ * spot) so scanning the venue QR checks them in without typing, and they can reopen it.
+ */
 function key(slug: string): string {
   return `entrada:ticket:${slug}`;
 }
@@ -17,5 +20,13 @@ export function rememberedTicket(slug: string): string | null {
   } catch {
     // Same as above: no storage means nothing remembered.
     return null;
+  }
+}
+
+export function forgetTicket(slug: string): void {
+  try {
+    localStorage.removeItem(key(slug));
+  } catch {
+    // No storage means nothing was remembered to forget.
   }
 }
