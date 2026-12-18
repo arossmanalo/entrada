@@ -1,0 +1,45 @@
+.image-field {
+  display: grid;
+  gap: var(--s2);
+  align-content: start;
+}
+
+.image-field__frame {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--paper-1);
+  overflow: hidden;
+}
+
+.image-field__frame--square {
+  width: 160px;
+  aspect-ratio: 1;
+}
+
+.image-field__frame--wide {
+  width: 100%;
+  max-width: 28rem;
+  aspect-ratio: 3 / 1;
+}
+
+.image-field__frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.image-field__actions {
+  display: flex;
+  gap: var(--s2);
+}
+
+.image-field__actions label:has(+ input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.image-field .is-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}

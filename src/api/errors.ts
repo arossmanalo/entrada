@@ -1,0 +1,39 @@
+/** Messages for the exceptions our database functions raise, in words an organiser can act on. */
+const MESSAGES: Record<string, string> = {
+  name_invalid: 'Enter your full name (at least 2 letters).',
+  email_invalid: 'That email address doesn’t look right. Check it or leave it blank.',
+  event_not_found: 'This event link isn’t active. Check the link or ask the organiser.',
+  checkin_closed: 'Check-in for this event is closed. Please see the registration desk.',
+  rate_limited: 'Lots of people are checking in right now. Wait a minute and try again.',
+  not_admin: 'This account isn’t set up as an Entrada admin. Add it to app_admins in Supabase.',
+  ticket_unknown: 'This QR code isn’t an Entrada ticket.',
+  ticket_other_event: 'This ticket is for a different event.',
+  prize_not_found: 'That prize no longer exists. Reload the page.',
+  prize_exhausted: 'Every unit of this prize has been drawn. Pick the next prize.',
+  pool_empty: 'Nobody is left to draw for this prize. Check the group filter or the winners rule.',
+  draw_not_forfeitable: 'That draw was already claimed or forfeited.',
+  animation_invalid: 'That animation isn’t available. Pick another.',
+};
+
+function messageOf(error: unknown): string | null {
+  if (error instanceof Error) return error.message;
+  if (typeof error === 'object' && error !== null && 'message' in error) {
+    const { message } = error as { message: unknown };
+    if (typeof message === 'string') return message;
+  }
+  return null;
+}
+
+export function errorMessage(error: unknown): string {
+  const raw = messageOf(error);
+  if (raw === null) return 'Something went wrong. Try again.';
+  const known = MESSAGES[raw.trim()];
+  if (known) return known;
+  if (/failed to fetch|network/i.test(raw)) {
+    return 'Can’t reach the server. Check the internet connection and try again.';
+  }
+  if (/duplicate key value.*events_slug_key/i.test(raw)) {
+    return 'Another event already uses that link name. Choose a different one.';
+  }
+  return raw;
+}

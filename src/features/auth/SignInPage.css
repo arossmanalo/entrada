@@ -1,0 +1,23 @@
+.sign-in {
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  padding: var(--s5);
+  background: var(--paper-1);
+}
+
+.sign-in__panel {
+  display: grid;
+  gap: var(--s5);
+  width: min(100%, 24rem);
+  margin: 0 auto;
+}
+
+.sign-in h1 {
+  font-size: var(--t-xl);
+}
+
+.sign-in__form {
+  display: grid;
+  gap: var(--s4);
+}

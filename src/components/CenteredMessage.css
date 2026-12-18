@@ -1,0 +1,29 @@
+.centered-message {
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  padding: var(--s5);
+}
+
+.centered-message__inner {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+  max-width: 34rem;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.centered-message h1 {
+  font-size: var(--t-xl);
+}
+
+.centered-message--error h1 {
+  color: var(--danger);
+}
+
+.centered-message code {
+  padding: 0 var(--s1);
+  background: var(--paper-2);
+  border-radius: var(--r-sm);
+}

@@ -1,0 +1,49 @@
+import { supabase, unwrap } from './supabase';
+import { parsePrize, type PrizeRow } from './types';
+
+export interface PrizeInput {
+  name: string;
+  description: string | null;
+  quantity: number;
+  groupLabel: string | null;
+  animation: string;
+  imagePath: string | null;
+}
+
+function toRow(input: Partial<PrizeInput>): Record<string, unknown> {
+  const row: Record<string, unknown> = {};
+  if (input.name !== undefined) row.name = input.name;
+  if (input.description !== undefined) row.description = input.description;
+  if (input.quantity !== undefined) row.quantity = input.quantity;
+  if (input.groupLabel !== undefined) row.group_label = input.groupLabel;
+  if (input.animation !== undefined) row.animation = input.animation;
+  if (input.imagePath !== undefined) row.image_path = input.imagePath;
+  return row;
+}
+
+export async function listPrizes(eventId: string): Promise<PrizeRow[]> {
+  const data = unwrap(
+    await supabase.from('prizes').select('*').eq('event_id', eventId).order('sort_order').order('created_at'),
+  );
+  return (data ?? []).map(parsePrize);
+}
+
+export async function createPrize(eventId: string, input: PrizeInput, sortOrder: number): Promise<PrizeRow> {
+  const row = { ...toRow(input), event_id: eventId, sort_order: sortOrder };
+  return parsePrize(unwrap(await supabase.from('prizes').insert(row).select('*').single()));
+}
+
+export async function updatePrize(id: string, patch: Partial<PrizeInput>): Promise<void> {
+  unwrap(await supabase.from('prizes').update(toRow(patch)).eq('id', id));
+}
+
+export async function deletePrize(id: string): Promise<void> {
+  unwrap(await supabase.from('prizes').delete().eq('id', id));
+}
+
+/** Write a new order for the whole list (small lists only: one request per prize). */
+export async function reorderPrizes(orderedIds: readonly string[]): Promise<void> {
+  await Promise.all(
+    orderedIds.map(async (id, index) => unwrap(await supabase.from('prizes').update({ sort_order: index }).eq('id', id))),
+  );
+}

@@ -1,0 +1,71 @@
+.admin {
+  min-height: 100dvh;
+}
+
+.admin__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s3) var(--s5);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-0);
+}
+
+.admin__home {
+  text-decoration: none;
+  border-radius: var(--r-sm);
+}
+
+.admin__account {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.admin__email {
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.admin-page {
+  display: grid;
+  gap: var(--s5);
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: var(--s6) var(--s5) var(--s8);
+}
+
+.admin-page__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+
+.admin-page__head h1 {
+  font-size: var(--t-2xl);
+}
+
+@media (max-width: 640px) {
+  .admin__bar {
+    padding: var(--s2) var(--s4);
+  }
+
+  .admin__email {
+    display: none;
+  }
+
+  .admin-page {
+    padding: var(--s5) var(--s4) var(--s7);
+  }
+
+  .admin-page__head h1 {
+    font-size: var(--t-xl);
+  }
+}

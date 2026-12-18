@@ -1,0 +1,73 @@
+/* Shared look for event-facing screens; colours come from EventThemeScope. */
+
+.event-scope {
+  min-height: 100dvh;
+  background: var(--ev-bg);
+  color: var(--ev-text);
+  font-family: var(--ev-font);
+}
+
+.ev-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+  min-height: 52px;
+  padding: 0 var(--s5);
+  border: 0;
+  border-radius: var(--r-sm);
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
+  font-weight: 700;
+  font-size: var(--t-md);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background-color 150ms var(--ease-out);
+}
+
+.ev-btn:hover {
+  background: var(--ev-primary-hover);
+}
+
+.ev-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.ev-btn:focus-visible {
+  box-shadow: 0 0 0 3px var(--ev-bg), 0 0 0 6px var(--ev-primary);
+}
+
+.ev-input {
+  width: 100%;
+  min-height: 52px;
+  padding: var(--s2) var(--s4);
+  border: 1px solid var(--ev-border-strong);
+  border-radius: var(--r-sm);
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
+  font-size: 1.125rem;
+}
+
+.ev-input:focus-visible {
+  border-color: var(--ev-primary);
+  box-shadow: 0 0 0 3px var(--ev-bg), 0 0 0 5px var(--ev-primary);
+}
+
+.ev-label {
+  display: grid;
+  gap: var(--s1);
+  font-weight: 600;
+  font-size: var(--t-sm);
+}
+
+.ev-muted {
+  color: var(--ev-text-muted);
+}
+
+.ev-alert {
+  padding: var(--s3) var(--s4);
+  border-left: 4px solid var(--ev-accent);
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
+}

@@ -1,0 +1,166 @@
+import { parseEventTheme, type EventTheme } from '../lib/theme/eventTheme';
+import type { DrawStatus } from '../lib/raffle/eligibility';
+import { bool, embeddedOne, num, obj, oneOf, str, strOrNull } from './parse';
+
+export const EVENT_STATUSES = ['draft', 'open', 'closed'] as const;
+export type EventStatus = (typeof EVENT_STATUSES)[number];
+
+export const GUEST_SOURCES = ['imported', 'walk_in', 'self'] as const;
+export type GuestSource = (typeof GUEST_SOURCES)[number];
+
+export const CHECK_IN_METHODS = ['qr_ticket', 'self', 'staff'] as const;
+export type CheckInMethod = (typeof CHECK_IN_METHODS)[number];
+
+export const DRAW_STATUSES = ['won', 'claimed', 'forfeited'] as const satisfies readonly DrawStatus[];
+
+export interface EventRow {
+  id: string;
+  slug: string;
+  name: string;
+  startsAt: string | null;
+  venue: string | null;
+  timezone: string;
+  status: EventStatus;
+  theme: EventTheme;
+  logoPath: string | null;
+  bannerPath: string | null;
+  selfCheckinEnabled: boolean;
+  excludePreviousWinners: boolean;
+  createdAt: string;
+}
+
+export function parseEvent(value: unknown): EventRow {
+  const o = obj(value, 'event');
+  return {
+    id: str(o, 'id'),
+    slug: str(o, 'slug'),
+    name: str(o, 'name'),
+    startsAt: strOrNull(o, 'starts_at'),
+    venue: strOrNull(o, 'venue'),
+    timezone: str(o, 'timezone'),
+    status: oneOf(o, 'status', EVENT_STATUSES),
+    theme: parseEventTheme(o.theme),
+    logoPath: strOrNull(o, 'logo_path'),
+    bannerPath: strOrNull(o, 'banner_path'),
+    selfCheckinEnabled: bool(o, 'self_checkin_enabled'),
+    excludePreviousWinners: bool(o, 'exclude_previous_winners'),
+    createdAt: str(o, 'created_at'),
+  };
+}
+
+export interface GuestRow {
+  id: string;
+  eventId: string;
+  fullName: string;
+  email: string | null;
+  groupLabel: string | null;
+  ticketToken: string;
+  source: GuestSource;
+  createdAt: string;
+  checkedInAt: string | null;
+  checkInMethod: CheckInMethod | null;
+}
+
+export function parseGuest(value: unknown): GuestRow {
+  const o = obj(value, 'guest');
+  const checkIn = embeddedOne(o.check_ins, 'check-in');
+  return {
+    id: str(o, 'id'),
+    eventId: str(o, 'event_id'),
+    fullName: str(o, 'full_name'),
+    email: strOrNull(o, 'email'),
+    groupLabel: strOrNull(o, 'group_label'),
+    ticketToken: str(o, 'ticket_token'),
+    source: oneOf(o, 'source', GUEST_SOURCES),
+    createdAt: str(o, 'created_at'),
+    checkedInAt: checkIn ? str(checkIn, 'checked_in_at') : null,
+    checkInMethod: checkIn ? oneOf(checkIn, 'method', CHECK_IN_METHODS) : null,
+  };
+}
+
+export interface PrizeRow {
+  id: string;
+  eventId: string;
+  name: string;
+  description: string | null;
+  quantity: number;
+  sortOrder: number;
+  groupLabel: string | null;
+  animation: string;
+  imagePath: string | null;
+}
+
+export function parsePrize(value: unknown): PrizeRow {
+  const o = obj(value, 'prize');
+  return {
+    id: str(o, 'id'),
+    eventId: str(o, 'event_id'),
+    name: str(o, 'name'),
+    description: strOrNull(o, 'description'),
+    quantity: num(o, 'quantity'),
+    sortOrder: num(o, 'sort_order'),
+    groupLabel: strOrNull(o, 'group_label'),
+    animation: str(o, 'animation'),
+    imagePath: strOrNull(o, 'image_path'),
+  };
+}
+
+export interface DrawRow {
+  id: string;
+  eventId: string;
+  prizeId: string;
+  guestId: string;
+  guestName: string;
+  guestGroup: string | null;
+  animation: string;
+  drawnAt: string;
+  status: DrawStatus;
+}
+
+export function parseDraw(value: unknown): DrawRow {
+  const o = obj(value, 'draw');
+  const guest = embeddedOne(o.guests, 'draw guest');
+  return {
+    id: str(o, 'id'),
+    eventId: str(o, 'event_id'),
+    prizeId: str(o, 'prize_id'),
+    guestId: str(o, 'guest_id'),
+    guestName: guest ? str(guest, 'full_name') : 'Unknown guest',
+    guestGroup: guest ? strOrNull(guest, 'group_label') : null,
+    animation: str(o, 'animation'),
+    drawnAt: str(o, 'drawn_at'),
+    status: oneOf(o, 'status', DRAW_STATUSES),
+  };
+}
+
+/** Public, guest-free view of an event (from `public_event`). */
+export interface PublicEvent {
+  name: string;
+  slug: string;
+  startsAt: string | null;
+  venue: string | null;
+  timezone: string;
+  status: EventStatus;
+  theme: EventTheme;
+  logoPath: string | null;
+  bannerPath: string | null;
+  selfCheckinEnabled: boolean;
+  checkedInCount: number;
+}
+
+export function parsePublicEvent(value: unknown): PublicEvent {
+  const o = obj(value, 'event');
+  return {
+    name: str(o, 'name'),
+    slug: str(o, 'slug'),
+    startsAt: strOrNull(o, 'starts_at'),
+    venue: strOrNull(o, 'venue'),
+    timezone: str(o, 'timezone'),
+    status: oneOf(o, 'status', EVENT_STATUSES),
+    theme: parseEventTheme(o.theme),
+    logoPath: strOrNull(o, 'logo_path'),
+    bannerPath: strOrNull(o, 'banner_path'),
+    selfCheckinEnabled: bool(o, 'self_checkin_enabled'),
+    checkedInCount: num(o, 'checked_in_count'),
+  };
+}
