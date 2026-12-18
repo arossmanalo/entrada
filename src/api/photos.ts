@@ -54,8 +54,17 @@ export async function approvePhoto(id: string): Promise<void> {
   unwrap(await supabase.from('photos').update({ status: 'approved', reviewed_at: new Date().toISOString() }).eq('id', id));
 }
 
-/** Takes the photo off the wall and deletes the file, keeping the record of the rejection. */
+/**
+ * Deletes the file first, then marks the photo rejected, so a failed delete leaves the photo
+ * listed to try again. The record of the rejection is kept.
+ */
 export async function rejectPhoto(photo: { id: string; path: string }): Promise<void> {
+  // Storage reports success even when a policy stops the delete, so check what it removed.
+  const removed = unwrap(await supabase.storage.from('event-photos').remove([photo.path]));
+  if (!removed || removed.length === 0) {
+    throw new Error(
+      'The photo’s file could not be deleted, so it was left as it is. Run supabase/migrations/0014_storage_admin_read.sql, then try again.',
+    );
+  }
   unwrap(await supabase.from('photos').update({ status: 'rejected', reviewed_at: new Date().toISOString() }).eq('id', photo.id));
-  unwrap(await supabase.storage.from('event-photos').remove([photo.path]));
 }

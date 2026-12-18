@@ -19,7 +19,10 @@ export async function uploadAsset(eventId: string, kind: 'logo' | 'banner' | 'pr
 }
 
 export async function removeAsset(path: string): Promise<void> {
-  unwrap(await supabase.storage.from(BUCKET).remove([path]));
+  const removed = unwrap(await supabase.storage.from(BUCKET).remove([path]));
+  if (!removed || removed.length === 0) {
+    throw new Error('The old image could not be deleted. Run supabase/migrations/0014_storage_admin_read.sql, then try again.');
+  }
 }
 
 export function assetUrl(path: string | null): string | null {
