@@ -41,6 +41,7 @@ const WORDS = {
     optionsLabel: 'Answers',
     placeholder: 'e.g. Which song should the band play next?',
     addOption: 'Add answer',
+    option: 'Answer',
   },
   award: {
     one: 'award',
@@ -55,6 +56,7 @@ const WORDS = {
     optionsLabel: 'Nominees',
     placeholder: 'e.g. Best dressed',
     addOption: 'Add nominee',
+    option: 'Nominee',
   },
 } as const;
 

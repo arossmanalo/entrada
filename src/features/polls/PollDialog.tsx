@@ -5,7 +5,7 @@ import { MAX_OPTION_LENGTH, MAX_POLL_OPTIONS, MAX_QUESTION_LENGTH, cleanOptions,
 
 interface Props {
   title: string;
-  labels: { questionLabel: string; optionsLabel: string; placeholder: string; addOption: string };
+  labels: { questionLabel: string; optionsLabel: string; placeholder: string; addOption: string; option: string };
   submitLabel: string;
   initialQuestion: string;
   initialOptions: readonly string[];
@@ -69,7 +69,7 @@ export function PollDialog({ title, labels, submitLabel, initialQuestion, initia
                 className="input"
                 value={option}
                 maxLength={MAX_OPTION_LENGTH}
-                aria-label={`Answer ${index + 1}`}
+                aria-label={`${labels.option} ${index + 1}`}
                 onChange={(event) =>
                   setOptions((current) => current.map((value, i) => (i === index ? event.target.value : value)))
                 }
@@ -77,7 +77,7 @@ export function PollDialog({ title, labels, submitLabel, initialQuestion, initia
               <button
                 className="btn btn--quiet btn--small"
                 type="button"
-                aria-label={`Remove answer ${index + 1}`}
+                aria-label={`Remove ${labels.option.toLowerCase()} ${index + 1}`}
                 disabled={options.length <= 2}
                 onClick={() => setOptions((current) => current.filter((_, i) => i !== index))}
               >
