@@ -15,11 +15,44 @@ export interface HubPoll {
   options: HubPollOption[];
 }
 
+export const QNA_STATUSES = ['off', 'open', 'closed'] as const;
+export type QnaStatus = (typeof QNA_STATUSES)[number];
+
+export interface HubQuestion {
+  id: string;
+  body: string;
+  status: 'pending' | 'approved' | 'answered';
+  mine: boolean;
+  votes: number;
+  iVoted: boolean;
+}
+
 export interface HubState {
   firstName: string;
   eventStatus: EventStatus;
   checkedIn: boolean;
   polls: HubPoll[];
+  qna: { status: QnaStatus; questions: HubQuestion[] };
+}
+
+function parseHubQna(value: unknown): HubState['qna'] {
+  // Databases without the Q&A migration (0004) don't send this section.
+  if (value === undefined) return { status: 'off', questions: [] };
+  const o = obj(value, 'Q&A');
+  return {
+    status: oneOf(o, 'status', QNA_STATUSES),
+    questions: arr(o.questions, 'questions').map((question) => {
+      const q = obj(question, 'question');
+      return {
+        id: str(q, 'id'),
+        body: str(q, 'body'),
+        status: oneOf(q, 'status', ['pending', 'approved', 'answered'] as const),
+        mine: bool(q, 'mine'),
+        votes: num(q, 'votes'),
+        iVoted: bool(q, 'i_voted'),
+      };
+    }),
+  };
 }
 
 export type HubResult = { kind: 'ok'; state: HubState } | { kind: 'unknown-ticket' } | { kind: 'unavailable' };
@@ -51,12 +84,23 @@ export async function getHubState(slug: string, token: string): Promise<HubResul
       eventStatus: oneOf(o, 'event_status', EVENT_STATUSES),
       checkedIn: bool(o, 'checked_in'),
       polls: arr(o.polls, 'polls').map(parseHubPoll),
+      qna: parseHubQna(o.qna),
     },
   };
 }
 
 export async function castVote(slug: string, token: string, optionId: string): Promise<void> {
   unwrap(await supabase.rpc('cast_vote', { p_slug: slug, p_token: token, p_option_id: optionId }));
+}
+
+export async function askQuestion(slug: string, token: string, body: string): Promise<void> {
+  unwrap(await supabase.rpc('ask_question', { p_slug: slug, p_token: token, p_body: body }));
+}
+
+export async function voteQuestion(slug: string, token: string, questionId: string, on: boolean): Promise<void> {
+  unwrap(
+    await supabase.rpc('vote_question', { p_slug: slug, p_token: token, p_question_id: questionId, p_on: on }),
+  );
 }
 
 export interface WallPollOption {
@@ -71,7 +115,15 @@ export interface WallPoll {
   options: WallPollOption[];
 }
 
-export type WallState = { mode: 'welcome' } | { mode: 'poll'; poll: WallPoll };
+export interface WallQuestion {
+  body: string;
+  votes: number;
+}
+
+export type WallState =
+  | { mode: 'welcome' }
+  | { mode: 'poll'; poll: WallPoll }
+  | { mode: 'questions'; questions: WallQuestion[] };
 
 /** What the projector shows. A database without the polls migration always shows arrivals. */
 export async function getWallState(slug: string): Promise<WallState> {
@@ -80,7 +132,17 @@ export async function getWallState(slug: string): Promise<WallState> {
   const data: unknown = unwrap(result);
   if (data === null) return { mode: 'welcome' };
   const o = obj(data, 'wall');
-  if (oneOf(o, 'mode', ['welcome', 'poll'] as const) === 'welcome') return { mode: 'welcome' };
+  const mode = oneOf(o, 'mode', ['welcome', 'poll', 'questions'] as const);
+  if (mode === 'welcome') return { mode: 'welcome' };
+  if (mode === 'questions') {
+    return {
+      mode: 'questions',
+      questions: arr(o.questions, 'wall questions').map((question) => {
+        const q = obj(question, 'wall question');
+        return { body: str(q, 'body'), votes: num(q, 'votes') };
+      }),
+    };
+  }
   const poll = obj(o.poll, 'wall poll');
   return {
     mode: 'poll',

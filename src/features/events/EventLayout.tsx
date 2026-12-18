@@ -16,6 +16,7 @@ const TABS = [
   { to: 'scanner', label: 'Door scanner' },
   { to: 'prizes', label: 'Prizes' },
   { to: 'polls', label: 'Polls' },
+  { to: 'questions', label: 'Q&A' },
   { to: 'dashboard', label: 'Dashboard' },
   { to: 'export', label: 'Export' },
 ];

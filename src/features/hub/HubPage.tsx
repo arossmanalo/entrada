@@ -9,9 +9,10 @@ import { ticketPath } from '../../lib/tickets';
 import { PublicMessage, PublicShell } from '../checkin/PublicShell';
 import { forgetTicket, rememberedTicket } from '../checkin/rememberedTicket';
 import { usePublicEvent } from '../checkin/usePublicEvent';
+import { QnaSection } from './QnaSection';
 import './HubPage.css';
 
-const PINGS = ['poll', 'wall_mode'];
+const PINGS = ['poll', 'wall_mode', 'qna'];
 /** Pings are the fast path; this covers missed messages and phones waking from sleep. */
 const RESYNC_MS = 30_000;
 
@@ -165,16 +166,18 @@ export function HubPage() {
     return (
       <>
         <p className="hub__greeting">Hi {state.firstName}. Anything the host opens appears here.</p>
-        {state.polls.length === 0 ? (
+        {state.polls.map((poll) => (
+          <PollCard key={poll.id} poll={poll} slug={slug} token={token} onVoted={() => void reload()} />
+        ))}
+        {state.qna.status !== 'off' ? (
+          <QnaSection qna={state.qna} slug={slug} token={token} onChanged={() => void reload()} />
+        ) : null}
+        {state.polls.length === 0 && state.qna.status === 'off' ? (
           <section className="public__panel" aria-live="polite">
-            <h2>No polls open right now</h2>
-            <p>Keep this page open. A new poll shows up here as soon as the host starts it.</p>
+            <h2>Nothing open right now</h2>
+            <p>Keep this page open. Polls and questions show up here as soon as the host starts them.</p>
           </section>
-        ) : (
-          state.polls.map((poll) => (
-            <PollCard key={poll.id} poll={poll} slug={slug} token={token} onVoted={() => void reload()} />
-          ))
-        )}
+        ) : null}
       </>
     );
   }

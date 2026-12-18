@@ -24,8 +24,10 @@ export interface PollVoteRow {
   optionId: string;
 }
 
+export const WALL_MODES = ['welcome', 'poll', 'questions'] as const;
+
 export interface WallSetting {
-  mode: 'welcome' | 'poll';
+  mode: (typeof WALL_MODES)[number];
   pollId: string | null;
 }
 
@@ -76,7 +78,7 @@ export async function loadPolls(eventId: string): Promise<PollsResult> {
       return { pollId: str(o, 'poll_id'), optionId: str(o, 'option_id') };
     }),
     wall: {
-      mode: oneOf(wallRow, 'wall_mode', ['welcome', 'poll'] as const),
+      mode: oneOf(wallRow, 'wall_mode', WALL_MODES),
       pollId: typeof wallRow.wall_poll_id === 'string' ? wallRow.wall_poll_id : null,
     },
   };

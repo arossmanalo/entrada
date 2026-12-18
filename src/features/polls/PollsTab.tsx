@@ -90,8 +90,16 @@ export function PollsTab() {
             after they check in.
           </p>
           <p className="muted">
-            The welcome wall shows {wallPoll ? <strong>the results of “{wallPoll.question}”</strong> : 'the arrivals'}.
+            The welcome wall shows{' '}
             {wallPoll ? (
+              <strong>the results of “{wallPoll.question}”</strong>
+            ) : wall.mode === 'questions' ? (
+              'the top questions'
+            ) : (
+              'the arrivals'
+            )}
+            .
+            {wall.mode !== 'welcome' ? (
               <>
                 {' '}
                 <button

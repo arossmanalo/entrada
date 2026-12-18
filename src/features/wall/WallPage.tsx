@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from 'react';
 import { useParams } from 'react-router';
-import { getWallState, type WallPoll } from '../../api/hub';
+import { getWallState, type WallPoll, type WallQuestion } from '../../api/hub';
 import { getPublicEvent, getRecentArrivals } from '../../api/public';
 import { assetUrl } from '../../api/storage';
 import { EventThemeScope } from '../../components/EventThemeScope';
@@ -12,7 +12,7 @@ import { percent } from '../../lib/stats';
 import './WallPage.css';
 
 const SHOWN = 10;
-const PINGS = ['check_in', 'poll', 'wall_mode'];
+const PINGS = ['check_in', 'poll', 'wall_mode', 'qna'];
 /** The ping is the fast path; this resync covers missed messages and reconnects. */
 const RESYNC_MS = 30_000;
 
@@ -41,6 +41,27 @@ function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
         {poll.total} {poll.total === 1 ? 'vote' : 'votes'}
         {poll.status === 'open' ? ` · Answer on your phone at ${hubUrl.replace(/^https?:\/\//, '')}` : ''}
       </p>
+    </section>
+  );
+}
+
+function TopQuestions({ questions, hubUrl }: { questions: WallQuestion[]; hubUrl: string }) {
+  return (
+    <section className="wall__poll" aria-live="polite">
+      <p className="wall__arrivals-title">Questions for the host</p>
+      {questions.length === 0 ? (
+        <p className="wall__waiting">Questions appear here once the host approves them.</p>
+      ) : (
+        <ol className="wall__questions">
+          {questions.map((question, index) => (
+            <li key={`${index}-${question.body}`} className="wall__question">
+              <span className="wall__question-body">{question.body}</span>
+              <span className="wall__question-votes tabular">{question.votes}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+      <p className="wall__poll-foot">Ask and upvote on your phone at {hubUrl.replace(/^https?:\/\//, '')}</p>
     </section>
   );
 }
@@ -88,13 +109,14 @@ export function WallPage() {
   const wall = data.data.wall;
 
   return (
-    <EventThemeScope theme={event.theme} className={wall.mode === 'poll' ? 'wall wall--poll' : 'wall'}>
+    <EventThemeScope theme={event.theme} className={wall.mode === 'welcome' ? 'wall' : 'wall wall--poll'}>
       <header className="wall__head">
         {logo ? <img className="wall__logo" src={logo} alt="" /> : null}
         <h1 className="wall__title">{event.name}</h1>
       </header>
 
       {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={`${checkInUrl}/me`} /> : null}
+      {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={`${checkInUrl}/me`} /> : null}
 
       <section className="wall__count" aria-live="polite">
         <span className="wall__number">{count.toLocaleString('en-PH')}</span>

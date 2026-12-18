@@ -397,6 +397,138 @@ begin
   end if;
 end $$;
 
+-- 9. Q&A: only checked-in guests ask, only while Q&A is open, with length and rate limits;
+--    nobody else sees a question until it is approved; upvotes are one per guest;
+--    the wall shows approved questions without names.
+do $$
+begin
+  perform set_config('test.jose', ticket_token, false) from public.guests where id = '20000000-0000-0000-0000-000000000001';
+end $$;
+delete from realtime.sent;
+
+set role anon;
+do $$
+begin
+  begin
+    perform 1 from public.questions;
+    raise exception 'FAIL: anon read questions';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.ask_question('open-night', current_setting('test.remy'), 'Is Q&A on?');
+    raise exception 'FAIL: asked while Q&A off';
+  exception when raise_exception then
+    if sqlerrm <> 'qna_closed' then raise; end if;
+  end;
+end $$;
+reset role;
+
+update public.events set qna_status = 'open' where id = '10000000-0000-0000-0000-000000000001';
+
+set role anon;
+do $$
+declare v jsonb;
+begin
+  begin
+    perform public.ask_question('open-night', current_setting('test.nora'), 'Not here yet?');
+    raise exception 'FAIL: guest not checked in asked';
+  exception when raise_exception then
+    if sqlerrm <> 'not_checked_in' then raise; end if;
+  end;
+  begin
+    perform public.ask_question('open-night', current_setting('test.jose'), repeat('x', 281));
+    raise exception 'FAIL: overlong question accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'question_invalid' then raise; end if;
+  end;
+
+  v := public.ask_question('open-night', current_setting('test.remy'), '  What   time is dinner? ');
+  perform set_config('test.q1', v ->> 'id', false);
+  begin
+    perform public.ask_question('open-night', current_setting('test.remy'), 'And dessert?');
+    raise exception 'FAIL: second question within 20 seconds';
+  exception when raise_exception then
+    if sqlerrm <> 'question_too_soon' then raise; end if;
+  end;
+
+  v := public.hub_state('open-night', current_setting('test.remy'));
+  if v -> 'qna' ->> 'status' <> 'open' or jsonb_array_length(v -> 'qna' -> 'questions') <> 1
+     or not (v -> 'qna' -> 'questions' -> 0 ->> 'mine')::boolean
+     or v -> 'qna' -> 'questions' -> 0 ->> 'body' <> 'What time is dinner?' then
+    raise exception 'FAIL: asker hub %', v;
+  end if;
+  v := public.hub_state('open-night', current_setting('test.jose'));
+  if jsonb_array_length(v -> 'qna' -> 'questions') <> 0 then
+    raise exception 'FAIL: pending question visible to others %', v;
+  end if;
+  begin
+    perform public.vote_question('open-night', current_setting('test.jose'), current_setting('test.q1')::uuid, true);
+    raise exception 'FAIL: upvoted a pending question';
+  exception when raise_exception then
+    if sqlerrm <> 'question_unavailable' then raise; end if;
+  end;
+end $$;
+reset role;
+
+update public.questions set status = 'approved' where id = current_setting('test.q1')::uuid;
+update public.events set wall_mode = 'questions' where id = '10000000-0000-0000-0000-000000000001';
+
+set role anon;
+do $$
+declare v jsonb;
+begin
+  perform public.vote_question('open-night', current_setting('test.jose'), current_setting('test.q1')::uuid, true);
+  perform public.vote_question('open-night', current_setting('test.jose'), current_setting('test.q1')::uuid, true);
+  v := public.hub_state('open-night', current_setting('test.jose'));
+  if (v -> 'qna' -> 'questions' -> 0 ->> 'votes')::int <> 1 or not (v -> 'qna' -> 'questions' -> 0 ->> 'i_voted')::boolean
+     or (v -> 'qna' -> 'questions' -> 0 ->> 'mine')::boolean then
+    raise exception 'FAIL: upvote state %', v;
+  end if;
+  perform public.vote_question('open-night', current_setting('test.jose'), current_setting('test.q1')::uuid, false);
+  v := public.hub_state('open-night', current_setting('test.jose'));
+  if (v -> 'qna' -> 'questions' -> 0 ->> 'votes')::int <> 0 then raise exception 'FAIL: upvote not removed %', v; end if;
+  perform public.vote_question('open-night', current_setting('test.jose'), current_setting('test.q1')::uuid, true);
+
+  v := public.public_wall('open-night');
+  if v ->> 'mode' <> 'questions' or v -> 'questions' -> 0 ->> 'body' <> 'What time is dinner?'
+     or (v -> 'questions' -> 0 ->> 'votes')::int <> 1 then
+    raise exception 'FAIL: wall questions %', v;
+  end if;
+  if v::text ilike '%Remy%' or v::text ilike '%José%' then raise exception 'FAIL: wall showed a name'; end if;
+end $$;
+reset role;
+
+insert into public.questions (event_id, guest_id, body, created_at)
+select '10000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', 'Old question ' || n,
+  now() - interval '1 hour'
+from generate_series(1, 10) n;
+update public.questions set status = 'hidden' where id = current_setting('test.q1')::uuid;
+
+set role anon;
+do $$
+declare v jsonb;
+begin
+  begin
+    perform public.ask_question('open-night', current_setting('test.jose'), 'One more question?');
+    raise exception 'FAIL: asked past the limit';
+  exception when raise_exception then
+    if sqlerrm <> 'question_limit' then raise; end if;
+  end;
+  v := public.hub_state('open-night', current_setting('test.jose'));
+  if v::text ilike '%What time is dinner%' then raise exception 'FAIL: hidden question still shown'; end if;
+  if jsonb_array_length(public.public_wall('open-night') -> 'questions') <> 0 then
+    raise exception 'FAIL: hidden question on the wall';
+  end if;
+end $$;
+reset role;
+
+do $$
+begin
+  if not exists (select 1 from realtime.sent where topic = 'wall:open-night' and event = 'qna' and payload = '{}'::jsonb) then
+    raise exception 'FAIL: Q&A changes did not ping the wall';
+  end if;
+end $$;
+
 -- Prize for the concurrency check (run separately by the test script).
 insert into public.prizes (id, event_id, name, quantity) values
   ('30000000-0000-0000-0000-000000000099', '10000000-0000-0000-0000-000000000001', 'Race', 1);

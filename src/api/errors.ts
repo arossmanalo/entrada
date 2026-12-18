@@ -16,6 +16,11 @@ const MESSAGES: Record<string, string> = {
   not_checked_in: 'Check in first, then you can join in.',
   poll_closed: 'Voting on this poll has closed.',
   option_invalid: 'That answer is no longer on the poll. Refresh and try again.',
+  qna_closed: 'Questions are closed right now.',
+  question_invalid: 'Write a question between 3 and 280 characters.',
+  question_too_soon: 'Wait a few seconds before sending another question.',
+  question_limit: 'You’ve sent the most questions allowed for this event.',
+  question_unavailable: 'That question isn’t open for votes any more.',
 };
 
 function messageOf(error: unknown): string | null {
