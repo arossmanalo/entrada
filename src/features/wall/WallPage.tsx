@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useParams } from 'react-router';
 import { getPublicEvent, getRecentArrivals } from '../../api/public';
 import { assetUrl } from '../../api/storage';
@@ -6,16 +6,12 @@ import { EventThemeScope } from '../../components/EventThemeScope';
 import { QrImage } from '../../components/QrImage';
 import { useResource } from '../../hooks/useResource';
 import { PublicMessage } from '../checkin/PublicShell';
-import { useWallFeed } from './useWallFeed';
+import { useWallPing } from './useWallPing';
 import './WallPage.css';
 
-interface ShownArrival {
-  key: string;
-  firstName: string;
-}
-
 const SHOWN = 10;
-/** The broadcast is the fast path; this resync covers missed messages and reconnects. */
+const PINGS = ['check_in'];
+/** The ping is the fast path; this resync covers missed messages and reconnects. */
 const RESYNC_MS = 30_000;
 
 export function WallPage() {
@@ -26,22 +22,13 @@ export function WallPage() {
   }, [slug]);
   const data = useResource(load);
   const { reload } = data;
-  const [pushed, setPushed] = useState<{ count: number; arrivals: ShownArrival[] }>({ count: 0, arrivals: [] });
 
   useEffect(() => {
     const timer = setInterval(() => void reload(), RESYNC_MS);
     return () => clearInterval(timer);
   }, [reload]);
 
-  useWallFeed(slug, (arrival) => {
-    setPushed((current) => ({
-      count: Math.max(arrival.count, current.count),
-      arrivals: [{ key: `${arrival.at}-${arrival.firstName}`, firstName: arrival.firstName }, ...current.arrivals].slice(
-        0,
-        SHOWN,
-      ),
-    }));
-  });
+  useWallPing(slug, PINGS, () => void reload());
 
   if (!data.data) {
     return <PublicMessage title={data.error ? 'Couldn’t load the wall' : 'Loading…'}>{data.error ? <p>{data.error}</p> : null}</PublicMessage>;
@@ -58,16 +45,11 @@ export function WallPage() {
   const logo = assetUrl(event.logoPath);
   const checkInUrl = `${window.location.origin}/e/${event.slug}`;
   const canSelfCheckIn = event.status === 'open' && event.selfCheckinEnabled;
-  // Newest pushed names first, then the last fetched list, without repeats.
-  const count = Math.max(pushed.count, event.checkedInCount);
-  const fetched = data.data.arrivals.map((arrival) => ({
+  const count = event.checkedInCount;
+  const arrivals = data.data.arrivals.map((arrival) => ({
     key: `${arrival.checkedInAt}-${arrival.firstName}`,
     firstName: arrival.firstName,
   }));
-  const seen = new Set<string>();
-  const arrivals = [...pushed.arrivals, ...fetched]
-    .filter((arrival) => !seen.has(arrival.key) && seen.add(arrival.key))
-    .slice(0, SHOWN);
 
   return (
     <EventThemeScope theme={event.theme} className="wall">
