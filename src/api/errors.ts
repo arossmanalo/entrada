@@ -13,6 +13,9 @@ const MESSAGES: Record<string, string> = {
   pool_empty: 'Nobody is left to draw for this prize. Check the group filter or the winners rule.',
   draw_not_forfeitable: 'That draw was already claimed or forfeited.',
   animation_invalid: 'That animation isn’t available. Pick another.',
+  not_checked_in: 'Check in first, then you can join in.',
+  poll_closed: 'Voting on this poll has closed.',
+  option_invalid: 'That answer is no longer on the poll. Refresh and try again.',
 };
 
 function messageOf(error: unknown): string | null {
@@ -41,4 +44,14 @@ export function errorMessage(error: unknown): string {
     return 'Another event already uses that link name. Choose a different one.';
   }
   return raw;
+}
+
+/**
+ * True when the database hasn't had a newer migration run yet (function, table or column
+ * missing), so the feature that needs it should show as unavailable rather than broken.
+ */
+export function isMissingSchema(error: unknown): boolean {
+  if (typeof error !== 'object' || error === null) return false;
+  const code: unknown = Reflect.get(error, 'code');
+  return typeof code === 'string' && ['PGRST202', 'PGRST204', 'PGRST205', '42P01', '42703', '42883'].includes(code);
 }

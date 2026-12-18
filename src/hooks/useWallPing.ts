@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { supabase } from '../../api/supabase';
+import { supabase } from '../api/supabase';
 
 /** Refetches are spaced at least this far apart, however many pings arrive. */
 const MIN_GAP_MS = 800;

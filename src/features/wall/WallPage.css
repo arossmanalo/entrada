@@ -150,3 +150,104 @@
     grid-template-areas: 'head' 'count' 'arrivals' 'qr';
   }
 }
+
+/* Poll mode: results take the arrivals column; the count stays, smaller. */
+.wall--poll {
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
+  grid-template-areas:
+    'head poll'
+    'count poll'
+    'qr poll';
+}
+
+.wall--poll .wall__arrivals {
+  display: none;
+}
+
+.wall--poll .wall__number {
+  font-size: clamp(4rem, 11vw, 10rem);
+}
+
+.wall__poll {
+  grid-area: poll;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vh, 28px);
+  min-height: 0;
+  padding: clamp(20px, 2.5vw, 48px);
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
+  border-radius: var(--r-md);
+  overflow: hidden;
+}
+
+.wall__poll-question {
+  font-size: clamp(1.75rem, 3.4vw, 3.5rem);
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.wall__poll-options {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(10px, 2vh, 24px);
+}
+
+.wall__poll-option {
+  display: grid;
+  gap: 6px;
+}
+
+.wall__poll-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s4);
+  font-size: clamp(1.25rem, 2.2vw, 2.25rem);
+  font-weight: 600;
+}
+
+.wall__poll-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wall__poll-share {
+  font-variant-numeric: tabular-nums;
+}
+
+.wall__poll-bar {
+  height: clamp(12px, 1.6vh, 22px);
+  border-radius: var(--r-sm);
+  background: var(--ev-bg);
+  overflow: hidden;
+}
+
+.wall__poll-fill {
+  display: block;
+  height: 100%;
+  background: var(--ev-primary);
+  transform-origin: left center;
+  transition: transform 250ms var(--ease-out);
+}
+
+.wall__poll-foot {
+  margin-top: auto;
+  font-size: clamp(1rem, 1.5vw, 1.5rem);
+  color: var(--ev-on-surface-muted);
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall__poll-fill {
+    transition: none;
+  }
+}
+
+@media (max-width: 720px) {
+  .wall--poll {
+    grid-template-columns: 1fr;
+    grid-template-areas: 'head' 'poll' 'count' 'qr';
+  }
+}

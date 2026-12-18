@@ -1,24 +1,59 @@
 import { useCallback, useEffect } from 'react';
 import { useParams } from 'react-router';
+import { getWallState, type WallPoll } from '../../api/hub';
 import { getPublicEvent, getRecentArrivals } from '../../api/public';
 import { assetUrl } from '../../api/storage';
 import { EventThemeScope } from '../../components/EventThemeScope';
 import { QrImage } from '../../components/QrImage';
 import { useResource } from '../../hooks/useResource';
 import { PublicMessage } from '../checkin/PublicShell';
-import { useWallPing } from './useWallPing';
+import { useWallPing } from '../../hooks/useWallPing';
+import { percent } from '../../lib/stats';
 import './WallPage.css';
 
 const SHOWN = 10;
-const PINGS = ['check_in'];
+const PINGS = ['check_in', 'poll', 'wall_mode'];
 /** The ping is the fast path; this resync covers missed messages and reconnects. */
 const RESYNC_MS = 30_000;
+
+function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
+  return (
+    <section className="wall__poll" aria-live="polite">
+      <p className="wall__arrivals-title">{poll.status === 'open' ? 'Live poll' : 'Final results'}</p>
+      <h2 className="wall__poll-question">{poll.question}</h2>
+      <ol className="wall__poll-options">
+        {poll.options.map((option, index) => {
+          const share = percent(option.votes, poll.total);
+          return (
+            <li key={`${index}-${option.label}`} className="wall__poll-option">
+              <div className="wall__poll-row">
+                <span className="wall__poll-label">{option.label}</span>
+                <span className="wall__poll-share">{share}%</span>
+              </div>
+              <span className="wall__poll-bar" aria-hidden="true">
+                <span className="wall__poll-fill" style={{ transform: `scaleX(${share / 100})` }} />
+              </span>
+            </li>
+          );
+        })}
+      </ol>
+      <p className="wall__poll-foot">
+        {poll.total} {poll.total === 1 ? 'vote' : 'votes'}
+        {poll.status === 'open' ? ` · Answer on your phone at ${hubUrl.replace(/^https?:\/\//, '')}` : ''}
+      </p>
+    </section>
+  );
+}
 
 export function WallPage() {
   const { slug = '' } = useParams();
   const load = useCallback(async () => {
-    const [event, arrivals] = await Promise.all([getPublicEvent(slug), getRecentArrivals(slug, SHOWN)]);
-    return { event, arrivals };
+    const [event, arrivals, wall] = await Promise.all([
+      getPublicEvent(slug),
+      getRecentArrivals(slug, SHOWN),
+      getWallState(slug),
+    ]);
+    return { event, arrivals, wall };
   }, [slug]);
   const data = useResource(load);
   const { reload } = data;
@@ -50,13 +85,16 @@ export function WallPage() {
     key: `${arrival.checkedInAt}-${arrival.firstName}`,
     firstName: arrival.firstName,
   }));
+  const wall = data.data.wall;
 
   return (
-    <EventThemeScope theme={event.theme} className="wall">
+    <EventThemeScope theme={event.theme} className={wall.mode === 'poll' ? 'wall wall--poll' : 'wall'}>
       <header className="wall__head">
         {logo ? <img className="wall__logo" src={logo} alt="" /> : null}
         <h1 className="wall__title">{event.name}</h1>
       </header>
+
+      {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={`${checkInUrl}/me`} /> : null}
 
       <section className="wall__count" aria-live="polite">
         <span className="wall__number">{count.toLocaleString('en-PH')}</span>

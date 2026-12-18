@@ -19,6 +19,8 @@ import { DashboardTab } from './features/dashboard/DashboardTab';
 import { ExportTab } from './features/export/ExportTab';
 import { GuestsTab } from './features/guests/GuestsTab';
 import { PrizesTab } from './features/prizes/PrizesTab';
+import { PollsTab } from './features/polls/PollsTab';
+import { HubPage } from './features/hub/HubPage';
 import { WallPage } from './features/wall/WallPage';
 
 const ScannerTab = lazy(() => import('./features/scanner/ScannerTab').then((m) => ({ default: m.ScannerTab })));
@@ -63,6 +65,7 @@ const router = createBrowserRouter([
           { path: 'theme', element: <ThemeTab /> },
           { path: 'guests', element: <GuestsTab /> },
           { path: 'prizes', element: <PrizesTab /> },
+          { path: 'polls', element: <PollsTab /> },
           { path: 'dashboard', element: <DashboardTab /> },
           { path: 'export', element: <ExportTab /> },
           {
@@ -109,6 +112,7 @@ const router = createBrowserRouter([
   },
   { path: '/e/:slug', element: <CheckInPage /> },
   { path: '/e/:slug/t/:token', element: <TicketPage /> },
+  { path: '/e/:slug/me', element: <HubPage /> },
   { path: '/e/:slug/wall', element: <WallPage /> },
   { path: '*', element: <NotFound /> },
 ]);

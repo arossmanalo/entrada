@@ -63,7 +63,8 @@ begin
   if v::text ilike '%Peña%' then raise exception 'FAIL: guest names leaked'; end if;
 end $$;
 
--- 3. Self check-in: accent-insensitive match, idempotent, no token for matched guests.
+-- 3. Self check-in: accent-insensitive match, idempotent; the ticket goes only to the
+--    device that first checks a guest in.
 do $$
 declare v jsonb;
 begin
@@ -71,11 +72,12 @@ begin
   if (v ->> 'already_checked_in')::boolean or (v ->> 'registered_now')::boolean then
     raise exception 'FAIL: first self check-in %', v;
   end if;
-  if v ->> 'ticket_token' is not null then raise exception 'FAIL: token leaked for matched guest'; end if;
+  if v ->> 'ticket_token' is null then raise exception 'FAIL: first check-in got no ticket %', v; end if;
   if v ->> 'first_name' <> 'José' then raise exception 'FAIL: first name %', v; end if;
 
   v := public.self_check_in('open-night', 'José Peña');
   if not (v ->> 'already_checked_in')::boolean then raise exception 'FAIL: second check-in not idempotent %', v; end if;
+  if v ->> 'ticket_token' is not null then raise exception 'FAIL: ticket handed to a second device'; end if;
 
   v := public.self_check_in('open-night', 'Someone', 'ANA@x.com');
   if (v ->> 'first_name') <> 'Ana' then raise exception 'FAIL: email match %', v; end if;
@@ -264,6 +266,134 @@ begin
   end if;
   if exists (select 1 from public.check_ins where guest_id = '20000000-0000-0000-0000-000000000022') then
     raise exception 'FAIL: closed-event guest checked in';
+  end if;
+end $$;
+
+-- 8. Hub and polls: only checked-in guests of this event vote, once per poll, while it
+--    is open; the wall gets counts only; anonymous users cannot read poll tables.
+insert into public.polls (id, event_id, question, status) values
+  ('40000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Best dish?', 'open'),
+  ('40000000-0000-0000-0000-000000000002', '10000000-0000-0000-0000-000000000001', 'Still a draft', 'draft'),
+  ('40000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000003', 'Other event', 'open');
+insert into public.poll_options (id, poll_id, label, sort_order) values
+  ('41000000-0000-0000-0000-000000000001', '40000000-0000-0000-0000-000000000001', 'Lechon', 0),
+  ('41000000-0000-0000-0000-000000000002', '40000000-0000-0000-0000-000000000001', 'Pancit', 1),
+  ('41000000-0000-0000-0000-000000000003', '40000000-0000-0000-0000-000000000002', 'Draft option', 0),
+  ('41000000-0000-0000-0000-000000000004', '40000000-0000-0000-0000-000000000003', 'Elsewhere', 0);
+insert into public.guests (id, event_id, full_name, source) values
+  ('20000000-0000-0000-0000-000000000023', '10000000-0000-0000-0000-000000000001', 'Nora Lim', 'imported');
+do $$
+begin
+  perform set_config('test.nora', ticket_token, false) from public.guests where id = '20000000-0000-0000-0000-000000000023';
+end $$;
+delete from realtime.sent;
+
+set role anon;
+do $$
+declare v jsonb;
+begin
+  begin
+    perform 1 from public.polls;
+    raise exception 'FAIL: anon read polls';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform 1 from public.poll_votes;
+    raise exception 'FAIL: anon read poll_votes';
+  exception when insufficient_privilege then null;
+  end;
+
+  if public.hub_state('open-night', repeat('0', 32)) is not null then raise exception 'FAIL: hub for unknown ticket'; end if;
+  v := public.hub_state('open-night', current_setting('test.remy'));
+  if not (v ->> 'checked_in')::boolean or jsonb_array_length(v -> 'polls') <> 1 then
+    raise exception 'FAIL: hub state %', v;
+  end if;
+  if v -> 'polls' -> 0 ->> 'my_option_id' is not null then raise exception 'FAIL: vote before voting %', v; end if;
+  v := public.hub_state('open-night', current_setting('test.nora'));
+  if (v ->> 'checked_in')::boolean or jsonb_array_length(v -> 'polls') <> 0 then
+    raise exception 'FAIL: hub showed polls before check-in %', v;
+  end if;
+
+  perform public.cast_vote('open-night', current_setting('test.remy'), '41000000-0000-0000-0000-000000000001');
+  perform public.cast_vote('open-night', current_setting('test.remy'), '41000000-0000-0000-0000-000000000002');
+  v := public.hub_state('open-night', current_setting('test.remy'));
+  if v -> 'polls' -> 0 ->> 'my_option_id' <> '41000000-0000-0000-0000-000000000002' then
+    raise exception 'FAIL: changed vote not kept %', v;
+  end if;
+
+  begin
+    perform public.cast_vote('open-night', current_setting('test.nora'), '41000000-0000-0000-0000-000000000001');
+    raise exception 'FAIL: guest not checked in voted';
+  exception when raise_exception then
+    if sqlerrm <> 'not_checked_in' then raise; end if;
+  end;
+  begin
+    perform public.cast_vote('open-night', repeat('0', 32), '41000000-0000-0000-0000-000000000001');
+    raise exception 'FAIL: unknown ticket voted';
+  exception when raise_exception then
+    if sqlerrm <> 'ticket_unknown' then raise; end if;
+  end;
+  begin
+    perform public.cast_vote('open-night', current_setting('test.remy'), '41000000-0000-0000-0000-000000000003');
+    raise exception 'FAIL: voted on a draft poll';
+  exception when raise_exception then
+    if sqlerrm <> 'poll_closed' then raise; end if;
+  end;
+  begin
+    perform public.cast_vote('open-night', current_setting('test.remy'), '41000000-0000-0000-0000-000000000004');
+    raise exception 'FAIL: voted on another event''s poll';
+  exception when raise_exception then
+    if sqlerrm <> 'option_invalid' then raise; end if;
+  end;
+
+  if public.public_wall('open-night') ->> 'mode' <> 'welcome' then raise exception 'FAIL: wall mode default'; end if;
+  if public.public_wall('secret-draft') is not null then raise exception 'FAIL: draft wall visible'; end if;
+end $$;
+reset role;
+
+do $$
+begin
+  if (select count(*) from public.poll_votes where poll_id = '40000000-0000-0000-0000-000000000001') <> 1 then
+    raise exception 'FAIL: expected one vote row';
+  end if;
+  if not exists (select 1 from realtime.sent where topic = 'wall:open-night' and event = 'poll' and payload = '{}'::jsonb) then
+    raise exception 'FAIL: vote did not ping the wall';
+  end if;
+  begin
+    update public.events set wall_poll_id = '40000000-0000-0000-0000-000000000003'
+    where id = '10000000-0000-0000-0000-000000000001';
+    raise exception 'FAIL: wall showed another event''s poll';
+  exception when foreign_key_violation then null;
+  end;
+end $$;
+
+update public.events set wall_mode = 'poll', wall_poll_id = '40000000-0000-0000-0000-000000000001'
+where id = '10000000-0000-0000-0000-000000000001';
+update public.polls set status = 'closed' where id = '40000000-0000-0000-0000-000000000001';
+
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.public_wall('open-night');
+  if v ->> 'mode' <> 'poll' or (v -> 'poll' ->> 'total')::int <> 1
+     or (v -> 'poll' -> 'options' -> 1 ->> 'votes')::int <> 1 then
+    raise exception 'FAIL: wall poll results %', v;
+  end if;
+  if v::text ilike '%Remy%' then raise exception 'FAIL: wall showed who voted'; end if;
+  begin
+    perform public.cast_vote('open-night', current_setting('test.remy'), '41000000-0000-0000-0000-000000000001');
+    raise exception 'FAIL: voted on a closed poll';
+  exception when raise_exception then
+    if sqlerrm <> 'poll_closed' then raise; end if;
+  end;
+end $$;
+reset role;
+
+do $$
+begin
+  if not exists (select 1 from realtime.sent where topic = 'wall:open-night' and event = 'wall_mode') then
+    raise exception 'FAIL: wall mode change did not ping';
   end if;
 end $$;
 

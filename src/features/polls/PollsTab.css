@@ -1,0 +1,154 @@
+.polls {
+  display: grid;
+  gap: var(--s5);
+}
+
+.polls__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.polls__intro {
+  display: grid;
+  gap: var(--s1);
+  max-width: 44rem;
+}
+
+.polls__intro strong {
+  overflow-wrap: anywhere;
+}
+
+.link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.link-button:disabled {
+  color: var(--ink-3);
+  cursor: default;
+}
+
+.poll-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.poll {
+  display: grid;
+  gap: var(--s3);
+  padding: var(--s4) 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.poll__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s3);
+}
+
+.poll__title {
+  display: grid;
+  gap: var(--s1);
+  min-width: 0;
+  flex: 1 1 18rem;
+}
+
+.poll__title h3 {
+  font-size: var(--t-lg);
+  overflow-wrap: anywhere;
+}
+
+.poll__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-sm);
+  color: var(--ink-3);
+}
+
+.poll__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1);
+}
+
+.poll__results {
+  display: grid;
+  gap: var(--s2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.poll__result {
+  display: grid;
+  grid-template-columns: minmax(6rem, 14rem) 1fr auto;
+  align-items: center;
+  gap: var(--s3);
+  font-size: var(--t-sm);
+}
+
+.poll__label {
+  overflow-wrap: anywhere;
+}
+
+.poll__bar {
+  height: 10px;
+  border-radius: var(--r-sm);
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.poll__fill {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.poll__count {
+  min-width: 5.5rem;
+  text-align: right;
+  color: var(--ink-2);
+}
+
+.poll-dialog__options {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.poll-dialog__option {
+  display: flex;
+  gap: var(--s1);
+}
+
+.poll-dialog__add {
+  justify-self: start;
+}
+
+@media (max-width: 560px) {
+  .poll__result {
+    grid-template-columns: 1fr auto;
+  }
+
+  .poll__bar {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

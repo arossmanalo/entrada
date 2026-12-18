@@ -1,5 +1,5 @@
 import { useCallback, useEffect } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams } from 'react-router';
 import { getPublicTicket } from '../../api/public';
 import { QrImage } from '../../components/QrImage';
 import { useResource } from '../../hooks/useResource';
@@ -55,6 +55,11 @@ export function TicketPage() {
             ? `Checked in at ${formatClock(ticket.data.checkedInAt, event.data.timezone)}.`
             : 'At the entrance, scan the event QR code with this phone to check in. Or show this code to the staff.'}
         </p>
+        {ticket.data.checkedInAt ? (
+          <Link className="ev-btn" to={`/e/${slug}/me`}>
+            Polls and activities
+          </Link>
+        ) : null}
       </section>
     </PublicShell>
   );

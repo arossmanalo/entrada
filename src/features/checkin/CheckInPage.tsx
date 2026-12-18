@@ -97,9 +97,14 @@ export function CheckInPage() {
               : 'You’re checked in and entered in the raffle. Keep an eye on the big screen.'}
           </p>
           {result.ticketToken ? (
-            <Link className="ev-btn" to={ticketPath(slug, result.ticketToken)}>
-              Show my ticket
-            </Link>
+            <>
+              <Link className="ev-btn" to={`/e/${slug}/me`}>
+                Polls and activities
+              </Link>
+              <Link className="public__link-button" to={ticketPath(slug, result.ticketToken)}>
+                Show my ticket
+              </Link>
+            </>
           ) : null}
           <button
             className="ev-btn"
