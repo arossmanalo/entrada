@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "border-accent-on-rounded",
+        "value": "*",
+        "files": [
+          "src/features/raffle/animations/animations.css"
+        ],
+        "createdAt": "2026-12-19T20:59:53.517Z",
+        "reason": "Claude triage: remaining hits are the slot payline (::after, square, two thin rules marking the winning row), not an accent border on a rounded card"
+      }
+    ]
+  }
+}

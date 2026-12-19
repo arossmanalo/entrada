@@ -128,9 +128,9 @@
 
 /* --- Slot reels --------------------------------------------------------- */
 
+/* Square cabinet: the accent trim bars run straight across, like a machine's housing. */
 .slot {
   padding: clamp(14px, 2.4vw, 32px);
-  border-radius: var(--r-md);
   background: color-mix(in srgb, var(--ev-primary) 30%, var(--ev-bg));
   border-top: 6px solid var(--ev-accent);
   border-bottom: 6px solid var(--ev-accent);
