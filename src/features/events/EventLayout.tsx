@@ -11,36 +11,41 @@ import './EventLayout.css';
 
 type NavTab = { to: string; label: string; end?: boolean };
 
-/** In the order an organiser needs them: set-up, on the day, afterwards. */
+/** Grouped by what each section is for. */
 const NAV_GROUPS: { label: string; tabs: NavTab[] }[] = [
   {
     label: 'Set up',
     tabs: [
       { to: '', label: 'Details', end: true },
       { to: 'theme', label: 'Theme' },
-      { to: 'guests', label: 'Guests' },
-      { to: 'seating', label: 'Seating' },
-      { to: 'prizes', label: 'Prizes' },
     ],
   },
   {
-    label: 'On the day',
+    label: 'Guests',
     tabs: [
+      { to: 'guests', label: 'Guest list' },
       { to: 'scanner', label: 'Door scanner' },
+      { to: 'seating', label: 'Seating' },
+    ],
+  },
+  {
+    label: 'Activities',
+    tabs: [
+      { to: 'prizes', label: 'Raffle prizes' },
       { to: 'polls', label: 'Polls' },
       { to: 'questions', label: 'Q&A' },
       { to: 'quiz', label: 'Quiz' },
       { to: 'awards', label: 'Awards' },
       { to: 'bingo', label: 'Bingo' },
-      { to: 'tools', label: 'Host tools' },
       { to: 'photos', label: 'Photos' },
+      { to: 'tools', label: 'Host tools' },
     ],
   },
   {
-    label: 'Afterwards',
+    label: 'Results',
     tabs: [
-      { to: 'survey', label: 'Survey' },
       { to: 'dashboard', label: 'Dashboard' },
+      { to: 'survey', label: 'Survey' },
       { to: 'export', label: 'Export' },
     ],
   },
