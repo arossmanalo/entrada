@@ -27,6 +27,7 @@ import { ReportPage } from './features/report/ReportPage';
 import { SeatingTab } from './features/seating/SeatingTab';
 import { SurveyTab } from './features/survey/SurveyTab';
 import { ToolsTab } from './features/tools/ToolsTab';
+import { ScreenControlTab } from './features/screen/ScreenControlTab';
 import { HubPage } from './features/hub/HubPage';
 
 const EventQrPage = lazy(() =>
@@ -75,6 +76,7 @@ const router = createBrowserRouter([
           { path: 'quiz', element: <QuizzesTab /> },
           { path: 'bingo', element: <BingoTab /> },
           { path: 'tools', element: <ToolsTab /> },
+          { path: 'main-screen', element: <ScreenControlTab /> },
           { path: 'seating', element: <SeatingTab /> },
           { path: 'photos', element: <PhotosTab /> },
           { path: 'survey', element: <SurveyTab /> },

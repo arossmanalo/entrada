@@ -55,6 +55,7 @@ const NAV_GROUPS: { label: string; tabs: NavTab[] }[] = [
   {
     label: 'Activities',
     tabs: [
+      { to: 'main-screen', label: 'Main screen', icon: Monitor },
       { to: 'prizes', label: 'Raffle prizes', icon: Gift },
       { to: 'polls', label: 'Polls', icon: ChartColumn },
       { to: 'questions', label: 'Q&A', icon: MessageCircleQuestionMark },
