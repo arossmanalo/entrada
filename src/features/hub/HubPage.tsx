@@ -3,7 +3,7 @@ import { useParams } from 'react-router';
 import { Check } from 'lucide-react';
 import { errorMessage } from '../../api/errors';
 import { getHubBingo, getHubExtras } from '../../api/extras';
-import { castVote, getHubQuiz, getHubState, type HubPoll } from '../../api/hub';
+import { castVote, getHubQuiz, getHubState, getWallState, type HubPoll } from '../../api/hub';
 import { useResource } from '../../hooks/useResource';
 import { useWallPing } from '../../hooks/useWallPing';
 import { PublicMessage, PublicShell } from '../checkin/PublicShell';
@@ -15,7 +15,7 @@ import { QnaSection } from './QnaSection';
 import { QuizCard } from './QuizCard';
 import './HubPage.css';
 
-const PINGS = ['poll', 'wall_mode', 'qna', 'quiz', 'bingo', 'teams', 'photos'];
+const PINGS = ['poll', 'wall_mode', 'qna', 'quiz', 'bingo', 'teams', 'photos', 'pick', 'timer'];
 /** Pings are the fast path; this covers missed messages. */
 const RESYNC_MS = 30_000;
 /** A timed quiz question can't wait 30 seconds for a missed ping. */
@@ -110,21 +110,27 @@ export function HubPage() {
   const bingo = useResource(loadBingo);
   const reloadBingo = bingo.reload;
   const bingoLive = bingo.data?.status === 'live';
+  // What the main screen shows decides what this page leads with.
+  const loadScreen = useCallback(() => getWallState(slug), [slug]);
+  const screen = useResource(loadScreen);
+  const reloadScreen = screen.reload;
 
   useWallPing(slug, PINGS, (kinds) => {
     if (kinds.has('quiz')) void reloadQuiz();
     if (kinds.has('bingo')) void reloadBingo();
     if (kinds.has('teams') || kinds.has('photos')) void reloadExtras();
     if (kinds.has('poll') || kinds.has('wall_mode') || kinds.has('qna')) void reload();
+    if (kinds.has('wall_mode') || kinds.has('poll') || kinds.has('pick') || kinds.has('timer')) void reloadScreen();
   });
   useEffect(() => {
     const timer = setInterval(() => {
       void reload();
       void reloadExtras();
       void reloadBingo();
+      void reloadScreen();
     }, RESYNC_MS);
     return () => clearInterval(timer);
-  }, [reload, reloadExtras, reloadBingo]);
+  }, [reload, reloadExtras, reloadBingo, reloadScreen]);
   useEffect(() => {
     if (!bingoLive) return;
     const timer = setInterval(() => void reloadBingo(), QUIZ_RESYNC_MS);
@@ -143,10 +149,11 @@ export function HubPage() {
       void reloadQuiz();
       void reloadExtras();
       void reloadBingo();
+      void reloadScreen();
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
-  }, [reload, reloadQuiz, reloadExtras, reloadBingo]);
+  }, [reload, reloadQuiz, reloadExtras, reloadBingo, reloadScreen]);
 
   if (event.data === null) {
     if (event.status === 'loading') return <PublicMessage title="Loading…" />;
@@ -215,40 +222,70 @@ export function HubPage() {
         </>
       );
     }
-    const nothingOpen =
-      state.polls.length === 0 &&
-      state.qna.status === 'off' &&
-      !quiz.data &&
-      !bingo.data &&
-      more?.photos.status !== 'open' &&
-      !more?.survey;
+    const wall = screen.data ?? { mode: 'welcome' as const };
+    const watch = (title: string, text: string) => (
+      <section className="public__panel" aria-live="polite">
+        <h2>{title}</h2>
+        <p>{text}</p>
+      </section>
+    );
+
+    /** The part of this page that matches what the main screen is showing right now. */
+    function onScreen() {
+      if (!token) return null;
+      switch (wall.mode) {
+        case 'poll': {
+          const poll = state.polls.find(
+            (open) => wall.mode === 'poll' && open.question === wall.poll.question && open.kind === wall.poll.kind,
+          );
+          return poll ? (
+            <PollCard key={poll.id} poll={poll} slug={slug} token={token} onVoted={() => void reload()} />
+          ) : (
+            watch('Results are on the main screen', 'Voting on this one has closed. Look up to see how it went.')
+          );
+        }
+        case 'questions':
+          return state.qna.status !== 'off' ? (
+            <QnaSection qna={state.qna} slug={slug} token={token} onChanged={() => void reload()} />
+          ) : (
+            watch('Questions are on the main screen', 'Look up to see the top questions.')
+          );
+        case 'quiz':
+          return quiz.data ? (
+            <QuizCard quiz={quiz.data} slug={slug} token={token} onAnswered={() => void reloadQuiz()} />
+          ) : (
+            watch('The quiz is on the main screen', 'Look up for the questions.')
+          );
+        case 'extra':
+          if (wall.extra.mode === 'bingo' && bingo.data) {
+            return <BingoCard bingo={bingo.data} slug={slug} token={token} onClaimed={() => void reloadBingo()} />;
+          }
+          if (wall.extra.mode === 'photos' && more?.photos.status === 'open') {
+            return <PhotoShare extras={more} slug={slug} token={token} onChanged={() => void reloadExtras()} />;
+          }
+          if (wall.extra.mode === 'teams') return watch('The teams are on the main screen', 'Look up to see who is on which team.');
+          if (wall.extra.mode === 'timer') return watch('Watch the main screen', 'The countdown is running there.');
+          return watch('Watch the main screen', 'The host is picking someone now.');
+        case 'raffle':
+          return watch(
+            'The raffle is on',
+            'Every checked-in guest is in the draw. Watch the main screen: winners are announced there.',
+          );
+        case 'welcome':
+          return watch(`Welcome, ${state.firstName}`, 'Watch the main screen. When the host starts a poll, the quiz or a game, it appears here.');
+      }
+    }
+
+    const photosOnScreen = wall.mode === 'extra' && wall.extra.mode === 'photos';
     return (
       <>
-        <p className="hub__greeting">Hi {state.firstName}. Anything the host opens appears here.</p>
+        {onScreen()}
         {more ? <SeatAndTeam extras={more} /> : null}
-        {bingo.data ? (
-          <BingoCard bingo={bingo.data} slug={slug} token={token} onClaimed={() => void reloadBingo()} />
-        ) : null}
-        {quiz.data ? (
-          <QuizCard quiz={quiz.data} slug={slug} token={token} onAnswered={() => void reloadQuiz()} />
-        ) : null}
-        {state.polls.map((poll) => (
-          <PollCard key={poll.id} poll={poll} slug={slug} token={token} onVoted={() => void reload()} />
-        ))}
-        {state.qna.status !== 'off' ? (
-          <QnaSection qna={state.qna} slug={slug} token={token} onChanged={() => void reload()} />
-        ) : null}
-        {more && more.photos.status === 'open' ? (
+        {more && more.photos.status === 'open' && !photosOnScreen ? (
           <PhotoShare extras={more} slug={slug} token={token} onChanged={() => void reloadExtras()} />
         ) : null}
         {more?.survey ? <SurveyForm survey={more.survey} slug={slug} token={token} onSaved={() => void reloadExtras()} /> : null}
         {more ? <CertificateDownload extras={more} /> : null}
-        {nothingOpen ? (
-          <section className="public__panel" aria-live="polite">
-            <h2>Nothing open right now</h2>
-            <p>Keep this page open. Polls and questions show up here as soon as the host starts them.</p>
-          </section>
-        ) : null}
       </>
     );
   }
