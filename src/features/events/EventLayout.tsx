@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, NavLink, Outlet, useParams } from 'react-router';
 import {
   Armchair,
@@ -15,6 +15,8 @@ import {
   LayoutDashboard,
   Lightbulb,
   MessageCircleQuestionMark,
+  PanelLeftClose,
+  PanelLeftOpen,
   Palette,
   Printer,
   Presentation,
@@ -30,6 +32,7 @@ import type { EventRow } from '../../api/types';
 import { useResource } from '../../hooks/useResource';
 import { formatEventDate } from '../../lib/time';
 import type { EventContext } from './eventContext';
+import { readSidebarCollapsed, saveSidebarCollapsed } from './sidebarPreference';
 import { StatusTag } from './StatusTag';
 import './EventLayout.css';
 
@@ -81,6 +84,13 @@ export function EventLayout() {
   const event = useResource(load);
   const { setData } = event;
   const replaceEvent = useCallback((next: EventRow) => setData(() => next), [setData]);
+  const [collapsed, setCollapsed] = useState(readSidebarCollapsed);
+
+  function toggleSidebar() {
+    const next = !collapsed;
+    setCollapsed(next);
+    saveSidebarCollapsed(next);
+  }
 
   if (event.data === null) {
     return (
@@ -101,7 +111,7 @@ export function EventLayout() {
   const context: EventContext = { event: current, replaceEvent };
 
   return (
-    <main className="admin-page event-layout">
+    <main className={`admin-page event-layout${collapsed ? ' event-layout--collapsed' : ''}`}>
       <Link className="btn btn--quiet btn--small back-link" to="/admin">
         <ArrowLeft size={16} aria-hidden="true" />
         All events
@@ -138,6 +148,20 @@ export function EventLayout() {
         </div>
       </header>
       <nav className="event-nav" aria-label="Event sections">
+        <button
+          type="button"
+          className="event-nav__toggle"
+          onClick={toggleSidebar}
+          aria-expanded={!collapsed}
+          title={collapsed ? 'Show section names' : 'Hide section names'}
+        >
+          {collapsed ? (
+            <PanelLeftOpen size={18} aria-hidden="true" />
+          ) : (
+            <PanelLeftClose size={18} aria-hidden="true" />
+          )}
+          <span className="event-nav__text">{collapsed ? 'Expand sidebar' : 'Collapse sidebar'}</span>
+        </button>
         {NAV_GROUPS.map((group) => (
           <div key={group.label} className="event-nav__group">
             <p className="event-nav__label">{group.label}</p>
@@ -147,9 +171,10 @@ export function EventLayout() {
                 to={tab.to}
                 end={tab.end}
                 className={({ isActive }) => `event-nav__tab${isActive ? ' event-nav__tab--on' : ''}`}
+                title={collapsed ? tab.label : undefined}
               >
                 <tab.icon size={18} aria-hidden="true" />
-                {tab.label}
+                <span className="event-nav__text">{tab.label}</span>
               </NavLink>
             ))}
           </div>
