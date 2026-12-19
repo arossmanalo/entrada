@@ -1,15 +1,12 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Download, Pencil, Printer, Search, Trash2, Upload, UserPlus } from 'lucide-react';
+import { Pencil, Search, Trash2, Upload, UserPlus } from 'lucide-react';
 import { errorMessage } from '../../api/errors';
 import { addGuest, checkInGuest, deleteGuest, listGuests, undoCheckIn, updateGuest } from '../../api/guests';
 import type { GuestRow } from '../../api/types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useCheckInFeed } from '../../hooks/useCheckInFeed';
 import { useResource } from '../../hooks/useResource';
-import { downloadText } from '../../lib/download';
-import { safeFileName, toCsv } from '../../lib/export/csv';
 import { normalizeName } from '../../lib/names/normalize';
-import { ticketUrl } from '../../lib/tickets';
 import { formatClock } from '../../lib/time';
 import { useEventContext } from '../events/eventContext';
 import { GuestDialog } from './GuestDialog';
@@ -104,16 +101,6 @@ export function GuestsTab() {
     });
   }
 
-  function downloadTicketLinks() {
-    const csv = toCsv(all, [
-      { header: 'Name', value: (guest) => guest.fullName },
-      { header: 'Email', value: (guest) => guest.email },
-      { header: 'Group', value: (guest) => guest.groupLabel },
-      { header: 'Ticket link', value: (guest) => ticketUrl(window.location.origin, event.slug, guest.ticketToken) },
-    ]);
-    downloadText(csv, `${safeFileName(event.name)}-ticket-links.csv`, 'text/csv;charset=utf-8');
-  }
-
   return (
     <div className="guests">
       <div className="guests__summary">
@@ -129,14 +116,6 @@ export function GuestsTab() {
           <button className="btn" type="button" onClick={() => setDialog({ kind: 'import' })}>
             <Upload size={18} aria-hidden="true" />
             Import list
-          </button>
-          <a className="btn" href={`/admin/e/${event.id}/tickets`} target="_blank" rel="noreferrer">
-            <Printer size={18} aria-hidden="true" />
-            Print tickets
-          </a>
-          <button className="btn" type="button" disabled={all.length === 0} onClick={downloadTicketLinks}>
-            <Download size={18} aria-hidden="true" />
-            Ticket links (CSV)
           </button>
         </div>
       </div>
@@ -334,7 +313,7 @@ export function GuestsTab() {
       >
         <p>
           {dialog?.kind === 'delete' ? <strong>{dialog.guest.fullName}</strong> : null} will be removed with their
-          check-in and any raffle wins. Their ticket stops working.
+          check-in and any raffle wins. Their phone loses access to polls and activities.
         </p>
       </ConfirmDialog>
 

@@ -8,6 +8,7 @@ import { assetUrl } from '../../api/storage';
 import { EventThemeScope } from '../../components/EventThemeScope';
 import { QrImage } from '../../components/QrImage';
 import { useResource } from '../../hooks/useResource';
+import { checkInUrl as venueCheckInUrl } from '../../lib/checkInLink';
 import { downloadBlob } from '../../lib/download';
 import { safeFileName } from '../../lib/export/csv';
 import { formatEventDate } from '../../lib/time';
@@ -42,8 +43,9 @@ export function EventQrPage() {
   }
 
   const event = data.data;
-  const checkInUrl = `${window.location.origin}/e/${event.slug}`;
-  const shortUrl = checkInUrl.replace(/^https?:\/\//, '');
+  const checkInUrl = venueCheckInUrl(window.location.origin, event.slug, event.checkinCode);
+  // Typing the link works only without a code, so the sign shows it only then.
+  const shortUrl = event.checkinCode ? null : checkInUrl.replace(/^https?:\/\//, '');
   const logo = assetUrl(event.logoPath);
 
   async function downloadImage() {
@@ -121,7 +123,7 @@ export function EventQrPage() {
           <div className="event-qr__code">
             <QrImage value={checkInUrl} size={320} label={`QR code to check in to ${event.name}`} />
           </div>
-          <p className="event-qr__url">{shortUrl}</p>
+          {shortUrl ? <p className="event-qr__url">{shortUrl}</p> : null}
         </article>
       </EventThemeScope>
     </>

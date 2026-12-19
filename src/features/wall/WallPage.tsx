@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { getWallState, type WallPoll, type WallQuestion, type WallQuiz } from '../../api/hub';
 import { Check } from 'lucide-react';
 import { Countdown } from '../../components/Countdown';
+import { checkInUrl } from '../../lib/checkInLink';
 import { ordinal } from '../../lib/ordinal';
 import { resolveAnimation } from '../../lib/raffle/animationChoice';
 import { RevealPlayer } from '../raffle/RevealPlayer';
@@ -203,6 +204,8 @@ function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
 
 export function WallPage() {
   const { slug = '' } = useParams();
+  const [searchParams] = useSearchParams();
+  const checkInCode = searchParams.get('k');
   const load = useCallback(async () => {
     const [event, arrivals, wall] = await Promise.all([
       getPublicEvent(slug),
@@ -234,8 +237,11 @@ export function WallPage() {
   }
 
   const logo = assetUrl(event.logoPath);
-  const checkInUrl = `${window.location.origin}/e/${event.slug}`;
+  const hubUrl = `${window.location.origin}/e/${event.slug}/me`;
+  const venueQrUrl = checkInUrl(window.location.origin, event.slug, checkInCode);
   const canSelfCheckIn = event.status === 'open' && event.selfCheckinEnabled;
+  // Opened without the host's link, the wall has no code, so it points to the printed sign.
+  const canShowQr = !event.checkinLocked || checkInCode !== null;
   const count = event.checkedInCount;
   const arrivals = data.data.arrivals.map((arrival) => ({
     key: `${arrival.checkedInAt}-${arrival.firstName}`,
@@ -260,10 +266,10 @@ export function WallPage() {
         <h1 className="wall__title">{event.name}</h1>
       </header>
 
-      {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={`${checkInUrl}/me`} /> : null}
-      {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={`${checkInUrl}/me`} /> : null}
-      {wall.mode === 'quiz' ? <QuizWall quiz={wall.quiz} hubUrl={`${checkInUrl}/me`} /> : null}
-      {wall.mode === 'extra' ? <WallExtraView extra={wall.extra} hubUrl={`${checkInUrl}/me`} /> : null}
+      {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={hubUrl} /> : null}
+      {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={hubUrl} /> : null}
+      {wall.mode === 'quiz' ? <QuizWall quiz={wall.quiz} hubUrl={hubUrl} /> : null}
+      {wall.mode === 'extra' ? <WallExtraView extra={wall.extra} hubUrl={hubUrl} /> : null}
 
       <section className="wall__count" aria-live="polite">
         <span className="wall__number">{count.toLocaleString('en-PH')}</span>
@@ -282,14 +288,14 @@ export function WallPage() {
         </ol>
       </section>
 
-      {canSelfCheckIn ? (
+      {canSelfCheckIn && canShowQr ? (
         <aside className="wall__qr">
           <div className="wall__qr-code">
-            <QrImage value={checkInUrl} size={168} label="QR code to the check-in page" />
+            <QrImage value={venueQrUrl} size={168} label="QR code to the check-in page" />
           </div>
           <div>
             <p className="wall__qr-title">Scan to check in</p>
-            <p className="wall__qr-url">{checkInUrl.replace(/^https?:\/\//, '')}</p>
+            {event.checkinLocked ? null : <p className="wall__qr-url">{venueQrUrl.replace(/^https?:\/\//, '')}</p>}
           </div>
         </aside>
       ) : null}

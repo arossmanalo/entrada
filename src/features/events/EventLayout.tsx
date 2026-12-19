@@ -21,7 +21,6 @@ import {
   Printer,
   Presentation,
   QrCode,
-  ScanLine,
   Trophy,
   Users,
   Wrench,
@@ -30,6 +29,7 @@ import {
 import { getEvent } from '../../api/events';
 import type { EventRow } from '../../api/types';
 import { useResource } from '../../hooks/useResource';
+import { wallPath } from '../../lib/checkInLink';
 import { formatEventDate } from '../../lib/time';
 import type { EventContext } from './eventContext';
 import { readSidebarCollapsed, saveSidebarCollapsed } from './sidebarPreference';
@@ -51,7 +51,6 @@ const NAV_GROUPS: { label: string; tabs: NavTab[] }[] = [
     label: 'Guests',
     tabs: [
       { to: 'guests', label: 'Guest list', icon: Users },
-      { to: 'scanner', label: 'Door scanner', icon: ScanLine },
       { to: 'seating', label: 'Seating', icon: Armchair },
     ],
   },
@@ -137,7 +136,7 @@ export function EventLayout() {
             <Printer size={16} aria-hidden="true" />
             Event QR sign
           </a>
-          <a className="btn btn--small" href={`/e/${current.slug}/wall`} target="_blank" rel="noreferrer">
+          <a className="btn btn--small" href={wallPath(current.slug, current.checkinCode)} target="_blank" rel="noreferrer">
             <ExternalLink size={16} aria-hidden="true" />
             Welcome wall
           </a>

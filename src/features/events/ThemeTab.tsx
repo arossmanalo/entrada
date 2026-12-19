@@ -17,7 +17,7 @@ const COLOR_FIELDS: { key: ColorKey; label: string; hint: string }[] = [
   { key: 'primary', label: 'Main colour', hint: 'Buttons, headings, the raffle winner card.' },
   { key: 'accent', label: 'Accent', hint: 'Highlights and confetti. Used as a fill.' },
   { key: 'background', label: 'Background', hint: 'Behind everything on every screen.' },
-  { key: 'surface', label: 'Panels', hint: 'Forms, tickets and name cards.' },
+  { key: 'surface', label: 'Panels', hint: 'Forms and name cards.' },
 ];
 
 function sameTheme(a: EventTheme, b: EventTheme): boolean {

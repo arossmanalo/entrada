@@ -32,7 +32,7 @@ export function DetailsTab() {
         <div className="branding-row">
           <ImageField
             label="Logo"
-            hint="Square works best. Shown on the check-in page, tickets and wall."
+            hint="Square works best. Shown on the check-in page and wall."
             path={event.logoPath}
             onUpload={async (file) => saveAsset('logo', await uploadAsset(event.id, 'logo', file))}
             onRemove={() => saveAsset('logo', null)}

@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router';
+import { useParams } from 'react-router';
 import { Check } from 'lucide-react';
 import { errorMessage } from '../../api/errors';
 import { getHubBingo, getHubExtras } from '../../api/extras';
 import { castVote, getHubQuiz, getHubState, type HubPoll } from '../../api/hub';
 import { useResource } from '../../hooks/useResource';
 import { useWallPing } from '../../hooks/useWallPing';
-import { ticketPath } from '../../lib/tickets';
 import { PublicMessage, PublicShell } from '../checkin/PublicShell';
 import { forgetTicket, rememberedTicket } from '../checkin/rememberedTicket';
 import { usePublicEvent } from '../checkin/usePublicEvent';
@@ -158,19 +157,13 @@ export function HubPage() {
     );
   }
   const current = event.data;
-  const checkInLink = (
-    <Link className="ev-btn" to={`/e/${slug}`}>
-      Go to check-in
-    </Link>
-  );
 
   function body() {
     if (!token) {
       return (
         <section className="public__panel">
           <h2>Check in to join in</h2>
-          <p>Polls and activities open here once you’re checked in on this phone. Scan the event QR code at the entrance, or open the ticket link you were sent.</p>
-          {checkInLink}
+          <p>Polls and activities open here once you’re checked in on this phone. Scan the event QR code at the entrance to check in.</p>
         </section>
       );
     }
@@ -205,8 +198,7 @@ export function HubPage() {
       return (
         <section className="public__panel">
           <h2>Hi {state.firstName}, check in first</h2>
-          <p>Scan the event QR code at the entrance with this phone. Polls show up here as soon as you’re in.</p>
-          {checkInLink}
+          <p>Your check-in was undone. Ask the host at the entrance to check you in again. Polls show up here as soon as you’re in.</p>
         </section>
       );
     }
@@ -264,11 +256,6 @@ export function HubPage() {
   return (
     <PublicShell event={current}>
       {body()}
-      {token ? (
-        <Link className="public__link-button" to={ticketPath(slug, token)}>
-          Show my ticket
-        </Link>
-      ) : null}
     </PublicShell>
   );
 }

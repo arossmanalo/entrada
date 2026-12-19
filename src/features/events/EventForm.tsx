@@ -169,7 +169,7 @@ export function EventForm({ initial, isNew, submitLabel, onSubmit }: Props) {
           <input type="checkbox" checked={selfCheckin} onChange={(event) => setSelfCheckin(event.target.checked)} />
           <span>
             Let guests check themselves in by scanning the event QR code
-            <span className="field__hint"> Turn off if only staff should check people in.</span>
+            <span className="field__hint"> Turn off if only you, the host, should check people in.</span>
           </span>
         </label>
         <label className="check">

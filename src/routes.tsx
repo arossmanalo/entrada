@@ -9,7 +9,6 @@ import { RequireAdmin } from './features/auth/RequireAdmin';
 import { SessionProvider } from './features/auth/session';
 import { SignInPage } from './features/auth/SignInPage';
 import { CheckInPage } from './features/checkin/CheckInPage';
-import { TicketPage } from './features/checkin/TicketPage';
 import { DetailsTab } from './features/events/DetailsTab';
 import { EventLayout } from './features/events/EventLayout';
 import { EventsPage } from './features/events/EventsPage';
@@ -31,14 +30,10 @@ import { ToolsTab } from './features/tools/ToolsTab';
 import { HubPage } from './features/hub/HubPage';
 import { WallPage } from './features/wall/WallPage';
 
-const ScannerTab = lazy(() => import('./features/scanner/ScannerTab').then((m) => ({ default: m.ScannerTab })));
 const EventQrPage = lazy(() =>
   import('./features/tickets/EventQrPage').then((m) => ({ default: m.EventQrPage })),
 );
 const StagePage = lazy(() => import('./features/raffle/StagePage').then((m) => ({ default: m.StagePage })));
-const TicketSheetPage = lazy(() =>
-  import('./features/tickets/TicketSheetPage').then((m) => ({ default: m.TicketSheetPage })),
-);
 
 function Loading({ children }: { children: ReactNode }) {
   return <Suspense fallback={<p className="muted">Loading…</p>}>{children}</Suspense>;
@@ -84,27 +79,9 @@ const router = createBrowserRouter([
           { path: 'survey', element: <SurveyTab /> },
           { path: 'dashboard', element: <DashboardTab /> },
           { path: 'export', element: <ExportTab /> },
-          {
-            path: 'scanner',
-            element: (
-              <Loading>
-                <ScannerTab />
-              </Loading>
-            ),
-          },
         ],
       },
     ],
-  },
-  {
-    path: '/admin/e/:eventId/tickets',
-    element: (
-      <RequireAdmin>
-        <Loading>
-          <TicketSheetPage />
-        </Loading>
-      </RequireAdmin>
-    ),
   },
   {
     path: '/admin/e/:eventId/qr',
@@ -137,7 +114,6 @@ const router = createBrowserRouter([
     ),
   },
   { path: '/e/:slug', element: <CheckInPage /> },
-  { path: '/e/:slug/t/:token', element: <TicketPage /> },
   { path: '/e/:slug/me', element: <HubPage /> },
   { path: '/e/:slug/wall', element: <WallPage /> },
   { path: '*', element: <NotFound /> },

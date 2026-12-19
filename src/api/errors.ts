@@ -3,11 +3,10 @@ const MESSAGES: Record<string, string> = {
   name_invalid: 'Enter your full name (at least 2 letters).',
   email_invalid: 'That email address doesn’t look right. Check it or leave it blank.',
   event_not_found: 'This event link isn’t active. Check the link or ask the organiser.',
-  checkin_closed: 'Check-in for this event is closed. Please see the registration desk.',
+  checkin_closed: 'Check-in for this event is closed. Please see the host at the entrance.',
+  checkin_code_invalid: 'This check-in link is out of date. Scan the QR code at the venue again.',
   rate_limited: 'Lots of people are checking in right now. Wait a minute and try again.',
   not_admin: 'This account isn’t set up as an Entrada admin. Add it to app_admins in Supabase.',
-  ticket_unknown: 'This QR code isn’t an Entrada ticket.',
-  ticket_other_event: 'This ticket is for a different event.',
   prize_not_found: 'That prize no longer exists. Reload the page.',
   prize_exhausted: 'Every unit of this prize has been drawn. Pick the next prize.',
   pool_empty: 'Nobody is left to draw for this prize. Check the group filter or the winners rule.',
@@ -43,7 +42,7 @@ function messageOf(error: unknown): string | null {
   return null;
 }
 
-/** True when the server refused with this exception code (e.g. 'ticket_unknown'). */
+/** True when the server refused with this exception code (e.g. 'checkin_closed'). */
 export function isErrorCode(error: unknown, code: string): boolean {
   return messageOf(error)?.trim() === code;
 }

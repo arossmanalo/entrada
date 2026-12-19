@@ -21,6 +21,14 @@ insert into public.guests (id, event_id, full_name, email, group_label, source) 
   ('20000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000001', 'Ben Reyes', null, 'IT', 'imported'),
   ('20000000-0000-0000-0000-000000000009', '10000000-0000-0000-0000-000000000002', 'Draft Guest', null, null, 'imported');
 reset role;
+-- The venue QR's code, as the printed sign carries it. Guests on their phones are not
+-- signed in, so the anonymous checks below run with no user at all.
+do $$
+begin
+  perform set_config('test.code', checkin_code, false) from public.events where slug = 'open-night';
+  perform set_config('test.done_code', checkin_code, false) from public.events where slug = 'done-event';
+  perform set_config('request.jwt.claim.sub', '', false);
+end $$;
 
 -- 1. Anonymous users cannot read tables.
 set role anon;
@@ -46,11 +54,6 @@ begin
     raise exception 'FAIL: anon can call draw_winner';
   exception when insufficient_privilege then null;
   end;
-  begin
-    perform public.ticket_check_in('10000000-0000-0000-0000-000000000001', 'x');
-    raise exception 'FAIL: anon can call ticket_check_in';
-  exception when insufficient_privilege then null;
-  end;
 end $$;
 
 -- 2. Public event: draft is invisible, open shows no guest data.
@@ -61,34 +64,49 @@ begin
   v := public.public_event('open-night');
   if v ->> 'name' <> 'Open night' then raise exception 'FAIL: public_event %', v; end if;
   if v::text ilike '%Peña%' then raise exception 'FAIL: guest names leaked'; end if;
+  if v::text like '%' || current_setting('test.code') || '%' then raise exception 'FAIL: check-in code leaked'; end if;
+  if not (v ->> 'checkin_locked')::boolean then raise exception 'FAIL: check-in not marked locked %', v; end if;
 end $$;
 
--- 3. Self check-in: accent-insensitive match, idempotent; the ticket goes only to the
---    device that first checks a guest in.
+-- 3. Self check-in needs the venue QR's code; accent-insensitive match, idempotent; the
+--    token goes only to the device that first checks a guest in.
 do $$
 declare v jsonb;
 begin
-  v := public.self_check_in('open-night', '  jose   PENA ');
+  begin
+    perform public.self_check_in('open-night', 'José Peña');
+    raise exception 'FAIL: check-in without the venue code';
+  exception when raise_exception then
+    if sqlerrm <> 'checkin_code_invalid' then raise; end if;
+  end;
+  begin
+    perform public.self_check_in('open-night', 'José Peña', null, current_setting('test.done_code'));
+    raise exception 'FAIL: another event''s code accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'checkin_code_invalid' then raise; end if;
+  end;
+
+  v := public.self_check_in('open-night', '  jose   PENA ', null, current_setting('test.code'));
   if (v ->> 'already_checked_in')::boolean or (v ->> 'registered_now')::boolean then
     raise exception 'FAIL: first self check-in %', v;
   end if;
   if v ->> 'ticket_token' is null then raise exception 'FAIL: first check-in got no ticket %', v; end if;
   if v ->> 'first_name' <> 'José' then raise exception 'FAIL: first name %', v; end if;
 
-  v := public.self_check_in('open-night', 'José Peña');
+  v := public.self_check_in('open-night', 'José Peña', null, current_setting('test.code'));
   if not (v ->> 'already_checked_in')::boolean then raise exception 'FAIL: second check-in not idempotent %', v; end if;
   if v ->> 'ticket_token' is not null then raise exception 'FAIL: ticket handed to a second device'; end if;
 
-  v := public.self_check_in('open-night', 'Someone', 'ANA@x.com');
+  v := public.self_check_in('open-night', 'Someone', 'ANA@x.com', current_setting('test.code'));
   if (v ->> 'first_name') <> 'Ana' then raise exception 'FAIL: email match %', v; end if;
 
-  v := public.self_check_in('open-night', 'Walk In Person');
+  v := public.self_check_in('open-night', 'Walk In Person', null, current_setting('test.code'));
   if not (v ->> 'registered_now')::boolean or v ->> 'ticket_token' is null then
     raise exception 'FAIL: walk-in registration %', v;
   end if;
 
   begin
-    perform public.self_check_in('done-event', 'Late Person');
+    perform public.self_check_in('done-event', 'Late Person', null, current_setting('test.done_code'));
     raise exception 'FAIL: closed event accepted check-in';
   exception when raise_exception then
     if sqlerrm <> 'checkin_closed' then raise; end if;
@@ -100,7 +118,7 @@ begin
     if sqlerrm <> 'event_not_found' then raise; end if;
   end;
   begin
-    perform public.self_check_in('open-night', 'x');
+    perform public.self_check_in('open-night', 'x', null, current_setting('test.code'));
     raise exception 'FAIL: one-letter name accepted';
   exception when raise_exception then
     if sqlerrm <> 'name_invalid' then raise; end if;
@@ -149,24 +167,19 @@ declare
   v_first uuid;
   v_second uuid;
 begin
-  -- Ticket scan: Ben has not checked in yet.
-  v := public.ticket_check_in(
-    '10000000-0000-0000-0000-000000000001',
-    (select ticket_token from public.guests where id = '20000000-0000-0000-0000-000000000003')
-  );
-  if (v ->> 'already_checked_in')::boolean then raise exception 'FAIL: ticket scan %', v; end if;
-  v := public.ticket_check_in(
-    '10000000-0000-0000-0000-000000000001',
-    (select ticket_token from public.guests where id = '20000000-0000-0000-0000-000000000003')
-  );
-  if not (v ->> 'already_checked_in')::boolean then raise exception 'FAIL: double scan %', v; end if;
-  begin
-    perform public.ticket_check_in('10000000-0000-0000-0000-000000000003',
-      (select ticket_token from public.guests where id = '20000000-0000-0000-0000-000000000003'));
-    raise exception 'FAIL: ticket accepted at another event';
-  exception when raise_exception then
-    if sqlerrm <> 'ticket_other_event' then raise; end if;
-  end;
+  -- The host types Ben's name (he has no phone): no code needed, even with guest
+  -- self check-in switched off, and the host's device gets no token.
+  update public.events set self_checkin_enabled = false where id = '10000000-0000-0000-0000-000000000001';
+  v := public.self_check_in('open-night', 'Ben Reyes');
+  if (v ->> 'already_checked_in')::boolean or v ->> 'ticket_token' is not null then
+    raise exception 'FAIL: host check-in %', v;
+  end if;
+  v := public.self_check_in('open-night', 'Ben Reyes');
+  if not (v ->> 'already_checked_in')::boolean then raise exception 'FAIL: host double check-in %', v; end if;
+  if (select method from public.check_ins where guest_id = '20000000-0000-0000-0000-000000000003') <> 'staff' then
+    raise exception 'FAIL: host check-in method';
+  end if;
+  update public.events set self_checkin_enabled = true where id = '10000000-0000-0000-0000-000000000001';
 
   -- Quantity 1: one draw, then exhausted.
   v := public.draw_winner('30000000-0000-0000-0000-000000000001', 'slot-reel');
@@ -211,8 +224,8 @@ begin
 end $$;
 reset role;
 
--- 7. Venue QR with a remembered ticket: checks in that guest only, idempotent,
---    refused for unknown tokens, other events' tickets, closed or draft events.
+-- 7. Self check-in off: guests are refused even with the code. The ticket-only ways in
+--    are gone. Remy checks in by the venue QR and gets the token his phone keeps.
 insert into public.guests (id, event_id, full_name, source) values
   ('20000000-0000-0000-0000-000000000021', '10000000-0000-0000-0000-000000000001', 'Remy Santos', 'imported'),
   ('20000000-0000-0000-0000-000000000022', '10000000-0000-0000-0000-000000000003', 'Closed Guest', 'imported');
@@ -222,47 +235,44 @@ begin
   perform set_config('test.closed', ticket_token, false) from public.guests where id = '20000000-0000-0000-0000-000000000022';
   perform set_config('test.draft', ticket_token, false) from public.guests where id = '20000000-0000-0000-0000-000000000009';
 end $$;
+update public.events set self_checkin_enabled = false where id = '10000000-0000-0000-0000-000000000001';
+do $$ begin perform set_config('request.jwt.claim.sub', '', false); end $$;
+set role anon;
+do $$
+begin
+  perform public.self_check_in('open-night', 'Remy Santos', null, current_setting('test.code'));
+  raise exception 'FAIL: guest checked in with self check-in off';
+exception when raise_exception then
+  if sqlerrm <> 'checkin_closed' then raise; end if;
+end $$;
+reset role;
+update public.events set self_checkin_enabled = true where id = '10000000-0000-0000-0000-000000000001';
+do $$
+begin
+  if to_regprocedure('public.self_check_in(text, text, text)') is not null
+     or to_regprocedure('public.remembered_check_in(text, text)') is not null
+     or to_regprocedure('public.public_ticket(text, text)') is not null
+     or to_regprocedure('public.ticket_check_in(uuid, text)') is not null then
+    raise exception 'FAIL: an old check-in function is still there';
+  end if;
+  if (select count(distinct checkin_code) from public.events) <> (select count(*) from public.events) then
+    raise exception 'FAIL: events share a check-in code';
+  end if;
+end $$;
 set role anon;
 do $$
 declare v jsonb;
 begin
-  v := public.remembered_check_in('open-night', current_setting('test.remy'));
-  if (v ->> 'already_checked_in')::boolean or v ->> 'first_name' <> 'Remy' then
-    raise exception 'FAIL: remembered check-in %', v;
+  v := public.self_check_in('open-night', 'Remy Santos', null, current_setting('test.code'));
+  if v ->> 'ticket_token' <> current_setting('test.remy') or v ->> 'first_name' <> 'Remy' then
+    raise exception 'FAIL: venue QR check-in %', v;
   end if;
-  v := public.remembered_check_in('open-night', current_setting('test.remy'));
-  if not (v ->> 'already_checked_in')::boolean then raise exception 'FAIL: remembered not idempotent %', v; end if;
-
-  begin
-    perform public.remembered_check_in('open-night', repeat('0', 32));
-    raise exception 'FAIL: unknown token accepted';
-  exception when raise_exception then
-    if sqlerrm <> 'ticket_unknown' then raise; end if;
-  end;
-  begin
-    perform public.remembered_check_in('open-night', current_setting('test.closed'));
-    raise exception 'FAIL: other event ticket accepted';
-  exception when raise_exception then
-    if sqlerrm <> 'ticket_unknown' then raise; end if;
-  end;
-  begin
-    perform public.remembered_check_in('done-event', current_setting('test.closed'));
-    raise exception 'FAIL: closed event accepted';
-  exception when raise_exception then
-    if sqlerrm <> 'checkin_closed' then raise; end if;
-  end;
-  begin
-    perform public.remembered_check_in('secret-draft', current_setting('test.draft'));
-    raise exception 'FAIL: draft event accepted';
-  exception when raise_exception then
-    if sqlerrm <> 'event_not_found' then raise; end if;
-  end;
 end $$;
 reset role;
 do $$
 begin
   if (select method from public.check_ins where guest_id = '20000000-0000-0000-0000-000000000021') <> 'self' then
-    raise exception 'FAIL: remembered check-in method';
+    raise exception 'FAIL: venue QR check-in method';
   end if;
   if exists (select 1 from public.check_ins where guest_id = '20000000-0000-0000-0000-000000000022') then
     raise exception 'FAIL: closed-event guest checked in';

@@ -26,6 +26,8 @@ export interface EventRow {
   bannerPath: string | null;
   selfCheckinEnabled: boolean;
   excludePreviousWinners: boolean;
+  /** Carried by the venue QR; null until the venue QR migration has run. */
+  checkinCode: string | null;
   createdAt: string;
 }
 
@@ -44,6 +46,7 @@ export function parseEvent(value: unknown): EventRow {
     bannerPath: strOrNull(o, 'banner_path'),
     selfCheckinEnabled: bool(o, 'self_checkin_enabled'),
     excludePreviousWinners: bool(o, 'exclude_previous_winners'),
+    checkinCode: strOrNull(o, 'checkin_code'),
     createdAt: str(o, 'created_at'),
   };
 }
@@ -152,6 +155,8 @@ export interface PublicEvent {
   logoPath: string | null;
   bannerPath: string | null;
   selfCheckinEnabled: boolean;
+  /** Guests need the venue QR's code to check themselves in (false on older databases). */
+  checkinLocked: boolean;
   checkedInCount: number;
 }
 
@@ -168,6 +173,7 @@ export function parsePublicEvent(value: unknown): PublicEvent {
     logoPath: strOrNull(o, 'logo_path'),
     bannerPath: strOrNull(o, 'banner_path'),
     selfCheckinEnabled: bool(o, 'self_checkin_enabled'),
+    checkinLocked: o.checkin_locked === true,
     checkedInCount: num(o, 'checked_in_count'),
   };
 }
