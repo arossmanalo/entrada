@@ -53,6 +53,10 @@
   display: none;
 }
 
+.event-nav svg {
+  flex-shrink: 0;
+}
+
 .event-nav__tab {
   display: inline-flex;
   align-items: center;
@@ -93,6 +97,7 @@
 
 @media (min-width: 960px) {
   .event-layout {
+    transition: grid-template-columns 220ms var(--ease-out), column-gap 220ms var(--ease-out);
     max-width: none;
     margin: 0;
     padding-left: var(--s4);
@@ -121,7 +126,9 @@
     top: var(--s5);
     flex-direction: column;
     gap: var(--s5);
-    max-height: calc(100dvh - var(--s6));
+    /* Short enough to fit under the admin bar, so the fold button at the bottom stays in view. */
+    max-height: calc(100dvh - 6.5rem);
+    overflow-x: hidden;
     overflow-y: auto;
     border-bottom: 0;
     margin-bottom: 0;
@@ -168,9 +175,12 @@
     min-height: 44px;
     padding: 0 var(--s3);
     border: 0;
+    border-top: 1px solid var(--line);
     border-left: 2px solid transparent;
-    border-radius: var(--r-sm);
-    background: none;
+    position: sticky;
+    bottom: 0;
+    flex-shrink: 0;
+    background: var(--paper-0);
     color: var(--ink-3);
     font: inherit;
     font-size: var(--t-sm);
@@ -187,33 +197,19 @@
     column-gap: var(--s5);
   }
 
-  /* Folded down to icons: names stay readable to screen readers and show as tooltips. */
-  .event-layout--collapsed .event-nav__text {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
+  /*
+   * Folding keeps every icon where it is and fades the words out, so the column can
+   * slide narrower without anything jumping. Faded names are still read by screen readers.
+   */
+  .event-nav__text,
+  .event-nav__label {
     white-space: nowrap;
+    transition: opacity 150ms var(--ease-out);
   }
 
+  .event-layout--collapsed .event-nav__text,
   .event-layout--collapsed .event-nav__label {
-    display: none;
-  }
-
-  .event-layout--collapsed .event-nav__group + .event-nav__group {
-    padding-top: var(--s3);
-    border-top: 1px solid var(--line);
-  }
-
-  .event-layout--collapsed .event-nav {
-    gap: var(--s3);
-  }
-
-  .event-layout--collapsed .event-nav__tab,
-  .event-layout--collapsed .event-nav__toggle {
-    justify-content: center;
-    padding: 0;
+    opacity: 0;
   }
 }
 

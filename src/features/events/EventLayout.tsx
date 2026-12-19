@@ -148,20 +148,6 @@ export function EventLayout() {
         </div>
       </header>
       <nav className="event-nav" aria-label="Event sections">
-        <button
-          type="button"
-          className="event-nav__toggle"
-          onClick={toggleSidebar}
-          aria-expanded={!collapsed}
-          title={collapsed ? 'Show section names' : 'Hide section names'}
-        >
-          {collapsed ? (
-            <PanelLeftOpen size={18} aria-hidden="true" />
-          ) : (
-            <PanelLeftClose size={18} aria-hidden="true" />
-          )}
-          <span className="event-nav__text">{collapsed ? 'Expand sidebar' : 'Collapse sidebar'}</span>
-        </button>
         {NAV_GROUPS.map((group) => (
           <div key={group.label} className="event-nav__group">
             <p className="event-nav__label">{group.label}</p>
@@ -179,6 +165,20 @@ export function EventLayout() {
             ))}
           </div>
         ))}
+        <button
+          type="button"
+          className="event-nav__toggle"
+          onClick={toggleSidebar}
+          aria-expanded={!collapsed}
+          title={collapsed ? 'Show section names' : 'Hide section names'}
+        >
+          {collapsed ? (
+            <PanelLeftOpen size={18} aria-hidden="true" />
+          ) : (
+            <PanelLeftClose size={18} aria-hidden="true" />
+          )}
+          <span className="event-nav__text">{collapsed ? 'Expand sidebar' : 'Collapse sidebar'}</span>
+        </button>
       </nav>
       <Outlet context={context} />
     </main>
