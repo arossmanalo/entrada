@@ -1,6 +1,30 @@
 import { useCallback } from 'react';
 import { Link, NavLink, Outlet, useParams } from 'react-router';
-import { ArrowLeft, ExternalLink, FileText, Printer, Presentation, QrCode } from 'lucide-react';
+import {
+  Armchair,
+  ArrowLeft,
+  ChartColumn,
+  ClipboardList,
+  Download,
+  ExternalLink,
+  FileText,
+  Gift,
+  Grid3x3,
+  Image,
+  Info,
+  LayoutDashboard,
+  Lightbulb,
+  MessageCircleQuestionMark,
+  Palette,
+  Printer,
+  Presentation,
+  QrCode,
+  ScanLine,
+  Trophy,
+  Users,
+  Wrench,
+  type LucideIcon,
+} from 'lucide-react';
 import { getEvent } from '../../api/events';
 import type { EventRow } from '../../api/types';
 import { useResource } from '../../hooks/useResource';
@@ -9,44 +33,44 @@ import type { EventContext } from './eventContext';
 import { StatusTag } from './StatusTag';
 import './EventLayout.css';
 
-type NavTab = { to: string; label: string; end?: boolean };
+type NavTab = { to: string; label: string; icon: LucideIcon; end?: boolean };
 
 /** Grouped by what each section is for. */
 const NAV_GROUPS: { label: string; tabs: NavTab[] }[] = [
   {
     label: 'Set up',
     tabs: [
-      { to: '', label: 'Details', end: true },
-      { to: 'theme', label: 'Theme' },
+      { to: '', label: 'Details', icon: Info, end: true },
+      { to: 'theme', label: 'Theme', icon: Palette },
     ],
   },
   {
     label: 'Guests',
     tabs: [
-      { to: 'guests', label: 'Guest list' },
-      { to: 'scanner', label: 'Door scanner' },
-      { to: 'seating', label: 'Seating' },
+      { to: 'guests', label: 'Guest list', icon: Users },
+      { to: 'scanner', label: 'Door scanner', icon: ScanLine },
+      { to: 'seating', label: 'Seating', icon: Armchair },
     ],
   },
   {
     label: 'Activities',
     tabs: [
-      { to: 'prizes', label: 'Raffle prizes' },
-      { to: 'polls', label: 'Polls' },
-      { to: 'questions', label: 'Q&A' },
-      { to: 'quiz', label: 'Quiz' },
-      { to: 'awards', label: 'Awards' },
-      { to: 'bingo', label: 'Bingo' },
-      { to: 'photos', label: 'Photos' },
-      { to: 'tools', label: 'Host tools' },
+      { to: 'prizes', label: 'Raffle prizes', icon: Gift },
+      { to: 'polls', label: 'Polls', icon: ChartColumn },
+      { to: 'questions', label: 'Q&A', icon: MessageCircleQuestionMark },
+      { to: 'quiz', label: 'Quiz', icon: Lightbulb },
+      { to: 'awards', label: 'Awards', icon: Trophy },
+      { to: 'bingo', label: 'Bingo', icon: Grid3x3 },
+      { to: 'photos', label: 'Photos', icon: Image },
+      { to: 'tools', label: 'Host tools', icon: Wrench },
     ],
   },
   {
     label: 'Results',
     tabs: [
-      { to: 'dashboard', label: 'Dashboard' },
-      { to: 'survey', label: 'Survey' },
-      { to: 'export', label: 'Export' },
+      { to: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
+      { to: 'survey', label: 'Survey', icon: ClipboardList },
+      { to: 'export', label: 'Export', icon: Download },
     ],
   },
 ];
@@ -124,6 +148,7 @@ export function EventLayout() {
                 end={tab.end}
                 className={({ isActive }) => `event-nav__tab${isActive ? ' event-nav__tab--on' : ''}`}
               >
+                <tab.icon size={18} aria-hidden="true" />
                 {tab.label}
               </NavLink>
             ))}
