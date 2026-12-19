@@ -33,6 +33,9 @@ import { WallPage } from './features/wall/WallPage';
 const EventQrPage = lazy(() =>
   import('./features/tickets/EventQrPage').then((m) => ({ default: m.EventQrPage })),
 );
+const MainScreenPage = lazy(() =>
+  import('./features/screen/MainScreenPage').then((m) => ({ default: m.MainScreenPage })),
+);
 const StagePage = lazy(() => import('./features/raffle/StagePage').then((m) => ({ default: m.StagePage })));
 
 function Loading({ children }: { children: ReactNode }) {
@@ -99,6 +102,16 @@ const router = createBrowserRouter([
       <RequireAdmin>
         <Loading>
           <ReportPage />
+        </Loading>
+      </RequireAdmin>
+    ),
+  },
+  {
+    path: '/admin/e/:eventId/screen',
+    element: (
+      <RequireAdmin>
+        <Loading>
+          <MainScreenPage />
         </Loading>
       </RequireAdmin>
     ),

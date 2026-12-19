@@ -6,7 +6,6 @@ import {
   ChartColumn,
   ClipboardList,
   Download,
-  ExternalLink,
   FileText,
   Gift,
   Grid3x3,
@@ -15,6 +14,7 @@ import {
   LayoutDashboard,
   Lightbulb,
   MessageCircleQuestionMark,
+  Monitor,
   PanelLeftClose,
   PanelLeftOpen,
   Palette,
@@ -29,7 +29,6 @@ import {
 import { getEvent } from '../../api/events';
 import type { EventRow } from '../../api/types';
 import { useResource } from '../../hooks/useResource';
-import { wallPath } from '../../lib/checkInLink';
 import { formatEventDate } from '../../lib/time';
 import type { EventContext } from './eventContext';
 import { readSidebarCollapsed, saveSidebarCollapsed } from './sidebarPreference';
@@ -136,9 +135,9 @@ export function EventLayout() {
             <Printer size={16} aria-hidden="true" />
             Sign-in page
           </a>
-          <a className="btn btn--small" href={wallPath(current.slug, current.checkinCode)} target="_blank" rel="noreferrer">
-            <ExternalLink size={16} aria-hidden="true" />
-            Welcome wall
+          <a className="btn btn--small" href={`/admin/e/${current.id}/screen`} target="_blank" rel="noreferrer">
+            <Monitor size={16} aria-hidden="true" />
+            Main screen
           </a>
           <a className="btn btn--small btn--primary" href={`/admin/e/${current.id}/stage`} target="_blank" rel="noreferrer">
             <Presentation size={16} aria-hidden="true" />

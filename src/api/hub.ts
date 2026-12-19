@@ -225,7 +225,8 @@ export type WallState =
   | { mode: 'welcome' }
   | { mode: 'poll'; poll: WallPoll }
   | { mode: 'questions'; questions: WallQuestion[] }
-  | { mode: 'quiz'; quiz: WallQuiz };
+  | { mode: 'quiz'; quiz: WallQuiz }
+  | { mode: 'raffle' };
 
 function parseWallQuiz(value: unknown): WallQuiz {
   const o = obj(value, 'wall quiz');
@@ -267,8 +268,9 @@ export async function getWallState(slug: string): Promise<WallState> {
   const data: unknown = unwrap(result);
   if (data === null) return { mode: 'welcome' };
   const o = obj(data, 'wall');
-  const mode = oneOf(o, 'mode', ['welcome', 'poll', 'questions', 'quiz', ...EXTRA_WALL_MODES] as const);
+  const mode = oneOf(o, 'mode', ['welcome', 'poll', 'questions', 'quiz', 'raffle', ...EXTRA_WALL_MODES] as const);
   if (mode === 'welcome') return { mode: 'welcome' };
+  if (mode === 'raffle') return { mode: 'raffle' };
   if (mode === 'bingo' || mode === 'teams' || mode === 'pick' || mode === 'timer' || mode === 'photos') {
     return { mode: 'extra', extra: parseWallExtra(mode, o.extra) };
   }

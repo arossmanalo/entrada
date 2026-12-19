@@ -1393,6 +1393,65 @@ begin
 end $$;
 update public.events set status = 'open' where id = '10000000-0000-0000-0000-000000000001';
 
+-- 20. Raffle on the main screen: the host puts a prize on screen; switching and drawing
+--     ping the screens; the public wall says only that the raffle is on, never who won;
+--     a prize from another event can't go on this event's screen.
+insert into public.prizes (id, event_id, name, quantity) values
+  ('30000000-0000-0000-0000-000000000088', '10000000-0000-0000-0000-000000000001', 'Screen prize', 1),
+  ('30000000-0000-0000-0000-000000000087', '10000000-0000-0000-0000-000000000003', 'Other event prize', 1);
+delete from realtime.sent;
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+update public.events set wall_mode = 'raffle', wall_prize_id = '30000000-0000-0000-0000-000000000088'
+where id = '10000000-0000-0000-0000-000000000001';
+reset role;
+do $$
+begin
+  if not exists (select 1 from realtime.sent where topic = 'wall:open-night' and event = 'wall_mode') then
+    raise exception 'FAIL: putting the raffle on screen did not ping';
+  end if;
+  delete from realtime.sent;
+end $$;
+set role authenticated;
+do $$
+declare v jsonb;
+begin
+  v := public.draw_winner('30000000-0000-0000-0000-000000000088', 'wheel');
+  perform set_config('test.screen_winner', v ->> 'full_name', false);
+end $$;
+reset role;
+do $$
+begin
+  if not exists (select 1 from realtime.sent where topic = 'wall:open-night' and event = 'raffle') then
+    raise exception 'FAIL: a draw did not ping the main screen';
+  end if;
+end $$;
+set role authenticated;
+do $$
+begin
+  begin
+    update public.events set wall_prize_id = '30000000-0000-0000-0000-000000000087'
+    where id = '10000000-0000-0000-0000-000000000001';
+    raise exception 'FAIL: another event''s prize went on screen';
+  exception when foreign_key_violation then null;
+  end;
+end $$;
+reset role;
+do $$ begin perform set_config('request.jwt.claim.sub', '', false); end $$;
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.public_wall('open-night');
+  if v ->> 'mode' <> 'raffle' then raise exception 'FAIL: wall not in raffle mode %', v; end if;
+  if v::text ilike '%' || current_setting('test.screen_winner') || '%' then
+    raise exception 'FAIL: the public wall named the raffle winner';
+  end if;
+end $$;
+reset role;
+delete from public.draws where prize_id = '30000000-0000-0000-0000-000000000088';
+update public.events set wall_mode = 'welcome', wall_prize_id = null where id = '10000000-0000-0000-0000-000000000001';
+
 -- Prize for the concurrency check (run separately by the test script).
 insert into public.prizes (id, event_id, name, quantity) values
   ('30000000-0000-0000-0000-000000000099', '10000000-0000-0000-0000-000000000001', 'Race', 1);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useParams, useSearchParams } from 'react-router';
 import { getWallState, type WallPoll, type WallQuestion, type WallQuiz } from '../../api/hub';
 import { Check } from 'lucide-react';
@@ -205,7 +205,14 @@ function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
 export function WallPage() {
   const { slug = '' } = useParams();
   const [searchParams] = useSearchParams();
-  const checkInCode = searchParams.get('k');
+  return <WallView slug={slug} checkInCode={searchParams.get('k')} />;
+}
+
+/**
+ * Everything the main screen can show apart from the raffle. `raffle` replaces the whole
+ * view while the host has the raffle on screen; without it the raffle shows the arrivals.
+ */
+export function WallView({ slug, checkInCode, raffle }: { slug: string; checkInCode: string | null; raffle?: ReactNode }) {
   const load = useCallback(async () => {
     const [event, arrivals, wall] = await Promise.all([
       getPublicEvent(slug),
@@ -248,12 +255,13 @@ export function WallPage() {
     firstName: arrival.firstName,
   }));
   const wall = data.data.wall;
+  if (wall.mode === 'raffle' && raffle) return raffle;
 
   return (
     <EventThemeScope
       theme={event.theme}
       className={
-        wall.mode === 'welcome'
+        wall.mode === 'welcome' || wall.mode === 'raffle'
           ? 'wall'
           : (wall.mode === 'poll' && wall.poll.kind === 'award' && wall.poll.revealedAt) ||
               (wall.mode === 'extra' && isFullScreenExtra(wall.extra))

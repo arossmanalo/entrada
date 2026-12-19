@@ -1,14 +1,15 @@
-import { useCallback, useMemo, useState } from 'react';
-import { ArrowDown, ArrowUp, Pencil, Play, Plus, Presentation, Trash2 } from 'lucide-react';
-import { forfeitDraw, listDraws, setDrawClaimed } from '../../api/draws';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { ArrowDown, ArrowUp, Monitor, Pencil, Play, Plus, Presentation, Shuffle, Trash2 } from 'lucide-react';
+import { drawWinner, forfeitDraw, listDraws, setDrawClaimed } from '../../api/draws';
 import { errorMessage } from '../../api/errors';
 import { listGuests } from '../../api/guests';
 import { createPrize, deletePrize, listPrizes, reorderPrizes, updatePrize, type PrizeInput } from '../../api/prizes';
 import { loadQuizzes } from '../../api/quiz';
+import { getScreenPrize, showRaffle } from '../../api/screen';
 import type { DrawRow, PrizeRow } from '../../api/types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useResource } from '../../hooks/useResource';
-import { isAnimationId, SHUFFLE } from '../../lib/raffle/animationChoice';
+import { isAnimationId, resolveAnimation, SHUFFLE, type AnimationId } from '../../lib/raffle/animationChoice';
 import { prizeRemaining } from '../../lib/raffle/eligibility';
 import { useEventContext } from '../events/eventContext';
 import { ANIMATIONS } from '../raffle/animations/registry';
@@ -33,13 +34,15 @@ function animationLabel(animation: string): string {
 export function PrizesTab() {
   const { event } = useEventContext();
   const load = useCallback(async () => {
-    const [prizes, draws, guests, quizzes] = await Promise.all([
+    const [prizes, draws, guests, quizzes, screen] = await Promise.all([
       listPrizes(event.id),
       listDraws(event.id),
       listGuests(event.id),
       loadQuizzes(event.id),
+      getScreenPrize(event.id),
     ]);
     return {
+      screen,
       prizes,
       draws,
       guests,
@@ -51,6 +54,8 @@ export function PrizesTab() {
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [lastDraw, setLastDraw] = useState<{ prizeName: string; winner: string } | null>(null);
+  const lastAnimation = useRef<AnimationId | null>(null);
 
   const prizes = useMemo(() => data.data?.prizes ?? [], [data.data]);
   const draws = useMemo(() => data.data?.draws ?? [], [data.data]);
@@ -76,6 +81,21 @@ export function PrizesTab() {
     }
   }
 
+  const screen = data.data?.screen ?? null;
+  const onScreenPrizeId = screen?.kind === 'ok' && screen.raffleOnScreen ? (screen.prizeId ?? prizes[0]?.id ?? null) : null;
+
+  /** Puts the prize on the main screen if it isn't there, then draws; the screen plays it. */
+  function drawFor(prize: PrizeRow) {
+    void act(async () => {
+      setLastDraw(null);
+      if (onScreenPrizeId !== prize.id) await showRaffle(event.id, prize.id);
+      const animation = resolveAnimation(prize.animation, lastAnimation.current, Math.random);
+      lastAnimation.current = animation;
+      const result = await drawWinner(prize.id, animation);
+      setLastDraw({ prizeName: prize.name, winner: result.fullName });
+    });
+  }
+
   function move(index: number, delta: number) {
     const order = prizes.map((prize) => prize.id);
     const target = index + delta;
@@ -90,7 +110,9 @@ export function PrizesTab() {
   return (
     <div className="prizes">
       <div className="prizes__head">
-        <p className="muted">Prizes are drawn in this order on the stage. Each winner is picked by the server.</p>
+        <p className="muted">
+          Draw from here and the main screen plays each draw. Each winner is picked by the server.
+        </p>
         <div className="prizes__actions">
           <button className="btn btn--primary" type="button" onClick={() => setDialog({ kind: 'add' })}>
             <Plus size={18} aria-hidden="true" />
@@ -100,9 +122,9 @@ export function PrizesTab() {
             <Play size={18} aria-hidden="true" />
             Preview animations
           </button>
-          <a className="btn" href={`/admin/e/${event.id}/stage`} target="_blank" rel="noreferrer">
+          <a className="btn" href={`/admin/e/${event.id}/screen`} target="_blank" rel="noreferrer">
             <Presentation size={18} aria-hidden="true" />
-            Open stage
+            Open main screen
           </a>
         </div>
       </div>
@@ -119,6 +141,14 @@ export function PrizesTab() {
         <div className="notice notice--error" role="alert">
           {error}
         </div>
+      ) : null}
+      {lastDraw ? (
+        <p className="notice notice--ok" role="status">
+          {lastDraw.winner} won {lastDraw.prizeName}. The main screen is revealing it now.
+        </p>
+      ) : null}
+      {screen?.kind === 'unavailable' ? (
+        <p className="notice notice--warn">Run migration 0017 in Supabase to run the raffle on the main screen.</p>
       ) : null}
       {data.data === null && data.status === 'loading' ? <p className="muted">Loading prizes…</p> : null}
 
@@ -138,7 +168,10 @@ export function PrizesTab() {
               <div className="prize__main">
                 <span className="prize__order tabular">{index + 1}</span>
                 <div className="prize__text">
-                  <h3 className="prize__name">{prize.name}</h3>
+                  <h3 className="prize__name">
+                    {prize.name}
+                    {onScreenPrizeId === prize.id ? <span className="tag tag--ok prize__on-screen">On the main screen</span> : null}
+                  </h3>
                   <p className="prize__meta">
                     <span className="tabular">
                       {left} of {prize.quantity} left
@@ -154,6 +187,26 @@ export function PrizesTab() {
                   {prize.description ? <p className="prize__description">{prize.description}</p> : null}
                 </div>
                 <div className="prize__buttons">
+                  <button
+                    className="btn btn--small btn--primary"
+                    type="button"
+                    disabled={busy || left === 0 || screen?.kind !== 'ok'}
+                    onClick={() => drawFor(prize)}
+                  >
+                    <Shuffle size={16} aria-hidden="true" />
+                    {left === 0 ? 'All drawn' : 'Draw'}
+                  </button>
+                  {onScreenPrizeId !== prize.id ? (
+                    <button
+                      className="btn btn--small"
+                      type="button"
+                      disabled={busy || screen?.kind !== 'ok'}
+                      onClick={() => void act(() => showRaffle(event.id, prize.id))}
+                    >
+                      <Monitor size={16} aria-hidden="true" />
+                      Show on screen
+                    </button>
+                  ) : null}
                   <button
                     className="btn btn--small btn--quiet"
                     type="button"

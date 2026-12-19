@@ -72,7 +72,15 @@
 
 .prize__buttons {
   display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
   gap: var(--s1);
+}
+
+.prize__on-screen {
+  margin-left: var(--s2);
+  vertical-align: middle;
 }
 
 /* Beats .table's width: 100% so the grid can fit the indented table. */
