@@ -130,8 +130,14 @@
     max-height: calc(100dvh - 6.5rem);
     overflow-x: hidden;
     overflow-y: auto;
+    /* Right-to-left puts the scrollbar on the outer (left) edge; the children switch back. */
+    direction: rtl;
     border-bottom: 0;
     margin-bottom: 0;
+  }
+
+  .event-nav > * {
+    direction: ltr;
   }
 
   .event-nav__group {
