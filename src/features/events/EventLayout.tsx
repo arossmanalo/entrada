@@ -20,8 +20,8 @@ import {
   Palette,
   Printer,
   Presentation,
-  QrCode,
   Trophy,
+  UserCheck,
   Users,
   Wrench,
   type LucideIcon,
@@ -125,8 +125,8 @@ export function EventLayout() {
         </div>
         <div className="event-layout__actions">
           <a className="btn btn--small" href={`/e/${current.slug}`} target="_blank" rel="noreferrer">
-            <QrCode size={16} aria-hidden="true" />
-            Check-in page
+            <UserCheck size={16} aria-hidden="true" />
+            Host check-in
           </a>
           <a className="btn btn--small" href={`/admin/e/${current.id}/report`} target="_blank" rel="noreferrer">
             <FileText size={16} aria-hidden="true" />
