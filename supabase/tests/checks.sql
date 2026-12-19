@@ -807,7 +807,7 @@ set role authenticated;
 do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false); end $$;
 do $$
 begin
-  perform public.reveal_award('42000000-0000-0000-0000-000000000001');
+  perform public.reveal_award('42000000-0000-0000-0000-000000000001', 'shuffle');
   raise exception 'FAIL: non-admin revealed an award';
 exception when raise_exception then
   if sqlerrm <> 'not_admin' then raise; end if;
@@ -816,14 +816,14 @@ do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000
 do $$
 begin
   begin
-    perform public.reveal_award('42000000-0000-0000-0000-000000000003');
+    perform public.reveal_award('42000000-0000-0000-0000-000000000003', 'shuffle');
     raise exception 'FAIL: revealed an award nobody voted on';
   exception when raise_exception then
     if sqlerrm <> 'award_not_voted' then raise; end if;
   end;
-  perform public.reveal_award('42000000-0000-0000-0000-000000000002');
-  perform public.reveal_award('42000000-0000-0000-0000-000000000001');
-  perform public.reveal_award('42000000-0000-0000-0000-000000000001');
+  perform public.reveal_award('42000000-0000-0000-0000-000000000002', 'shuffle');
+  perform public.reveal_award('42000000-0000-0000-0000-000000000001', 'shuffle');
+  perform public.reveal_award('42000000-0000-0000-0000-000000000001', 'shuffle');
 end $$;
 reset role;
 
@@ -1331,6 +1331,57 @@ begin
     raise exception 'FAIL: a new feature did not ping the wall';
   end if;
 end $$;
+
+-- 19. The chosen award animation reaches the wall; closing an event opens a survey that has
+--     questions and is still off, but leaves one the host closed alone.
+update public.events set status = 'open', wall_mode = 'poll', wall_poll_id = '42000000-0000-0000-0000-000000000003'
+where id = '10000000-0000-0000-0000-000000000001';
+update public.polls set status = 'open' where id = '42000000-0000-0000-0000-000000000003';
+insert into public.poll_options (id, poll_id, label, sort_order) values
+  ('43000000-0000-0000-0000-000000000005', '42000000-0000-0000-0000-000000000003', 'Cousin Ed', 0);
+insert into public.poll_votes (poll_id, option_id, guest_id, event_id) values
+  ('42000000-0000-0000-0000-000000000003', '43000000-0000-0000-0000-000000000005', '20000000-0000-0000-0000-000000000021', '10000000-0000-0000-0000-000000000001');
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+do $$
+begin
+  begin
+    perform public.reveal_award('42000000-0000-0000-0000-000000000003', repeat('x', 41));
+    raise exception 'FAIL: overlong animation accepted';
+  exception when raise_exception then
+    if sqlerrm <> 'animation_invalid' then raise; end if;
+  end;
+  perform public.reveal_award('42000000-0000-0000-0000-000000000003', 'slot');
+end $$;
+reset role;
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.public_wall('open-night') -> 'poll';
+  if v ->> 'reveal_animation' <> 'slot' or v -> 'winners' <> '["Cousin Ed"]'::jsonb then
+    raise exception 'FAIL: chosen award animation %', v;
+  end if;
+end $$;
+reset role;
+
+update public.events set survey_status = 'off' where id = '10000000-0000-0000-0000-000000000001';
+update public.events set status = 'closed' where id = '10000000-0000-0000-0000-000000000001';
+do $$
+begin
+  if (select survey_status from public.events where id = '10000000-0000-0000-0000-000000000001') <> 'open' then
+    raise exception 'FAIL: closing the event did not open the survey';
+  end if;
+end $$;
+update public.events set status = 'open', survey_status = 'closed' where id = '10000000-0000-0000-0000-000000000001';
+update public.events set status = 'closed' where id = '10000000-0000-0000-0000-000000000001';
+do $$
+begin
+  if (select survey_status from public.events where id = '10000000-0000-0000-0000-000000000001') <> 'closed' then
+    raise exception 'FAIL: closing the event reopened a survey the host had closed';
+  end if;
+end $$;
+update public.events set status = 'open' where id = '10000000-0000-0000-0000-000000000001';
 
 -- Prize for the concurrency check (run separately by the test script).
 insert into public.prizes (id, event_id, name, quantity) values

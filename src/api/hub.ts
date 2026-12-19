@@ -191,6 +191,8 @@ export interface WallPoll {
   question: string;
   status: 'open' | 'closed';
   revealedAt: string | null;
+  /** The animation the host chose for an award reveal, or 'shuffle'. */
+  revealAnimation: string;
   total: number;
   options: WallPollOption[];
   /** For a revealed award: every option tied for most votes. */
@@ -288,6 +290,7 @@ export async function getWallState(slug: string): Promise<WallState> {
       question: str(poll, 'question'),
       status: oneOf(poll, 'status', ['open', 'closed'] as const),
       revealedAt: typeof poll.revealed_at === 'string' ? poll.revealed_at : null,
+      revealAnimation: typeof poll.reveal_animation === 'string' ? poll.reveal_animation : 'shuffle',
       total: num(poll, 'total'),
       options: arr(poll.options, 'wall poll options').map((option) => {
         const p = obj(option, 'wall poll option');

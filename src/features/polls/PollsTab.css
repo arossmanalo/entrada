@@ -152,3 +152,9 @@
     grid-row: 2;
   }
 }
+
+.poll__reveal-select {
+  width: auto;
+  min-height: 36px;
+  padding-block: 0;
+}

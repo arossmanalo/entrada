@@ -18,7 +18,7 @@ import { useEventContext } from '../events/eventContext';
 import './SurveyTab.css';
 
 const STATUS_CHOICES: { value: SurveyStatus; label: string; hint: string }[] = [
-  { value: 'off', label: 'Off', hint: 'Guests don’t see the survey.' },
+  { value: 'off', label: 'Off', hint: 'Guests don’t see it yet. It opens by itself when you close the event.' },
   { value: 'open', label: 'Open', hint: 'Checked-in guests can answer, even after the event closes.' },
   { value: 'closed', label: 'Closed', hint: 'No more answers.' },
 ];

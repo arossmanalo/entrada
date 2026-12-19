@@ -159,9 +159,18 @@ export async function setPollStatus(pollId: string, status: PollStatus): Promise
   unwrap(await supabase.from('polls').update({ status }).eq('id', pollId));
 }
 
-/** Closes voting, stamps the reveal and puts the award on the wall, where the winner animates in. */
-export async function revealAward(pollId: string): Promise<void> {
-  unwrap(await supabase.rpc('reveal_award', { p_poll_id: pollId }));
+/**
+ * Closes voting, stamps the reveal and puts the award on the wall, where the winner animates
+ * in with `animation` (an animation id or 'shuffle').
+ */
+export async function revealAward(pollId: string, animation: string): Promise<void> {
+  const result = await supabase.rpc('reveal_award', { p_poll_id: pollId, p_animation: animation });
+  // Before migration 0015 the function takes no animation and the wall picks one itself.
+  if (result.error && isMissingSchema(result.error)) {
+    unwrap(await supabase.rpc('reveal_award', { p_poll_id: pollId }));
+    return;
+  }
+  unwrap(result);
 }
 
 export async function deletePoll(pollId: string): Promise<void> {

@@ -4,7 +4,7 @@ import { getWallState, type WallPoll, type WallQuestion, type WallQuiz } from '.
 import { Check } from 'lucide-react';
 import { Countdown } from '../../components/Countdown';
 import { ordinal } from '../../lib/ordinal';
-import { resolveAnimation, SHUFFLE } from '../../lib/raffle/animationChoice';
+import { resolveAnimation } from '../../lib/raffle/animationChoice';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
 import { isFullScreenExtra, WallExtraView } from './WallExtras';
@@ -25,7 +25,7 @@ const RESYNC_MS = 30_000;
 
 /** Plays once per reveal (the parent keys it by the reveal time), then shows the winner. */
 function AwardReveal({ poll }: { poll: WallPoll }) {
-  const [animation] = useState(() => resolveAnimation(SHUFFLE, null, Math.random));
+  const [animation] = useState(() => resolveAnimation(poll.revealAnimation, null, Math.random));
   const [done, setDone] = useState(false);
   const winners = poll.winners ?? [];
   const winner = winners[0];

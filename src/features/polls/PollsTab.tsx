@@ -21,6 +21,8 @@ import { useWallPing } from '../../hooks/useWallPing';
 import { tallyVotes } from '../../lib/polls';
 import { percent } from '../../lib/stats';
 import { useEventContext } from '../events/eventContext';
+import { ANIMATION_IDS, SHUFFLE } from '../../lib/raffle/animationChoice';
+import { ANIMATIONS } from '../raffle/animations/registry';
 import { PollDialog } from './PollDialog';
 import './PollsTab.css';
 
@@ -70,6 +72,7 @@ export function PollsTab({ kind }: { kind: PollKind }) {
   const { reload } = data;
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [busy, setBusy] = useState(false);
+  const [revealWith, setRevealWith] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
 
   useWallPing(event.slug, PINGS, () => void reload());
@@ -213,16 +216,34 @@ export function PollsTab({ kind }: { kind: PollKind }) {
                     </button>
                   )}
                   {poll.kind === 'award' && poll.status !== 'draft' && !poll.revealedAt ? (
-                    <button
-                      className="btn btn--small btn--primary"
-                      type="button"
-                      disabled={busy || total === 0}
-                      title={total === 0 ? 'Nobody has voted yet.' : undefined}
-                      onClick={() => void act(() => revealAward(poll.id))}
-                    >
-                      <Trophy size={16} aria-hidden="true" />
-                      Reveal winner on wall
-                    </button>
+                    <>
+                      <select
+                        className="select poll__reveal-select"
+                        aria-label={`Reveal animation for ${poll.question}`}
+                        value={revealWith[poll.id] ?? SHUFFLE}
+                        onChange={(changeEvent) => {
+                          const value = changeEvent.target.value;
+                          setRevealWith((current) => ({ ...current, [poll.id]: value }));
+                        }}
+                      >
+                        <option value={SHUFFLE}>Any animation</option>
+                        {ANIMATION_IDS.map((id) => (
+                          <option key={id} value={id}>
+                            {ANIMATIONS[id].name}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        className="btn btn--small btn--primary"
+                        type="button"
+                        disabled={busy || total === 0}
+                        title={total === 0 ? 'Nobody has voted yet.' : undefined}
+                        onClick={() => void act(() => revealAward(poll.id, revealWith[poll.id] ?? SHUFFLE))}
+                      >
+                        <Trophy size={16} aria-hidden="true" />
+                        Reveal winner on wall
+                      </button>
+                    </>
                   ) : null}
                   {poll.status !== 'draft' ? (
                     <button
