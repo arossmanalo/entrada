@@ -132,6 +132,14 @@
     overflow-y: auto;
     /* Right-to-left puts the scrollbar on the outer (left) edge; the children switch back. */
     direction: rtl;
+    /* The track keeps its space so nothing shifts; only the colour appears on hover. */
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 150ms var(--ease-out);
+  }
+
+  .event-layout > .event-nav:hover,
+  .event-layout > .event-nav:focus-within {
+    scrollbar-color: var(--line-strong) transparent;
     border-bottom: 0;
     margin-bottom: 0;
   }
