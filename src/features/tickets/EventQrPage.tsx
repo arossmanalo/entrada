@@ -83,8 +83,8 @@ export function EventQrPage() {
       <div className="event-qr__toolbar">
         <h1>Event QR for {event.name}</h1>
         <p className="muted">
-          Print this and put it at the entrance. Guests who opened their ticket link on their phone are
-          checked in as soon as they scan it. Everyone else types their name once.
+          Print this and put it at the entrance. Guests scan it with their phone and type their name
+          once. This QR is the only way guests can check themselves in, so keep it at the venue.
         </p>
         {warning ? <p className="notice notice--warn">{warning}</p> : null}
         {error ? (

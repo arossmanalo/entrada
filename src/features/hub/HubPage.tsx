@@ -90,7 +90,7 @@ export function HubPage() {
   const load = useCallback(async () => {
     if (!savedToken) return null;
     const result = await getHubState(slug, savedToken);
-    // A ticket removed from the guest list is useless on this phone; drop it.
+    // A guest removed from the list leaves this phone with a useless token; drop it.
     if (result.kind === 'unknown-ticket') forgetTicket(slug);
     return result;
   }, [slug, savedToken]);
