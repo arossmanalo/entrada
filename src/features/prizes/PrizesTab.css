@@ -7,7 +7,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: var(--s3);
 }
 
@@ -75,9 +75,10 @@
   gap: var(--s1);
 }
 
-.prize__winners {
+/* Beats .table's width: 100% so the grid can fit the indented table. */
+.table.prize__winners {
   margin-left: calc(32px + var(--s4));
-  width: calc(100% - 32px - var(--s4));
+  width: auto;
 }
 
 .prize__winner--forfeited {
@@ -99,9 +100,8 @@
     grid-column: 1 / -1;
   }
 
-  .prize__winners {
+  .table.prize__winners {
     margin-left: 0;
-    width: 100%;
   }
 }
 

@@ -9,9 +9,8 @@
 
 .event-layout__head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--s4);
 }
 
@@ -100,6 +99,7 @@
 
   .event-layout > * {
     grid-column: 2;
+    align-self: start;
   }
 
   .event-layout__head {
