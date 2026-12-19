@@ -16,6 +16,10 @@
   border-top: 12px solid var(--ev-primary);
 }
 
+.event-qr--idle {
+  cursor: none;
+}
+
 .event-qr__sign {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -166,8 +170,9 @@
   transition: opacity 200ms var(--ease-out);
 }
 
+/* Keyboard focus keeps them up; a mouse click alone doesn't, so they still fade after one. */
 .event-qr__controls--on,
-.event-qr__controls:focus-within {
+.event-qr__controls:has(:focus-visible) {
   opacity: 1;
   pointer-events: auto;
 }

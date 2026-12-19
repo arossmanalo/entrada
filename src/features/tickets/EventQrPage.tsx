@@ -27,6 +27,7 @@ export function EventQrPage() {
   const data = useResource(load);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const active = useRecentActivity(CONTROLS_IDLE_MS);
 
   if (!data.data) {
     return (
@@ -82,8 +83,13 @@ export function EventQrPage() {
           : null;
 
   return (
-    <EventThemeScope theme={event.theme} className="event-qr">
-      <DisplayControls title={`Sign-in page for ${event.name}`} warning={warning} error={error}>
+    <EventThemeScope theme={event.theme} className={`event-qr${active ? '' : ' event-qr--idle'}`}>
+      <DisplayControls
+        title={`Sign-in page for ${event.name}`}
+        visible={active || error !== null}
+        warning={warning}
+        error={error}
+      >
         <FullScreenButton />
         <button className="btn btn--small" type="button" onClick={() => window.print()}>
           <Printer size={16} aria-hidden="true" />
@@ -126,29 +132,16 @@ export function EventQrPage() {
 /** How long the host's buttons stay on the display after the mouse or keyboard was last used. */
 const CONTROLS_IDLE_MS = 3000;
 
-/**
- * The host's buttons float over the display and fade out when nobody is using the mouse or
- * keyboard, so the screen at the entrance shows only the sign. Tabbing to them shows them.
- */
-function DisplayControls({
-  title,
-  warning,
-  error,
-  children,
-}: {
-  title: string;
-  warning: string | null;
-  error: string | null;
-  children: ReactNode;
-}) {
+/** True while the mouse or keyboard was used in the last `idleMs`. */
+function useRecentActivity(idleMs: number): boolean {
   const [active, setActive] = useState(true);
 
   useEffect(() => {
-    let timer = window.setTimeout(() => setActive(false), CONTROLS_IDLE_MS);
+    let timer = window.setTimeout(() => setActive(false), idleMs);
     function wake() {
       setActive(true);
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => setActive(false), CONTROLS_IDLE_MS);
+      timer = window.setTimeout(() => setActive(false), idleMs);
     }
     const events = ['mousemove', 'pointerdown', 'keydown'] as const;
     for (const name of events) window.addEventListener(name, wake);
@@ -156,10 +149,30 @@ function DisplayControls({
       window.clearTimeout(timer);
       for (const name of events) window.removeEventListener(name, wake);
     };
-  }, []);
+  }, [idleMs]);
 
+  return active;
+}
+
+/**
+ * The host's buttons float over the display and fade out, with the mouse pointer, when nobody
+ * is using the mouse or keyboard, so the screen at the entrance shows only the sign.
+ */
+function DisplayControls({
+  title,
+  visible,
+  warning,
+  error,
+  children,
+}: {
+  title: string;
+  visible: boolean;
+  warning: string | null;
+  error: string | null;
+  children: ReactNode;
+}) {
   return (
-    <div className={`event-qr__controls${active || error ? ' event-qr__controls--on' : ''}`}>
+    <div className={`event-qr__controls${visible ? ' event-qr__controls--on' : ''}`}>
       <p className="event-qr__controls-title">{title}</p>
       {warning ? <p className="notice notice--warn">{warning}</p> : null}
       {error ? (
