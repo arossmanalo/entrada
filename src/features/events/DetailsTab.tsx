@@ -4,6 +4,7 @@ import { deleteEvent, updateEvent } from '../../api/events';
 import { uploadAsset } from '../../api/storage';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { ImageField } from '../../components/ImageField';
+import { SignInSection } from '../tickets/SignInSection';
 import { EventForm, type EventDetails } from './EventForm';
 import { useEventContext } from './eventContext';
 
@@ -26,6 +27,8 @@ export function DetailsTab() {
         <h2>Details</h2>
         <EventForm initial={event} isNew={false} submitLabel="Save details" onSubmit={handleSave} />
       </section>
+
+      <SignInSection event={event} />
 
       <section className="section">
         <h2>Branding</h2>
