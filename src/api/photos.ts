@@ -1,6 +1,6 @@
 import { isMissingSchema } from './errors';
 import { embeddedOne, obj, oneOf, str, strOrNull } from './parse';
-import { supabase, unwrap } from './supabase';
+import { fetchAllPages, supabase, unwrap } from './supabase';
 
 export interface PhotoRow {
   id: string;
@@ -67,4 +67,28 @@ export async function rejectPhoto(photo: { id: string; path: string }): Promise<
     );
   }
   unwrap(await supabase.from('photos').update({ status: 'rejected', reviewed_at: new Date().toISOString() }).eq('id', photo.id));
+}
+
+export interface ApprovedPhoto {
+  id: string;
+  path: string;
+  caption: string | null;
+}
+
+/** Every approved photo of the event, for the main screen (signed in as the host). */
+export async function listApprovedPhotos(eventId: string): Promise<ApprovedPhoto[]> {
+  const rows = await fetchAllPages((from, to) =>
+    supabase
+      .from('photos')
+      .select('id, storage_path, caption')
+      .eq('event_id', eventId)
+      .eq('status', 'approved')
+      .not('uploaded_at', 'is', null)
+      .order('uploaded_at')
+      .range(from, to),
+  );
+  return rows.map((row) => {
+    const o = obj(row, 'photo');
+    return { id: str(o, 'id'), path: str(o, 'storage_path'), caption: strOrNull(o, 'caption') };
+  });
 }

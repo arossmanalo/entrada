@@ -207,10 +207,12 @@ function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
  * raffle on screen. Without it the raffle mode shows the arrivals.
  */
 export function WallView({
+  eventId,
   slug,
   checkInCode,
   raffle,
 }: {
+  eventId: string;
   slug: string;
   checkInCode: string | null;
   raffle?: (onScreen: boolean) => ReactNode;
@@ -282,7 +284,7 @@ export function WallView({
           {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={hubUrl} /> : null}
           {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={hubUrl} /> : null}
           {wall.mode === 'quiz' ? <QuizWall quiz={wall.quiz} hubUrl={hubUrl} /> : null}
-          {wall.mode === 'extra' ? <WallExtraView extra={wall.extra} hubUrl={hubUrl} /> : null}
+          {wall.mode === 'extra' ? <WallExtraView extra={wall.extra} eventId={eventId} slug={slug} hubUrl={hubUrl} /> : null}
 
           <section className="wall__count" aria-live="polite">
             <span className="wall__number">{count.toLocaleString('en-PH')}</span>

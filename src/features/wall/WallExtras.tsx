@@ -1,6 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import { photoUrl, type WallExtra } from '../../api/extras';
+import { listApprovedPhotos } from '../../api/photos';
+import { DriftWall } from '../../components/DriftWall';
+import { useResource } from '../../hooks/useResource';
+import { useWallPing } from '../../hooks/useWallPing';
+import { scatter } from '../../lib/stableOrder';
 import { Countdown } from '../../components/Countdown';
 import { bingoLabel, BINGO_LETTERS } from '../../lib/bingo';
 import { formatDuration } from '../../lib/time';
@@ -9,7 +14,6 @@ import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
 import { createStageSound, type StageSound } from '../raffle/sound';
 
-const PHOTO_SECONDS = 8;
 
 function BingoWall({ extra, hubUrl }: { extra: Extract<WallExtra, { mode: 'bingo' }>; hubUrl: string }) {
   const called = new Set(extra.called);
@@ -137,40 +141,40 @@ function TimerWall({ extra }: { extra: Extract<WallExtra, { mode: 'timer' }> }) 
   );
 }
 
-function PhotoWall({ extra, hubUrl }: { extra: Extract<WallExtra, { mode: 'photos' }>; hubUrl: string }) {
-  const [index, setIndex] = useState(0);
-  const count = extra.photos.length;
+const PHOTO_PINGS = ['photos'];
 
-  useEffect(() => {
-    if (count < 2) return;
-    const timer = setInterval(() => setIndex((current) => (current + 1) % count), PHOTO_SECONDS * 1000);
-    return () => clearInterval(timer);
-  }, [count]);
+/** Every approved photo drifting across a tilted wall, in a random order that stays put. */
+function PhotoWall({ eventId, slug, hubUrl }: { eventId: string; slug: string; hubUrl: string }) {
+  const load = useCallback(() => listApprovedPhotos(eventId), [eventId]);
+  const photos = useResource(load);
+  const { reload } = photos;
+  useWallPing(slug, PHOTO_PINGS, () => void reload());
 
-  const photo = extra.photos[index % Math.max(count, 1)];
-  const next = extra.photos[(index + 1) % Math.max(count, 1)];
-
-  // Fetch the next photo early so the swap doesn't show a blank frame.
-  useEffect(() => {
-    if (!next) return;
-    const image = new Image();
-    image.src = photoUrl(next.path);
-  }, [next]);
+  const items = useMemo(
+    () =>
+      scatter(photos.data ?? [], (photo) => photo.id).map((photo) => ({
+        id: photo.id,
+        image: photoUrl(photo.path),
+        alt: photo.caption ?? 'A guest’s photo',
+      })),
+    [photos.data],
+  );
 
   const share = `Share yours from your phone at ${hubUrl.replace(/^https?:\/\//, '')}`;
-  if (!photo) {
+  if (items.length === 0) {
     return (
       <section className="wall__full wall__photos">
-        <p className="wall__waiting">Photos appear here once the host approves them. {share}</p>
+        <p className="wall__waiting">
+          {photos.error ? `Couldn’t load the photos. ${photos.error}` : `Photos appear here once the host approves them. ${share}`}
+        </p>
       </section>
     );
   }
   return (
-    <section className="wall__full wall__photos">
-      <figure className="wall__photo" key={photo.path}>
-        <img src={photoUrl(photo.path)} alt={photo.caption ?? 'A guest’s photo'} />
-        {photo.caption ? <figcaption>{photo.caption}</figcaption> : null}
-      </figure>
+    <section className="wall__full wall__photos wall__photos--drift">
+      <div className="wall__drift">
+        <DriftWall items={items} columns={6} tileWidth={300} tileHeight={210} gap={24} speed={38} />
+      </div>
       <p className="wall__poll-foot">{share}</p>
     </section>
   );
@@ -181,7 +185,17 @@ export function isFullScreenExtra(extra: WallExtra): boolean {
   return extra.mode !== 'bingo';
 }
 
-export function WallExtraView({ extra, hubUrl }: { extra: WallExtra; hubUrl: string }) {
+export function WallExtraView({
+  extra,
+  eventId,
+  slug,
+  hubUrl,
+}: {
+  extra: WallExtra;
+  eventId: string;
+  slug: string;
+  hubUrl: string;
+}) {
   switch (extra.mode) {
     case 'bingo':
       return <BingoWall extra={extra} hubUrl={hubUrl} />;
@@ -192,6 +206,6 @@ export function WallExtraView({ extra, hubUrl }: { extra: WallExtra; hubUrl: str
     case 'timer':
       return <TimerWall extra={extra} />;
     case 'photos':
-      return <PhotoWall extra={extra} hubUrl={hubUrl} />;
+      return <PhotoWall eventId={eventId} slug={slug} hubUrl={hubUrl} />;
   }
 }

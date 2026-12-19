@@ -485,36 +485,15 @@
   align-items: center;
 }
 
-.wall__photo {
+/* The drift wall runs edge to edge under the event name, its edges dissolving. */
+.wall__photos--drift {
+  align-items: stretch;
+}
+
+.wall__drift {
   flex: 1;
   min-height: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--s3);
-  animation: wall-photo-in 250ms var(--ease-out);
-}
-
-@keyframes wall-photo-in {
-  from {
-    opacity: 0;
-  }
-}
-
-.wall__photo img {
-  flex: 1;
-  min-height: 0;
-  max-width: 100%;
-  object-fit: contain;
-  border-radius: var(--r-md);
-}
-
-.wall__photo figcaption {
-  font-size: clamp(1.25rem, 2.4vw, 2.4rem);
-  font-weight: 600;
-  text-align: center;
-  overflow-wrap: anywhere;
+  margin: 0 calc(-1 * clamp(24px, 4vw, 72px));
 }
 
 /* --- Bingo ---------------------------------------------------------------- */
@@ -558,8 +537,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wall__team,
-  .wall__photo {
+  .wall__team {
     animation: none;
   }
 }

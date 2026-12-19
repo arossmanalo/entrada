@@ -35,6 +35,7 @@ export function MainScreenPage() {
   const { slug, checkinCode } = event.data;
   return (
     <WallView
+      eventId={eventId}
       slug={slug}
       checkInCode={checkinCode}
       raffle={(onScreen) => <RaffleScreen eventId={eventId} slug={slug} onScreen={onScreen} />}
