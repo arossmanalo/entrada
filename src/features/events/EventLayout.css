@@ -32,7 +32,7 @@
   gap: var(--s2);
 }
 
-.event-tabs {
+.event-nav {
   display: flex;
   gap: var(--s1);
   overflow-x: auto;
@@ -41,7 +41,16 @@
   scrollbar-width: thin;
 }
 
-.event-tabs__tab {
+/* On narrow screens the groups flatten into one scrolling row, split by thin rules. */
+.event-nav__group {
+  display: contents;
+}
+
+.event-nav__label {
+  display: none;
+}
+
+.event-nav__tab {
   display: inline-flex;
   align-items: center;
   min-height: 44px;
@@ -55,16 +64,16 @@
   white-space: nowrap;
 }
 
-.event-tabs__tab:hover {
+.event-nav__tab:hover {
   color: var(--ink-1);
 }
 
-.event-tabs__tab--group {
+.event-nav__group + .event-nav__group .event-nav__tab:first-of-type {
   position: relative;
   margin-left: var(--s3);
 }
 
-.event-tabs__tab--group::before {
+.event-nav__group + .event-nav__group .event-nav__tab:first-of-type::before {
   content: '';
   position: absolute;
   left: calc(-1 * var(--s2));
@@ -73,9 +82,76 @@
   border-left: 1px solid var(--line);
 }
 
-.event-tabs__tab--on {
+.event-nav__tab--on {
   color: var(--ink-1);
   border-bottom-color: var(--accent);
+}
+
+@media (min-width: 960px) {
+  .event-layout {
+    max-width: 84rem;
+    grid-template-columns: 12rem minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: var(--s7);
+  }
+
+  .event-layout > * {
+    grid-column: 2;
+  }
+
+  .event-layout__head {
+    padding-bottom: var(--s5);
+    border-bottom: 1px solid var(--line);
+    margin-bottom: var(--s3);
+  }
+
+  .event-layout > .event-nav {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    align-self: start;
+    position: sticky;
+    top: var(--s5);
+    flex-direction: column;
+    gap: var(--s5);
+    max-height: calc(100dvh - var(--s6));
+    overflow-y: auto;
+    border-bottom: 0;
+    margin-bottom: 0;
+  }
+
+  .event-nav__group {
+    display: grid;
+  }
+
+  .event-nav__label {
+    display: block;
+    padding: 0 var(--s3) var(--s1);
+    color: var(--ink-3);
+    font-size: var(--t-xs);
+  }
+
+  .event-nav__tab {
+    border-bottom: 0;
+    border-left: 2px solid transparent;
+    margin: 0;
+    font-size: var(--t-md);
+    font-weight: 500;
+  }
+
+  .event-nav__group + .event-nav__group .event-nav__tab:first-of-type {
+    margin-left: 0;
+  }
+
+  .event-nav__group + .event-nav__group .event-nav__tab:first-of-type::before {
+    content: none;
+  }
+
+  .event-nav__tab--on {
+    border-left-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
 }
 
 .section {

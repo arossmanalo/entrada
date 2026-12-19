@@ -9,24 +9,41 @@ import type { EventContext } from './eventContext';
 import { StatusTag } from './StatusTag';
 import './EventLayout.css';
 
+type NavTab = { to: string; label: string; end?: boolean };
+
 /** In the order an organiser needs them: set-up, on the day, afterwards. */
-const TABS: { to: string; label: string; end?: boolean; startsGroup?: boolean }[] = [
-  { to: '', label: 'Details', end: true },
-  { to: 'theme', label: 'Theme' },
-  { to: 'guests', label: 'Guests' },
-  { to: 'seating', label: 'Seating' },
-  { to: 'prizes', label: 'Prizes' },
-  { to: 'scanner', label: 'Door scanner', startsGroup: true },
-  { to: 'polls', label: 'Polls' },
-  { to: 'questions', label: 'Q&A' },
-  { to: 'quiz', label: 'Quiz' },
-  { to: 'awards', label: 'Awards' },
-  { to: 'bingo', label: 'Bingo' },
-  { to: 'tools', label: 'Host tools' },
-  { to: 'photos', label: 'Photos' },
-  { to: 'survey', label: 'Survey', startsGroup: true },
-  { to: 'dashboard', label: 'Dashboard' },
-  { to: 'export', label: 'Export' },
+const NAV_GROUPS: { label: string; tabs: NavTab[] }[] = [
+  {
+    label: 'Set up',
+    tabs: [
+      { to: '', label: 'Details', end: true },
+      { to: 'theme', label: 'Theme' },
+      { to: 'guests', label: 'Guests' },
+      { to: 'seating', label: 'Seating' },
+      { to: 'prizes', label: 'Prizes' },
+    ],
+  },
+  {
+    label: 'On the day',
+    tabs: [
+      { to: 'scanner', label: 'Door scanner' },
+      { to: 'polls', label: 'Polls' },
+      { to: 'questions', label: 'Q&A' },
+      { to: 'quiz', label: 'Quiz' },
+      { to: 'awards', label: 'Awards' },
+      { to: 'bingo', label: 'Bingo' },
+      { to: 'tools', label: 'Host tools' },
+      { to: 'photos', label: 'Photos' },
+    ],
+  },
+  {
+    label: 'Afterwards',
+    tabs: [
+      { to: 'survey', label: 'Survey' },
+      { to: 'dashboard', label: 'Dashboard' },
+      { to: 'export', label: 'Export' },
+    ],
+  },
 ];
 
 export function EventLayout() {
@@ -91,18 +108,21 @@ export function EventLayout() {
           </a>
         </div>
       </header>
-      <nav className="event-tabs" aria-label="Event sections">
-        {TABS.map((tab) => (
-          <NavLink
-            key={tab.label}
-            to={tab.to}
-            end={tab.end}
-            className={({ isActive }) =>
-              `event-tabs__tab${isActive ? ' event-tabs__tab--on' : ''}${tab.startsGroup ? ' event-tabs__tab--group' : ''}`
-            }
-          >
-            {tab.label}
-          </NavLink>
+      <nav className="event-nav" aria-label="Event sections">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.label} className="event-nav__group">
+            <p className="event-nav__label">{group.label}</p>
+            {group.tabs.map((tab) => (
+              <NavLink
+                key={tab.label}
+                to={tab.to}
+                end={tab.end}
+                className={({ isActive }) => `event-nav__tab${isActive ? ' event-nav__tab--on' : ''}`}
+              >
+                {tab.label}
+              </NavLink>
+            ))}
+          </div>
         ))}
       </nav>
       <Outlet context={context} />
