@@ -1452,6 +1452,111 @@ reset role;
 delete from public.draws where prize_id = '30000000-0000-0000-0000-000000000088';
 update public.events set wall_mode = 'welcome', wall_prize_id = null where id = '10000000-0000-0000-0000-000000000001';
 
+-- 21. Stepping back through a quiz: back shows the earlier question's results and never
+--     reopens it; next over played questions shows results without restarting the clock;
+--     back is refused while a question is open, on the first question, and for guests.
+update public.quizzes set status = 'finished', current_index = null, reached_index = null, phase = null,
+  question_started_at = null, finished_at = now()
+where event_id = '10000000-0000-0000-0000-000000000001' and status = 'live';
+insert into public.quizzes (id, event_id, title) values
+  ('46000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'Back and forth');
+insert into public.quiz_questions (id, quiz_id, position, prompt, choices, correct_index, seconds) values
+  ('47000000-0000-0000-0000-000000000001', '46000000-0000-0000-0000-000000000001', 0, 'One?', '{a,b}', 0, 30),
+  ('47000000-0000-0000-0000-000000000002', '46000000-0000-0000-0000-000000000001', 1, 'Two?', '{a,b}', 1, 30),
+  ('47000000-0000-0000-0000-000000000003', '46000000-0000-0000-0000-000000000001', 2, 'Three?', '{a,b}', 0, 30);
+do $$
+begin
+  perform set_config('test.ana', ticket_token, false) from public.guests where id = '20000000-0000-0000-0000-000000000002';
+end $$;
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+select public.quiz_control('46000000-0000-0000-0000-000000000001', 'start', null);
+reset role;
+do $$ begin perform set_config('request.jwt.claim.sub', '', false); end $$;
+set role anon;
+select public.answer_quiz('open-night', current_setting('test.remy'), '47000000-0000-0000-0000-000000000001', 0);
+do $$
+begin
+  perform public.quiz_back('46000000-0000-0000-0000-000000000001', 0);
+  raise exception 'FAIL: a guest stepped the quiz back';
+exception when insufficient_privilege then null;
+end $$;
+reset role;
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+do $$
+declare
+  v_started timestamptz;
+  v_answers text;
+begin
+  begin
+    perform public.quiz_back('46000000-0000-0000-0000-000000000001', 0);
+    raise exception 'FAIL: went back while the question was open';
+  exception when raise_exception then
+    if sqlerrm <> 'quiz_question_open' then raise; end if;
+  end;
+  perform public.quiz_control('46000000-0000-0000-0000-000000000001', 'reveal', 0);
+  begin
+    perform public.quiz_back('46000000-0000-0000-0000-000000000001', 0);
+    raise exception 'FAIL: went back from the first question';
+  exception when raise_exception then
+    if sqlerrm <> 'quiz_no_previous' then raise; end if;
+  end;
+  perform public.quiz_control('46000000-0000-0000-0000-000000000001', 'next', 0);
+  perform public.quiz_control('46000000-0000-0000-0000-000000000001', 'reveal', 1);
+  select string_agg(guest_id || ':' || choice_index || ':' || elapsed_ms, ',') into v_answers
+  from public.quiz_answers where quiz_id = '46000000-0000-0000-0000-000000000001';
+  perform set_config('test.answers', v_answers, false);
+
+  perform public.quiz_back('46000000-0000-0000-0000-000000000001', 1);
+  perform public.quiz_back('46000000-0000-0000-0000-000000000001', 1);
+  if (select current_index || phase from public.quizzes where id = '46000000-0000-0000-0000-000000000001') <> '0reveal' then
+    raise exception 'FAIL: back did not land on the first question''s results';
+  end if;
+  select question_started_at into v_started from public.quizzes where id = '46000000-0000-0000-0000-000000000001';
+  perform set_config('test.started', v_started::text, false);
+end $$;
+reset role;
+do $$ begin perform set_config('request.jwt.claim.sub', '', false); end $$;
+set role anon;
+do $$
+begin
+  perform public.answer_quiz('open-night', current_setting('test.ana'), '47000000-0000-0000-0000-000000000001', 0);
+  raise exception 'FAIL: going back reopened answering';
+exception when raise_exception then
+  if sqlerrm <> 'quiz_question_closed' then raise; end if;
+end $$;
+reset role;
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+do $$
+declare v_answers text;
+begin
+  perform public.quiz_control('46000000-0000-0000-0000-000000000001', 'next', 0);
+  if (select current_index || phase from public.quizzes where id = '46000000-0000-0000-0000-000000000001') <> '1reveal'
+     or (select question_started_at::text from public.quizzes where id = '46000000-0000-0000-0000-000000000001')
+        <> current_setting('test.started') then
+    raise exception 'FAIL: next over a played question reopened it or restarted its clock';
+  end if;
+  select string_agg(guest_id || ':' || choice_index || ':' || elapsed_ms, ',') into v_answers
+  from public.quiz_answers where quiz_id = '46000000-0000-0000-0000-000000000001';
+  if v_answers is distinct from current_setting('test.answers') then
+    raise exception 'FAIL: stepping back and forth changed the answers';
+  end if;
+  perform public.quiz_control('46000000-0000-0000-0000-000000000001', 'next', 1);
+  if (select current_index || phase from public.quizzes where id = '46000000-0000-0000-0000-000000000001') <> '2question' then
+    raise exception 'FAIL: next did not open the unplayed question';
+  end if;
+  begin
+    perform public.quiz_back('46000000-0000-0000-0000-000000000001', 2);
+    raise exception 'FAIL: went back while the new question was open';
+  exception when raise_exception then
+    if sqlerrm <> 'quiz_question_open' then raise; end if;
+  end;
+  perform public.quiz_control('46000000-0000-0000-0000-000000000001', 'finish', null);
+end $$;
+reset role;
+
 -- Prize for the concurrency check (run separately by the test script).
 insert into public.prizes (id, event_id, name, quantity) values
   ('30000000-0000-0000-0000-000000000099', '10000000-0000-0000-0000-000000000001', 'Race', 1);

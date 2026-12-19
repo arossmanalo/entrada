@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Monitor, Pencil, Play, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { ChevronLeft, Monitor, Pencil, Play, Plus, RotateCcw, Trash2 } from 'lucide-react';
 import { errorMessage } from '../../api/errors';
 import {
   deleteQuiz,
   getHostState,
   loadQuizzes,
+  quizBack,
   quizControl,
   saveQuiz,
   showQuizOnWall,
@@ -36,9 +37,10 @@ interface HostPanelProps {
   busy: boolean;
   pingCount: number;
   onAction: (action: QuizAction, expectedIndex: number | null) => void;
+  onBack: (expectedIndex: number) => void;
 }
 
-function HostPanel({ quiz, busy, pingCount, onAction }: HostPanelProps) {
+function HostPanel({ quiz, busy, pingCount, onAction, onBack }: HostPanelProps) {
   const load = useCallback(() => getHostState(quiz.id), [quiz.id]);
   const host = useResource(load);
   const { reload } = host;
@@ -114,24 +116,32 @@ function HostPanel({ quiz, busy, pingCount, onAction }: HostPanelProps) {
             'Loading answers…'
           )}
         </p>
-        {quiz.phase === 'question' ? (
-          <button
-            className="btn btn--primary"
-            type="button"
-            disabled={busy}
-            onClick={() => onAction('reveal', index)}
-          >
-            Reveal answer
-          </button>
-        ) : isLast ? (
-          <button className="btn btn--primary" type="button" disabled={busy} onClick={() => onAction('finish', null)}>
-            Finish and show leaderboard
-          </button>
-        ) : (
-          <button className="btn btn--primary" type="button" disabled={busy} onClick={() => onAction('next', index)}>
-            Next question
-          </button>
-        )}
+        <div className="host__buttons">
+          {quiz.phase === 'reveal' && index > 0 ? (
+            <button className="btn" type="button" disabled={busy} onClick={() => onBack(index)}>
+              <ChevronLeft size={16} aria-hidden="true" />
+              Previous question
+            </button>
+          ) : null}
+          {quiz.phase === 'question' ? (
+            <button
+              className="btn btn--primary"
+              type="button"
+              disabled={busy}
+              onClick={() => onAction('reveal', index)}
+            >
+              Reveal answer
+            </button>
+          ) : isLast ? (
+            <button className="btn btn--primary" type="button" disabled={busy} onClick={() => onAction('finish', null)}>
+              Finish and show leaderboard
+            </button>
+          ) : (
+            <button className="btn btn--primary" type="button" disabled={busy} onClick={() => onAction('next', index)}>
+              Next question
+            </button>
+          )}
+        </div>
       </div>
 
       {quiz.phase === 'reveal' && state && state.results.length > 0 ? (
@@ -239,6 +249,7 @@ export function QuizzesTab() {
           busy={busy}
           pingCount={answerPings}
           onAction={(action, expectedIndex) => void act(() => quizControl(live.id, action, expectedIndex))}
+          onBack={(expectedIndex) => void act(() => quizBack(live.id, expectedIndex))}
         />
       ) : null}
 

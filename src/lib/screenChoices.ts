@@ -168,3 +168,42 @@ export function buildScreenGroups(data: ScreenData): ScreenGroup[] {
   ];
   return groups.filter((group) => group.items.length > 0);
 }
+
+/** The sets of controls the Main screen tab can open, one per kind of activity. */
+export const SCREEN_ACTIVITIES = [
+  { id: 'overview', label: 'Everything' },
+  { id: 'quiz', label: 'Quiz' },
+  { id: 'polls', label: 'Polls' },
+  { id: 'awards', label: 'Awards' },
+  { id: 'questions', label: 'Q&A' },
+  { id: 'bingo', label: 'Bingo' },
+  { id: 'raffle', label: 'Raffle' },
+  { id: 'tools', label: 'Teams, timer, picker' },
+  { id: 'photos', label: 'Photos' },
+] as const;
+
+export type ScreenActivity = (typeof SCREEN_ACTIVITIES)[number]['id'];
+
+/** Which controls to open for what's on screen; the arrivals have none of their own. */
+export function activityOnScreen(now: ScreenNow, polls: ScreenData['polls']): ScreenActivity {
+  switch (now.mode) {
+    case 'quiz':
+      return 'quiz';
+    case 'poll':
+      return polls.find((poll) => poll.id === now.pollId)?.kind === 'award' ? 'awards' : 'polls';
+    case 'questions':
+      return 'questions';
+    case 'bingo':
+      return 'bingo';
+    case 'raffle':
+      return 'raffle';
+    case 'teams':
+    case 'timer':
+    case 'pick':
+      return 'tools';
+    case 'photos':
+      return 'photos';
+    default:
+      return 'overview';
+  }
+}

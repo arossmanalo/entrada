@@ -83,6 +83,12 @@
   gap: var(--s3);
 }
 
+.host__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
 .host__figures {
   color: var(--ink-2);
 }

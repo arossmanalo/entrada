@@ -26,6 +26,8 @@ const MESSAGES: Record<string, string> = {
   quiz_already_live: 'Another quiz is running. Finish it before starting this one.',
   quiz_step_changed: 'The quiz moved on in another window. The screen has been refreshed.',
   quiz_no_more_questions: 'That was the last question. Finish the quiz to show the leaderboard.',
+  quiz_question_open: 'Show the answer first, then go back.',
+  quiz_no_previous: 'This is the first question.',
   quiz_question_closed: 'This question is closed.',
   quiz_time_up: 'Time’s up for this question.',
   quiz_choice_invalid: 'That answer isn’t one of the choices.',

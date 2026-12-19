@@ -121,6 +121,18 @@ export async function quizControl(quizId: string, action: QuizAction, expectedIn
   );
 }
 
+/**
+ * Back one question, to its answer and results; answering doesn't reopen. Needs migration
+ * 0018: before it the function is missing and this says so.
+ */
+export async function quizBack(quizId: string, expectedIndex: number): Promise<void> {
+  const result = await supabase.rpc('quiz_back', { p_quiz_id: quizId, p_expected_index: expectedIndex });
+  if (result.error && isMissingSchema(result.error)) {
+    throw new Error('Run migration 0018 in Supabase to go back a question.');
+  }
+  unwrap(result);
+}
+
 /** Guest ids inside a quiz's top N (ties at the cut-off included). */
 export async function quizTopIds(quizId: string, top: number): Promise<Set<string>> {
   const value: unknown = unwrap(await supabase.rpc('admin_quiz_top', { p_quiz_id: quizId, p_top: top }));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildScreenGroups, isOnScreen, screenPatch, type ScreenData } from './screenChoices';
+import { activityOnScreen, buildScreenGroups, isOnScreen, screenPatch, type ScreenData } from './screenChoices';
 
 const now = { mode: 'welcome', pollId: null, quizId: null, splitId: null, prizeId: null };
 
@@ -57,5 +57,15 @@ describe('screenPatch', () => {
     expect(screenPatch({ mode: 'quiz', quizId: 'q1' })).toEqual({ wall_mode: 'quiz', wall_quiz_id: 'q1' });
     expect(screenPatch({ mode: 'raffle', prizeId: 'r1' })).toEqual({ wall_mode: 'raffle', wall_prize_id: 'r1' });
     expect(screenPatch({ mode: 'timer' })).toEqual({ wall_mode: 'timer' });
+  });
+});
+
+describe('activityOnScreen', () => {
+  it('opens the controls for what is on screen', () => {
+    expect(activityOnScreen({ ...now, mode: 'quiz', quizId: 'q1' }, data.polls)).toBe('quiz');
+    expect(activityOnScreen({ ...now, mode: 'poll', pollId: 'a1' }, data.polls)).toBe('awards');
+    expect(activityOnScreen({ ...now, mode: 'poll', pollId: 'p1' }, data.polls)).toBe('polls');
+    expect(activityOnScreen({ ...now, mode: 'timer' }, data.polls)).toBe('tools');
+    expect(activityOnScreen(now, data.polls)).toBe('overview');
   });
 });
