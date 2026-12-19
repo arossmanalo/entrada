@@ -89,8 +89,10 @@
 
 @media (min-width: 960px) {
   .event-layout {
-    max-width: 84rem;
-    grid-template-columns: 12rem minmax(0, 1fr);
+    max-width: none;
+    margin: 0;
+    padding-left: var(--s4);
+    grid-template-columns: 12rem minmax(0, 68rem);
     grid-template-rows: auto auto 1fr;
     column-gap: var(--s7);
   }
