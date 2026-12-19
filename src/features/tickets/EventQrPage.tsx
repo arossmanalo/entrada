@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useParams } from 'react-router';
-import { Download, Printer } from 'lucide-react';
+import { Download, Maximize, Minimize, Printer } from 'lucide-react';
 import QRCode from 'qrcode';
 import { getEvent } from '../../api/events';
 import { errorMessage } from '../../api/errors';
@@ -17,7 +17,10 @@ import './EventQrPage.css';
 /** Large enough to stay sharp on a printed poster or a projected slide. */
 const DOWNLOAD_PX = 1200;
 
-/** Printable sign for the entrance: guests scan it to open the event's check-in page. */
+/**
+ * The sign-in page: shown full screen on a display at the entrance, or printed. Guests scan
+ * its QR to open the event's check-in page.
+ */
 export function EventQrPage() {
   const { eventId = '' } = useParams();
   const load = useCallback(() => getEvent(eventId), [eventId]);
@@ -27,7 +30,7 @@ export function EventQrPage() {
 
   if (!data.data) {
     return (
-      <main className="event-qr__toolbar">
+      <main className="event-qr__loading">
         {data.error ? (
           <div className="notice notice--error" role="alert">
             <p>Couldn’t load the event. {data.error}</p>
@@ -79,38 +82,21 @@ export function EventQrPage() {
           : null;
 
   return (
-    <>
-      <div className="event-qr__toolbar">
-        <h1>Sign-in page for {event.name}</h1>
-        <p className="muted">
-          Print this and put it at the entrance. Guests scan it with their phone and type their name
-          once. This QR is the only way guests can check themselves in, so keep it at the venue.
-        </p>
-        {warning ? <p className="notice notice--warn">{warning}</p> : null}
-        {error ? (
-          <p className="notice notice--error" role="alert">
-            {error}
-          </p>
-        ) : null}
-        <div className="event-qr__controls">
-          <button className="btn btn--primary" type="button" onClick={() => window.print()}>
-            <Printer size={18} aria-hidden="true" />
-            Print sign
-          </button>
-          <button
-            className="btn"
-            type="button"
-            disabled={downloading}
-            onClick={() => void downloadImage()}
-          >
-            <Download size={18} aria-hidden="true" />
-            {downloading ? 'Preparing…' : 'Download QR image'}
-          </button>
-        </div>
-      </div>
+    <EventThemeScope theme={event.theme} className="event-qr">
+      <DisplayControls title={`Sign-in page for ${event.name}`} warning={warning} error={error}>
+        <FullScreenButton />
+        <button className="btn btn--small" type="button" onClick={() => window.print()}>
+          <Printer size={16} aria-hidden="true" />
+          Print sign
+        </button>
+        <button className="btn btn--small" type="button" disabled={downloading} onClick={() => void downloadImage()}>
+          <Download size={16} aria-hidden="true" />
+          {downloading ? 'Preparing…' : 'Download QR image'}
+        </button>
+      </DisplayControls>
 
-      <EventThemeScope theme={event.theme} className="event-qr">
-        <article className="event-qr__sign">
+      <article className="event-qr__sign">
+        <div className="event-qr__info">
           <header className="event-qr__head">
             {logo ? <img src={logo} alt="" className="event-qr__logo" /> : null}
             <p className="event-qr__event">{event.name}</p>
@@ -119,13 +105,92 @@ export function EventQrPage() {
               {event.venue ? ` · ${event.venue}` : ''}
             </p>
           </header>
-          <h2 className="event-qr__title">Scan to check in</h2>
+          <h1 className="event-qr__title">Scan to check in</h1>
+          <ol className="event-qr__steps">
+            <li>Open your phone’s camera</li>
+            <li>Point it at the code</li>
+            <li>Type your name and you’re in</li>
+          </ol>
+        </div>
+        <figure className="event-qr__code-block">
           <div className="event-qr__code">
-            <QrImage value={checkInUrl} size={320} label={`QR code to check in to ${event.name}`} />
+            <QrImage value={checkInUrl} size={640} label={`QR code to check in to ${event.name}`} />
           </div>
-          {shortUrl ? <p className="event-qr__url">{shortUrl}</p> : null}
-        </article>
-      </EventThemeScope>
-    </>
+          {shortUrl ? <figcaption className="event-qr__url">{shortUrl}</figcaption> : null}
+        </figure>
+      </article>
+    </EventThemeScope>
+  );
+}
+
+/** How long the host's buttons stay on the display after the mouse or keyboard was last used. */
+const CONTROLS_IDLE_MS = 3000;
+
+/**
+ * The host's buttons float over the display and fade out when nobody is using the mouse or
+ * keyboard, so the screen at the entrance shows only the sign. Tabbing to them shows them.
+ */
+function DisplayControls({
+  title,
+  warning,
+  error,
+  children,
+}: {
+  title: string;
+  warning: string | null;
+  error: string | null;
+  children: ReactNode;
+}) {
+  const [active, setActive] = useState(true);
+
+  useEffect(() => {
+    let timer = window.setTimeout(() => setActive(false), CONTROLS_IDLE_MS);
+    function wake() {
+      setActive(true);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setActive(false), CONTROLS_IDLE_MS);
+    }
+    const events = ['mousemove', 'pointerdown', 'keydown'] as const;
+    for (const name of events) window.addEventListener(name, wake);
+    return () => {
+      window.clearTimeout(timer);
+      for (const name of events) window.removeEventListener(name, wake);
+    };
+  }, []);
+
+  return (
+    <div className={`event-qr__controls${active || error ? ' event-qr__controls--on' : ''}`}>
+      <p className="event-qr__controls-title">{title}</p>
+      {warning ? <p className="notice notice--warn">{warning}</p> : null}
+      {error ? (
+        <p className="notice notice--error" role="alert">
+          {error}
+        </p>
+      ) : null}
+      <div className="event-qr__buttons">{children}</div>
+    </div>
+  );
+}
+
+function FullScreenButton() {
+  const [fullScreen, setFullScreen] = useState(() => document.fullscreenElement !== null);
+
+  useEffect(() => {
+    const sync = () => setFullScreen(document.fullscreenElement !== null);
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+
+  function toggle() {
+    const change = fullScreen ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+    // Browsers refuse full screen in some frames and kiosks; the page still works as it is.
+    change.catch(() => undefined);
+  }
+
+  return (
+    <button className="btn btn--small btn--primary" type="button" onClick={toggle}>
+      {fullScreen ? <Minimize size={16} aria-hidden="true" /> : <Maximize size={16} aria-hidden="true" />}
+      {fullScreen ? 'Exit full screen' : 'Full screen'}
+    </button>
   );
 }

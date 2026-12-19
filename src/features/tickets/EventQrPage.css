@@ -1,4 +1,4 @@
-.event-qr__toolbar {
+.event-qr__loading {
   display: grid;
   gap: var(--s2);
   max-width: 44rem;
@@ -6,84 +6,185 @@
   padding: var(--s5) var(--s4);
 }
 
-.event-qr__toolbar h1 {
-  font-size: var(--t-xl);
-}
-
-.event-qr__controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
-}
-
+/* The display at the entrance: the whole screen in the event's colours. */
 .event-qr {
-  min-height: 0;
-  padding: 0 var(--s4) var(--s6);
-  background: transparent;
-}
-
-/* A4 proportions on screen, so what you see is what prints. */
-.event-qr__sign {
   display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: var(--s5);
-  width: min(100%, 44rem);
-  aspect-ratio: 210 / 297;
-  margin: 0 auto;
-  padding: var(--s7) var(--s5);
+  min-height: 100dvh;
+  padding: clamp(24px, 5vw, 96px);
   background: var(--ev-bg);
   color: var(--ev-text);
   border-top: 12px solid var(--ev-primary);
-  text-align: center;
+}
+
+.event-qr__sign {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(32px, 6vw, 120px);
+  width: 100%;
+  max-width: 90rem;
+  margin: auto;
+}
+
+.event-qr__info {
+  display: grid;
+  gap: clamp(24px, 4vh, 48px);
+  min-width: 0;
 }
 
 .event-qr__head {
   display: grid;
-  justify-items: center;
-  gap: var(--s1);
+  justify-items: start;
+  gap: var(--s2);
 }
 
 .event-qr__logo {
-  width: 72px;
-  height: 72px;
+  width: clamp(56px, 7vw, 112px);
+  height: clamp(56px, 7vw, 112px);
   object-fit: contain;
   margin-bottom: var(--s2);
 }
 
 .event-qr__event {
-  font-size: clamp(1.5rem, 5vw, 2.5rem);
+  font-size: clamp(1.75rem, 3.6vw, 3.5rem);
   font-weight: 700;
   line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
 .event-qr__date {
+  font-size: clamp(1rem, 1.6vw, 1.5rem);
   color: var(--ev-text-muted);
 }
 
 .event-qr__title {
-  font-size: clamp(2rem, 8vw, 4rem);
+  font-size: clamp(2.5rem, 5.5vw, 6rem);
   line-height: 1;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.event-qr__steps {
+  display: grid;
+  gap: clamp(12px, 2vh, 24px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  font-size: clamp(1.125rem, 2vw, 2rem);
+}
+
+.event-qr__steps li {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.5vw, 24px);
+  counter-increment: step;
+}
+
+.event-qr__steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 50%;
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
+  font-weight: 700;
+  font-variant-numeric: lining-nums;
+}
+
+.event-qr__code-block {
+  display: grid;
+  justify-items: center;
+  gap: var(--s3);
+  margin: 0;
 }
 
 /* Scanners need dark on light with a quiet margin, whatever the event colours. */
 .event-qr__code {
-  padding: var(--s3);
+  padding: clamp(12px, 1.5vw, 24px);
   background: #ffffff;
+  border-radius: var(--r-md);
+  line-height: 0;
 }
 
 .event-qr__code img {
   display: block;
-  width: min(64vw, 320px);
+  width: min(38vw, 64vh, 640px);
   height: auto;
 }
 
 .event-qr__url {
-  font-size: var(--t-lg);
+  font-size: clamp(1rem, 1.4vw, 1.375rem);
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+/* Portrait screens and tablets: one column, the code under the steps. */
+@media (max-width: 900px), (orientation: portrait) {
+  .event-qr__sign {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .event-qr__head {
+    justify-items: center;
+  }
+
+  /* The list stays left-aligned so the numbers line up; the block itself is centred. */
+  .event-qr__steps {
+    justify-self: center;
+    text-align: left;
+  }
+
+  .event-qr__code img {
+    width: min(72vw, 46vh, 640px);
+  }
+}
+
+/* The host's buttons: on top of the display, faded out while nobody uses mouse or keys. */
+.event-qr__controls {
+  position: fixed;
+  top: var(--s4);
+  right: var(--s4);
+  z-index: 10;
+  display: grid;
+  gap: var(--s2);
+  max-width: min(28rem, calc(100vw - 2 * var(--s4)));
+  padding: var(--s3) var(--s4);
+  background: var(--paper-0);
+  color: var(--ink-1);
+  font-family: var(--font-ui);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-float);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-out);
+}
+
+.event-qr__controls--on,
+.event-qr__controls:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.event-qr__controls-title {
+  font-size: var(--t-sm);
+  font-weight: 600;
+}
+
+.event-qr__controls .notice {
+  font-size: var(--t-sm);
+}
+
+.event-qr__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
 }
 
 @media print {
@@ -96,37 +197,52 @@
     background: #ffffff;
   }
 
-  .event-qr__toolbar {
+  .event-qr__controls {
     display: none;
   }
 
   .event-qr {
-    padding: 0;
-  }
-
-  .event-qr__sign {
     width: 210mm;
     height: 297mm;
-    aspect-ratio: auto;
+    min-height: 0;
     padding: 24mm 18mm;
-    gap: 10mm;
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
 
+  .event-qr__sign {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 10mm;
+    text-align: center;
+  }
+
+  .event-qr__head {
+    justify-items: center;
+  }
+
+  .event-qr__steps {
+    justify-self: center;
+    text-align: left;
+  }
+
   .event-qr__event {
-    font-size: 30pt;
+    font-size: 28pt;
+  }
+
+  .event-qr__date {
+    font-size: 13pt;
   }
 
   .event-qr__title {
-    font-size: 54pt;
+    font-size: 50pt;
+  }
+
+  .event-qr__steps {
+    font-size: 15pt;
   }
 
   .event-qr__code img {
-    width: 120mm;
-  }
-
-  .event-qr__url {
-    font-size: 16pt;
+    width: 110mm;
   }
 }
