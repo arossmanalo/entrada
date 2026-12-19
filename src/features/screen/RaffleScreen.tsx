@@ -22,9 +22,10 @@ const DECOYS = 30;
 
 /**
  * The raffle on the main screen. It only displays: the host picks the prize and draws from
- * the Prizes tab, and every draw made while this screen is open plays here in turn.
+ * the Prizes tab, and every draw made while this screen is open plays here in turn. It runs
+ * from when the screen opens, hidden until the raffle is on screen, so no draw is missed.
  */
-export function RaffleScreen({ eventId, slug }: { eventId: string; slug: string }) {
+export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slug: string; onScreen: boolean }) {
   // What was already drawn when the screen opened: shown as past winners, never replayed.
   const baseline = useRef<Set<string> | null>(null);
   const load = useCallback(async () => {
@@ -70,6 +71,7 @@ export function RaffleScreen({ eventId, slug }: { eventId: string; slug: string 
     [data.data],
   );
 
+  if (!onScreen) return null;
   if (!data.data) {
     return (
       <main className="stage-loading">

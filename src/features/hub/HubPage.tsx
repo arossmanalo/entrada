@@ -267,10 +267,7 @@ export function HubPage() {
           if (wall.extra.mode === 'timer') return watch('Watch the main screen', 'The countdown is running there.');
           return watch('Watch the main screen', 'The host is picking someone now.');
         case 'raffle':
-          return watch(
-            'The raffle is on',
-            'Every checked-in guest is in the draw. Watch the main screen: winners are announced there.',
-          );
+          return watch('The raffle is on', 'Watch the main screen: winners are announced there.');
         case 'welcome':
           return watch(`Welcome, ${state.firstName}`, 'Watch the main screen. When the host starts a poll, the quiz or a game, it appears here.');
       }

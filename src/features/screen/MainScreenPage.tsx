@@ -37,7 +37,7 @@ export function MainScreenPage() {
     <WallView
       slug={slug}
       checkInCode={checkinCode}
-      raffle={<RaffleScreen eventId={eventId} slug={slug} />}
+      raffle={(onScreen) => <RaffleScreen eventId={eventId} slug={slug} onScreen={onScreen} />}
     />
   );
 }

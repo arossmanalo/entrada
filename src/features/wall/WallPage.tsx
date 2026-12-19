@@ -209,10 +209,19 @@ export function WallPage() {
 }
 
 /**
- * Everything the main screen can show apart from the raffle. `raffle` replaces the whole
- * view while the host has the raffle on screen; without it the raffle shows the arrivals.
+ * Everything the main screen can show apart from the raffle. `raffle` stays mounted from the
+ * start, so it knows which draws are new, and takes over the view while the host has the
+ * raffle on screen. Without it the raffle mode shows the arrivals.
  */
-export function WallView({ slug, checkInCode, raffle }: { slug: string; checkInCode: string | null; raffle?: ReactNode }) {
+export function WallView({
+  slug,
+  checkInCode,
+  raffle,
+}: {
+  slug: string;
+  checkInCode: string | null;
+  raffle?: (onScreen: boolean) => ReactNode;
+}) {
   const load = useCallback(async () => {
     const [event, arrivals, wall] = await Promise.all([
       getPublicEvent(slug),
@@ -255,58 +264,63 @@ export function WallView({ slug, checkInCode, raffle }: { slug: string; checkInC
     firstName: arrival.firstName,
   }));
   const wall = data.data.wall;
-  if (wall.mode === 'raffle' && raffle) return raffle;
+  const raffleOnScreen = wall.mode === 'raffle' && raffle !== undefined;
 
   return (
-    <EventThemeScope
-      theme={event.theme}
-      className={
-        wall.mode === 'welcome' || wall.mode === 'raffle'
-          ? 'wall'
-          : (wall.mode === 'poll' && wall.poll.kind === 'award' && wall.poll.revealedAt) ||
-              (wall.mode === 'extra' && isFullScreenExtra(wall.extra))
-            ? 'wall wall--reveal'
-            : 'wall wall--poll'
-      }
-    >
-      <header className="wall__head">
-        {logo ? <img className="wall__logo" src={logo} alt="" /> : null}
-        <h1 className="wall__title">{event.name}</h1>
-      </header>
+    <>
+      {raffle ? raffle(raffleOnScreen) : null}
+      {raffleOnScreen ? null : (
+        <EventThemeScope
+          theme={event.theme}
+          className={
+            wall.mode === 'welcome' || wall.mode === 'raffle'
+              ? 'wall'
+              : (wall.mode === 'poll' && wall.poll.kind === 'award' && wall.poll.revealedAt) ||
+                  (wall.mode === 'extra' && isFullScreenExtra(wall.extra))
+                ? 'wall wall--reveal'
+                : 'wall wall--poll'
+          }
+        >
+          <header className="wall__head">
+            {logo ? <img className="wall__logo" src={logo} alt="" /> : null}
+            <h1 className="wall__title">{event.name}</h1>
+          </header>
 
-      {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={hubUrl} /> : null}
-      {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={hubUrl} /> : null}
-      {wall.mode === 'quiz' ? <QuizWall quiz={wall.quiz} hubUrl={hubUrl} /> : null}
-      {wall.mode === 'extra' ? <WallExtraView extra={wall.extra} hubUrl={hubUrl} /> : null}
+          {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={hubUrl} /> : null}
+          {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={hubUrl} /> : null}
+          {wall.mode === 'quiz' ? <QuizWall quiz={wall.quiz} hubUrl={hubUrl} /> : null}
+          {wall.mode === 'extra' ? <WallExtraView extra={wall.extra} hubUrl={hubUrl} /> : null}
 
-      <section className="wall__count" aria-live="polite">
-        <span className="wall__number">{count.toLocaleString('en-PH')}</span>
-        <span className="wall__label">{count === 1 ? 'guest has arrived' : 'guests have arrived'}</span>
-      </section>
+          <section className="wall__count" aria-live="polite">
+            <span className="wall__number">{count.toLocaleString('en-PH')}</span>
+            <span className="wall__label">{count === 1 ? 'guest has arrived' : 'guests have arrived'}</span>
+          </section>
 
-      <section className="wall__arrivals" aria-label="Latest arrivals">
-        <p className="wall__arrivals-title">Just arrived</p>
-        {arrivals.length === 0 ? <p className="wall__waiting">The first name appears here as soon as someone checks in.</p> : null}
-        <ol className="wall__list">
-          {arrivals.map((arrival, index) => (
-            <li key={arrival.key} className={index === 0 ? 'wall__name wall__name--new' : 'wall__name'}>
-              {arrival.firstName}
-            </li>
-          ))}
-        </ol>
-      </section>
+          <section className="wall__arrivals" aria-label="Latest arrivals">
+            <p className="wall__arrivals-title">Just arrived</p>
+            {arrivals.length === 0 ? <p className="wall__waiting">The first name appears here as soon as someone checks in.</p> : null}
+            <ol className="wall__list">
+              {arrivals.map((arrival, index) => (
+                <li key={arrival.key} className={index === 0 ? 'wall__name wall__name--new' : 'wall__name'}>
+                  {arrival.firstName}
+                </li>
+              ))}
+            </ol>
+          </section>
 
-      {canSelfCheckIn && canShowQr ? (
-        <aside className="wall__qr">
-          <div className="wall__qr-code">
-            <QrImage value={venueQrUrl} size={168} label="QR code to the check-in page" />
-          </div>
-          <div>
-            <p className="wall__qr-title">Scan to check in</p>
-            {event.checkinLocked ? null : <p className="wall__qr-url">{venueQrUrl.replace(/^https?:\/\//, '')}</p>}
-          </div>
-        </aside>
-      ) : null}
-    </EventThemeScope>
+          {canSelfCheckIn && canShowQr ? (
+            <aside className="wall__qr">
+              <div className="wall__qr-code">
+                <QrImage value={venueQrUrl} size={168} label="QR code to the check-in page" />
+              </div>
+              <div>
+                <p className="wall__qr-title">Scan to check in</p>
+                {event.checkinLocked ? null : <p className="wall__qr-url">{venueQrUrl.replace(/^https?:\/\//, '')}</p>}
+              </div>
+            </aside>
+          ) : null}
+        </EventThemeScope>
+      )}
+    </>
   );
 }
