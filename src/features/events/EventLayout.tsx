@@ -134,7 +134,7 @@ export function EventLayout() {
           </a>
           <a className="btn btn--small" href={`/admin/e/${current.id}/qr`} target="_blank" rel="noreferrer">
             <Printer size={16} aria-hidden="true" />
-            Event QR sign
+            Sign-in page
           </a>
           <a className="btn btn--small" href={wallPath(current.slug, current.checkinCode)} target="_blank" rel="noreferrer">
             <ExternalLink size={16} aria-hidden="true" />

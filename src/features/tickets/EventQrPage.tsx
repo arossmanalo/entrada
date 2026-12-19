@@ -81,7 +81,7 @@ export function EventQrPage() {
   return (
     <>
       <div className="event-qr__toolbar">
-        <h1>Event QR for {event.name}</h1>
+        <h1>Sign-in page for {event.name}</h1>
         <p className="muted">
           Print this and put it at the entrance. Guests scan it with their phone and type their name
           once. This QR is the only way guests can check themselves in, so keep it at the venue.
