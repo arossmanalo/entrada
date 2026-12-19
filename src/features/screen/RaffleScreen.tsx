@@ -13,7 +13,7 @@ import { eligibleGuestIds, prizeRemaining } from '../../lib/raffle/eligibility';
 import { pendingReveals, seededDecoys } from '../../lib/raffle/screenReveal';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
-import '../raffle/StagePage.css';
+import './RaffleScreen.css';
 
 const PINGS = ['raffle', 'wall_mode', 'check_in'];
 /** Pings can be missed (a sleeping laptop, a dropped connection); catch up regularly. */

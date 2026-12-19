@@ -28,7 +28,6 @@ import { SeatingTab } from './features/seating/SeatingTab';
 import { SurveyTab } from './features/survey/SurveyTab';
 import { ToolsTab } from './features/tools/ToolsTab';
 import { HubPage } from './features/hub/HubPage';
-import { WallPage } from './features/wall/WallPage';
 
 const EventQrPage = lazy(() =>
   import('./features/tickets/EventQrPage').then((m) => ({ default: m.EventQrPage })),
@@ -36,7 +35,6 @@ const EventQrPage = lazy(() =>
 const MainScreenPage = lazy(() =>
   import('./features/screen/MainScreenPage').then((m) => ({ default: m.MainScreenPage })),
 );
-const StagePage = lazy(() => import('./features/raffle/StagePage').then((m) => ({ default: m.StagePage })));
 
 function Loading({ children }: { children: ReactNode }) {
   return <Suspense fallback={<p className="muted">Loading…</p>}>{children}</Suspense>;
@@ -116,19 +114,8 @@ const router = createBrowserRouter([
       </RequireAdmin>
     ),
   },
-  {
-    path: '/admin/e/:eventId/stage',
-    element: (
-      <RequireAdmin>
-        <Loading>
-          <StagePage />
-        </Loading>
-      </RequireAdmin>
-    ),
-  },
   { path: '/e/:slug', element: <CheckInPage /> },
   { path: '/e/:slug/me', element: <HubPage /> },
-  { path: '/e/:slug/wall', element: <WallPage /> },
   { path: '*', element: <NotFound /> },
 ]);
 

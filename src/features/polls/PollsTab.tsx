@@ -132,7 +132,7 @@ export function PollsTab({ kind }: { kind: PollKind }) {
             after they check in.
           </p>
           <p className="muted">
-            The welcome wall shows{' '}
+            The main screen shows{' '}
             {wallPoll ? (
               <strong>“{wallPoll.question}”</strong>
             ) : (
@@ -188,7 +188,7 @@ export function PollsTab({ kind }: { kind: PollKind }) {
                   <h3>{poll.question}</h3>
                   <p className="poll__meta">
                     <span className={`tag${poll.status === 'open' ? ' tag--ok' : ''}`}>{STATUS_TEXT[poll.status]}</span>
-                    {onWall ? <span className="tag tag--warn">On the wall</span> : null}
+                    {onWall ? <span className="tag tag--warn">On the main screen</span> : null}
                     {poll.revealedAt ? <span className="tag tag--ok">Winner revealed</span> : null}
                     <span className="tabular">
                       {total} {total === 1 ? 'vote' : 'votes'}
@@ -241,7 +241,7 @@ export function PollsTab({ kind }: { kind: PollKind }) {
                         onClick={() => void act(() => revealAward(poll.id, revealWith[poll.id] ?? SHUFFLE))}
                       >
                         <Trophy size={16} aria-hidden="true" />
-                        Reveal winner on wall
+                        Reveal winner on main screen
                       </button>
                     </>
                   ) : null}
@@ -253,7 +253,7 @@ export function PollsTab({ kind }: { kind: PollKind }) {
                       onClick={() => void act(() => setWall(event.id, { mode: 'poll', pollId: poll.id }))}
                     >
                       <Monitor size={16} aria-hidden="true" />
-                      {onWall ? 'Showing on wall' : 'Show on wall'}
+                      {onWall ? 'Showing on main screen' : 'Show on main screen'}
                     </button>
                   ) : null}
                   {poll.status === 'draft' ? (

@@ -1,0 +1,109 @@
+/* The raffle on the main screen, in the event's theme. */
+
+.stage-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: var(--s5);
+}
+
+.stage {
+  height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.stage__main {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2.5vh, 32px);
+  min-height: 0;
+  padding: 0 clamp(16px, 4vw, 64px) clamp(16px, 3vh, 40px);
+}
+
+.stage__prize-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2vw, 32px);
+  width: 100%;
+}
+
+.stage__prize-text {
+  display: grid;
+  justify-items: center;
+  gap: var(--s1);
+  min-width: 0;
+  text-align: center;
+}
+
+.stage__eyebrow {
+  font-size: clamp(0.875rem, 1.4vw, 1.25rem);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ev-text-muted);
+}
+
+.stage__prize {
+  font-size: clamp(2rem, 5vw, 4.5rem);
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.stage__meta {
+  font-size: clamp(1rem, 1.6vw, 1.4rem);
+  color: var(--ev-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.stage__center {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 0;
+}
+
+.stage :focus-visible {
+  box-shadow: 0 0 0 3px var(--ev-bg), 0 0 0 6px var(--ev-primary);
+}
+
+.stage__winners {
+  width: min(900px, 100%);
+  transition: opacity 200ms var(--ease-out);
+}
+
+.stage__winners h2 {
+  font-size: var(--t-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--ev-text-muted);
+  margin-bottom: var(--s2);
+}
+
+.stage__winners ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2) var(--s4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  font-weight: 600;
+}
+
+.stage__winner--forfeited {
+  text-decoration: line-through;
+  color: var(--ev-text-muted);
+}
+
+@media (max-width: 640px) {
+  .stage {
+    height: auto;
+    min-height: 100dvh;
+    overflow: visible;
+  }
+}

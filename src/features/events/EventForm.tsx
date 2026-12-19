@@ -12,9 +12,9 @@ export type EventDetails = Pick<
 >;
 
 const STATUS_HELP: Record<EventStatus, string> = {
-  draft: 'Hidden. The check-in link and wall don’t work yet.',
-  open: 'Guests can check in. The wall is live.',
-  closed: 'Check-in is off. The wall and raffle still work.',
+  draft: 'Hidden. Check-in and the main screen don’t work yet.',
+  open: 'Guests can check in. The main screen is live.',
+  closed: 'Check-in is off. The main screen and raffle still work.',
 };
 
 const STATUS_NAMES: Record<EventStatus, string> = { draft: 'Draft', open: 'Open', closed: 'Closed' };

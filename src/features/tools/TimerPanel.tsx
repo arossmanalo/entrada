@@ -83,7 +83,7 @@ export function TimerPanel({ eventId, timer, onWall, onChanged }: Props) {
                 disabled={busy}
                 onClick={() => void setWall(eventId, { mode: 'timer', pollId: null }).then(onChanged)}
               >
-                <Monitor size={16} aria-hidden="true" /> Show on wall
+                <Monitor size={16} aria-hidden="true" /> Show on main screen
               </button>
             ) : null}
           </div>

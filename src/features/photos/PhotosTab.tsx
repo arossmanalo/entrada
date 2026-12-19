@@ -102,12 +102,12 @@ export function PhotosTab() {
           </button>
         ) : (
           <button className="btn btn--small" type="button" disabled={busy} onClick={() => void act(() => setWall(event.id, { mode: 'photos', pollId: null }))}>
-            <Monitor size={16} aria-hidden="true" /> Show photo wall
+            <Monitor size={16} aria-hidden="true" /> Show photos on main screen
           </button>
         )}
       </div>
       <p className="muted">
-        Nothing reaches the wall until you approve it. Rejecting or taking down a photo deletes the file. Each guest can
+        Nothing reaches the main screen until you approve it. Rejecting or taking down a photo deletes the file. Each guest can
         share up to 10 photos.
       </p>
       {error ? (

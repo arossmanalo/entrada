@@ -124,7 +124,7 @@ export function TeamMaker({ eventId, timezone, checkedIn, splits, wallSplitId, o
                 })
               }
             >
-              <Monitor size={16} aria-hidden="true" /> Save and show on wall
+              <Monitor size={16} aria-hidden="true" /> Save and show on main screen
             </button>
             <button className="btn btn--quiet" type="button" onClick={() => setPreview(null)}>
               Discard
@@ -143,7 +143,7 @@ export function TeamMaker({ eventId, timezone, checkedIn, splits, wallSplitId, o
                   {' '}
                   · {split.teamCount} teams · {split.members.length} people · {formatClock(split.createdAt, timezone)}
                 </span>
-                {wallSplitId === split.id ? <span className="tag tag--warn">On the wall</span> : null}
+                {wallSplitId === split.id ? <span className="tag tag--warn">On the main screen</span> : null}
                 <details className="tools__details">
                   <summary>See teams</summary>
                   <ol>
@@ -160,7 +160,7 @@ export function TeamMaker({ eventId, timezone, checkedIn, splits, wallSplitId, o
               </div>
               <div className="tools__actions">
                 <button className="btn btn--small" type="button" disabled={busy} onClick={() => void act(() => showTeamsOnWall(eventId, split.id))}>
-                  <Monitor size={16} aria-hidden="true" /> Show on wall
+                  <Monitor size={16} aria-hidden="true" /> Show on main screen
                 </button>
                 <button className="btn btn--small btn--quiet" type="button" aria-label={`Delete ${split.name}`} onClick={() => setDeleting(split)}>
                   <Trash2 size={16} aria-hidden="true" />

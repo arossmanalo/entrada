@@ -6,9 +6,3 @@ export function checkInUrl(origin: string, slug: string, code: string | null): s
   const base = `${origin}/e/${slug}`;
   return code ? `${base}?k=${encodeURIComponent(code)}` : base;
 }
-
-/** The wall draws the venue QR too, so the host's wall link hands it the same code. */
-export function wallPath(slug: string, code: string | null): string {
-  const base = `/e/${slug}/wall`;
-  return code ? `${base}?k=${encodeURIComponent(code)}` : base;
-}

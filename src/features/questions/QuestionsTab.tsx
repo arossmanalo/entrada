@@ -159,7 +159,7 @@ export function QuestionsTab() {
         </fieldset>
         <div className="qna__wall">
           <p className="muted">
-            {onWall ? 'The welcome wall shows the top questions, without names.' : 'The wall isn’t showing questions.'}
+            {onWall ? 'The main screen shows the top questions, without names.' : 'The main screen isn’t showing questions.'}
           </p>
           {onWall ? (
             <button
@@ -178,7 +178,7 @@ export function QuestionsTab() {
               onClick={() => void act(() => setWall(event.id, { mode: 'questions', pollId: null }))}
             >
               <Monitor size={16} aria-hidden="true" />
-              Show top questions on wall
+              Show top questions on main screen
             </button>
           )}
         </div>

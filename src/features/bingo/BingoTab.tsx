@@ -172,8 +172,8 @@ export function BingoTab() {
   return (
     <div className="bingo">
       <p className="muted">
-        Every checked-in guest gets their own card on their phone when the game starts. You call numbers here; the wall
-        shows them, and the server checks every BINGO.
+        Every checked-in guest gets their own card on their phone when the game starts. You call numbers here; the main
+        screen shows them, and the server checks every BINGO.
       </p>
       {error ? (
         <div className="notice notice--error" role="alert">
@@ -224,7 +224,7 @@ export function BingoTab() {
                 ) : null}
                 {game.status !== 'draft' ? (
                   <button className="btn btn--small" type="button" disabled={busy} onClick={() => void act(() => setWall(event.id, { mode: 'bingo', pollId: null }))}>
-                    <Monitor size={16} aria-hidden="true" /> Show on wall
+                    <Monitor size={16} aria-hidden="true" /> Show on main screen
                   </button>
                 ) : null}
                 {game.status === 'finished' ? (

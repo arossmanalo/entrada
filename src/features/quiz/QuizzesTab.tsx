@@ -258,7 +258,7 @@ export function QuizzesTab() {
                 <h3>{quiz.title}</h3>
                 <p className="quiz-row__meta">
                   <span className={`tag${quiz.status === 'live' ? ' tag--ok' : ''}`}>{STATUS_TEXT[quiz.status]}</span>
-                  {onWall ? <span className="tag tag--warn">On the wall</span> : null}
+                  {onWall ? <span className="tag tag--warn">On the main screen</span> : null}
                   <span>
                     {quiz.questions.length} {quiz.questions.length === 1 ? 'question' : 'questions'}
                   </span>
@@ -290,7 +290,7 @@ export function QuizzesTab() {
                     onClick={() => void act(() => showQuizOnWall(event.id, onWall ? null : quiz.id))}
                   >
                     <Monitor size={16} aria-hidden="true" />
-                    {onWall ? 'Show arrivals instead' : 'Show on wall'}
+                    {onWall ? 'Show arrivals instead' : 'Show on main screen'}
                   </button>
                 ) : null}
                 {quiz.status === 'finished' ? (

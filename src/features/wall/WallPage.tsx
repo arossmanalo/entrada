@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { useParams, useSearchParams } from 'react-router';
 import { getWallState, type WallPoll, type WallQuestion, type WallQuiz } from '../../api/hub';
 import { Check } from 'lucide-react';
 import { Countdown } from '../../components/Countdown';
@@ -200,12 +199,6 @@ function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
       </p>
     </section>
   );
-}
-
-export function WallPage() {
-  const { slug = '' } = useParams();
-  const [searchParams] = useSearchParams();
-  return <WallView slug={slug} checkInCode={searchParams.get('k')} />;
 }
 
 /**

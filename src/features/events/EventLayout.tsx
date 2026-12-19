@@ -19,7 +19,6 @@ import {
   PanelLeftOpen,
   Palette,
   Printer,
-  Presentation,
   Trophy,
   UserCheck,
   Users,
@@ -135,13 +134,9 @@ export function EventLayout() {
             <Printer size={16} aria-hidden="true" />
             Sign-in page
           </a>
-          <a className="btn btn--small" href={`/admin/e/${current.id}/screen`} target="_blank" rel="noreferrer">
+          <a className="btn btn--small btn--primary" href={`/admin/e/${current.id}/screen`} target="_blank" rel="noreferrer">
             <Monitor size={16} aria-hidden="true" />
             Main screen
-          </a>
-          <a className="btn btn--small btn--primary" href={`/admin/e/${current.id}/stage`} target="_blank" rel="noreferrer">
-            <Presentation size={16} aria-hidden="true" />
-            Raffle stage
           </a>
         </div>
       </header>

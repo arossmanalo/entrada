@@ -35,7 +35,7 @@ export function EventsPage() {
       {events.data?.length === 0 ? (
         <div className="empty">
           <h3>No events yet</h3>
-          <p>Create an event to get a check-in link, a welcome wall and a raffle stage in its own colours.</p>
+          <p>Create an event to get a check-in page and a main screen with the raffle, in its own colours.</p>
           <Link className="btn btn--primary" to="/admin/new">
             Create your first event
           </Link>
