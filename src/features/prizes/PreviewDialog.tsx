@@ -74,6 +74,7 @@ export function PreviewDialog({ theme, names, onClose }: Props) {
             animation={animation}
             winner={winner}
             names={pick.slice(1, 31)}
+            announce={{ eyebrow: 'Now drawing', title: 'Practice draw' }}
             onDone={() => setFinished(true)}
           />
         )}

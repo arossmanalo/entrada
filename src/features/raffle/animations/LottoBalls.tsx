@@ -36,9 +36,10 @@ export function LottoBalls({ winner, names, onDone }: RevealProps) {
     const accent = themeColor(canvas, '--ev-accent', '#d98e2b');
     const onAccent = themeColor(canvas, '--ev-on-accent', '#111111');
     const border = themeColor(canvas, '--ev-border-strong', '#999999');
+    const font = getComputedStyle(canvas).fontFamily || 'sans-serif';
     const center = size / 2;
     const chamber = size / 2 - 6;
-    const radius = Math.max(12, size / 16);
+    const radius = Math.max(14, size / (count > 12 ? 15 : 12));
     const balls: Ball[] = Array.from({ length: count }, (_, index) => ({
       x: center + (Math.random() - 0.5) * chamber,
       y: center + chamber * 0.4 * Math.random(),
@@ -52,17 +53,29 @@ export function LottoBalls({ winner, names, onDone }: RevealProps) {
     const step = (now: number) => {
       const t = now - started;
       context.clearRect(0, 0, size, size);
-      context.lineWidth = 3;
-      context.strokeStyle = border;
+      // The glass chamber: a faint fill, a rim, and a highlight across the top left.
+      context.fillStyle = 'rgb(255 255 255 / 0.04)';
       context.beginPath();
       context.arc(center, center, chamber, 0, Math.PI * 2);
+      context.fill();
+      context.lineWidth = 4;
+      context.strokeStyle = border;
+      context.stroke();
+      context.lineWidth = 6;
+      context.strokeStyle = 'rgb(255 255 255 / 0.12)';
+      context.beginPath();
+      context.arc(center, center, chamber - 14, Math.PI * 1.1, Math.PI * 1.45);
       context.stroke();
 
       for (const ball of balls) {
-        // Gravity plus a jet of air from below that weakens as the mix ends.
-        const jet = t < MIX_MS ? 0.55 * (1 - t / MIX_MS) : 0;
-        ball.vy += 0.35 - (ball.y > center ? jet * 1.6 : 0);
-        ball.vx += (Math.random() - 0.5) * jet * 2;
+        // Gravity, and a jet of air through the floor that throws balls up into the dome and
+        // dies away as the mix ends, so they settle before one rolls out.
+        const jet = t < MIX_MS ? 1 - (t / MIX_MS) ** 2 : 0;
+        ball.vy += 0.45;
+        if (ball.y > center + chamber * 0.35 && Math.random() < 0.35 * jet) {
+          ball.vy -= 6 + Math.random() * 7 * jet;
+          ball.vx += (Math.random() - 0.5) * 8 * jet;
+        }
         ball.x += ball.vx;
         ball.y += ball.vy;
         const dx = ball.x - center;
@@ -83,8 +96,22 @@ export function LottoBalls({ winner, names, onDone }: RevealProps) {
         context.beginPath();
         context.arc(ball.x, ball.y, radius, 0, Math.PI * 2);
         context.fill();
+        // Shading so each ball reads as a sphere: a light top left, a shadowed bottom right.
+        const shade = context.createRadialGradient(
+          ball.x - radius * 0.4,
+          ball.y - radius * 0.45,
+          radius * 0.1,
+          ball.x,
+          ball.y,
+          radius,
+        );
+        shade.addColorStop(0, 'rgb(255 255 255 / 0.55)');
+        shade.addColorStop(0.45, 'rgb(255 255 255 / 0)');
+        shade.addColorStop(1, 'rgb(0 0 0 / 0.35)');
+        context.fillStyle = shade;
+        context.fill();
         context.fillStyle = isWinner && t > MIX_MS ? onAccent : onPrimary;
-        context.font = `700 ${Math.round(radius * 0.95)}px system-ui, sans-serif`;
+        context.font = `700 ${Math.round(radius * 0.95)}px ${font}`;
         context.textAlign = 'center';
         context.textBaseline = 'middle';
         context.fillText(String(ball.n), ball.x, ball.y + 1);

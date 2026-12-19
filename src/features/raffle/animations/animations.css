@@ -6,39 +6,184 @@
   place-items: center;
   width: 100%;
   min-height: 52vh;
+}
+
+/* Perspective lives here, not on the area: it would trap the full-screen flash inside. */
+.reveal-show {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
   perspective: 1200px;
+}
+
+/* A soft pool of the event colour behind the draw, breathing while it runs. */
+.reveal-spotlight {
+  position: absolute;
+  inset: -10% -5%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--ev-primary) 34%, transparent), transparent);
+  opacity: 0.55;
+  pointer-events: none;
+  animation: spotlight-breathe 2400ms ease-in-out infinite alternate;
+}
+
+.reveal-area--impact .reveal-spotlight {
+  opacity: 1;
+  transition: opacity 200ms ease-out;
+}
+
+@keyframes spotlight-breathe {
+  to {
+    transform: scale(1.12);
+    opacity: 0.85;
+  }
+}
+
+/* The announcement: the prize lands big, then the draw starts. */
+.reveal-intro {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: clamp(8px, 2vh, 20px);
+  text-align: center;
+}
+
+.reveal-intro__eyebrow {
+  font-size: clamp(1.1rem, 2.4vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ev-text-muted);
+  animation: intro-eyebrow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.reveal-intro__prize {
+  max-width: 90vw;
+  font-size: clamp(3rem, 10vw, 9rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+  animation: intro-prize 1900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes intro-eyebrow {
+  from {
+    opacity: 0;
+    transform: translateY(-0.6em);
+    letter-spacing: 0.6em;
+  }
+}
+
+@keyframes intro-prize {
+  0% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(0.97);
+  }
+  42% {
+    transform: scale(1.01);
+  }
+  85% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+}
+
+/* The landing: a flash of the event colour and a punch of the stage. */
+.reveal-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  background: var(--ev-primary);
+  pointer-events: none;
+  animation: reveal-flash 650ms ease-out forwards;
+}
+
+@keyframes reveal-flash {
+  from {
+    opacity: 0.7;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.reveal-area--impact .reveal-show {
+  animation: reveal-punch 450ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes reveal-punch {
+  30% {
+    transform: scale(1.08);
+  }
 }
 
 /* --- Slot reels --------------------------------------------------------- */
 
 .slot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: clamp(8px, 1.5vw, 20px);
-  font-size: clamp(2.25rem, 6.5vw, 6rem);
+  padding: clamp(14px, 2.4vw, 32px);
+  border-radius: var(--r-md);
+  background: color-mix(in srgb, var(--ev-primary) 30%, var(--ev-bg));
+  border-top: 6px solid var(--ev-accent);
+  border-bottom: 6px solid var(--ev-accent);
+  font-size: clamp(2.25rem, 6.2vw, 5.6rem);
   font-weight: 700;
+  box-shadow: 0 30px 80px rgb(0 0 0 / 0.4);
+  transition: transform 300ms var(--ease-out);
 }
 
 .slot--long {
-  font-size: clamp(1.75rem, 4.2vw, 4rem);
+  font-size: clamp(1.6rem, 4vw, 3.8rem);
 }
 
+.slot--won {
+  animation: slot-won 700ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@keyframes slot-won {
+  40% {
+    transform: scale(1.06);
+  }
+}
+
+.slot__reels {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(8px, 1.4vw, 18px);
+}
+
+/* Three rows show; the edges fade so the reel reads as a turning drum. */
 .slot__window {
-  height: 1.25em;
-  max-width: 92vw;
+  position: relative;
+  height: calc(3 * 1.25em);
+  max-width: 88vw;
   overflow: hidden;
-  padding: 0 0.4em;
+  padding: 0 0.45em;
+  border-radius: var(--r-sm);
   background: var(--ev-surface);
   color: var(--ev-on-surface);
-  box-shadow: inset 0 0 0 2px var(--ev-border-strong);
-  border-radius: var(--r-md);
+  mask-image: linear-gradient(transparent, #000 30%, #000 70%, transparent);
+  transition: background-color 250ms var(--ease-out);
+}
+
+.slot__window--stopped {
+  background: color-mix(in srgb, var(--ev-accent) 22%, var(--ev-surface));
 }
 
 .slot__strip {
   display: flex;
   flex-direction: column;
-  will-change: transform;
+  will-change: transform, filter;
 }
 
 .slot__word {
@@ -51,10 +196,29 @@
   text-overflow: ellipsis;
 }
 
+/* The line the winning name stops on, drawn on each reel so wrapped reels keep it. */
+.slot__window::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 1.25em;
+  height: 1.25em;
+  box-sizing: border-box;
+  border-top: 3px solid var(--ev-accent);
+  border-bottom: 3px solid var(--ev-accent);
+  pointer-events: none;
+}
+
 /* --- Prize wheel -------------------------------------------------------- */
 
 .wheel {
-  width: min(62vh, 86vw);
+  width: min(58vh, 88vw);
+  transition: transform 600ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
+.wheel--landed {
+  transform: scale(1.05);
 }
 
 .wheel__svg {
@@ -62,15 +226,24 @@
   width: 100%;
   height: auto;
   overflow: visible;
+  filter: drop-shadow(0 18px 40px rgb(0 0 0 / 0.4));
 }
 
 .wheel__rotor {
   transform-origin: 0 0;
 }
 
+.wheel__rim {
+  fill: var(--ev-accent);
+}
+
+.wheel__slice {
+  transition: transform 500ms cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+
 .wheel__slice path {
-  stroke: var(--ev-bg);
-  stroke-width: 1.2;
+  stroke: var(--ev-accent);
+  stroke-width: 1.4;
 }
 
 .wheel__slice--a path {
@@ -97,20 +270,36 @@
 
 .wheel__slice--won path {
   fill: var(--ev-accent);
+  stroke: var(--ev-on-accent);
+  stroke-width: 2.5;
 }
 
 .wheel__slice--won text {
   fill: var(--ev-on-accent);
 }
 
+.wheel__peg {
+  fill: var(--ev-on-accent);
+}
+
 .wheel__hub {
-  fill: var(--ev-bg);
-  stroke: var(--ev-border-strong);
-  stroke-width: 2;
+  fill: var(--ev-accent);
+}
+
+.wheel__hub-dot {
+  fill: var(--ev-on-accent);
 }
 
 .wheel__pointer {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+}
+
+.wheel__pointer path {
   fill: var(--ev-text);
+  stroke: var(--ev-bg);
+  stroke-width: 2;
+  stroke-linejoin: round;
 }
 
 /* --- Raffle drum -------------------------------------------------------- */
@@ -123,13 +312,29 @@
 }
 
 .drum__body {
-  width: min(46vh, 70vw);
+  position: relative;
+  width: min(54vh, 76vw);
   aspect-ratio: 1;
   border-radius: 50%;
-  border: 6px solid var(--ev-primary);
-  background: var(--ev-surface);
+  border: 12px solid var(--ev-accent);
+  background: radial-gradient(circle, color-mix(in srgb, var(--ev-primary) 35%, var(--ev-surface)), var(--ev-surface) 72%);
+  box-shadow: 0 24px 60px rgb(0 0 0 / 0.4), inset 0 0 0 4px var(--ev-primary);
   overflow: hidden;
   transition: opacity 400ms var(--ease-out);
+}
+
+/* The axle the drum turns on. */
+.drum__body::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 14%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ev-accent);
+  border: 4px solid var(--ev-primary);
+  transform: translate(-50%, -50%);
 }
 
 .drum__body--done {
@@ -144,14 +349,15 @@
 
 .drum__stub {
   position: absolute;
-  padding: 0.25em 0.6em;
-  background: var(--ev-bg);
-  color: var(--ev-text);
-  border: 1px dashed var(--ev-border-strong);
+  padding: 0.3em 0.7em;
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
+  border-left: 4px dashed var(--ev-on-primary);
   border-radius: var(--r-sm);
-  font-size: clamp(0.75rem, 1.4vw, 1.1rem);
-  font-weight: 600;
+  font-size: clamp(0.9rem, 1.8vw, 1.5rem);
+  font-weight: 700;
   white-space: nowrap;
+  box-shadow: 0 3px 8px rgb(0 0 0 / 0.3);
 }
 
 .drum__ticket {
@@ -249,33 +455,70 @@
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
   gap: clamp(6px, 1vw, 12px);
-  width: min(1100px, 92vw);
+  width: min(1200px, 92vw);
 }
 
 .elim__name {
-  padding: 0.5em 0.75em;
+  padding: 0.55em 0.8em;
   background: var(--ev-surface);
   color: var(--ev-on-surface);
   border-radius: var(--r-sm);
-  font-size: clamp(0.95rem, 1.7vw, 1.4rem);
-  font-weight: 600;
+  font-size: clamp(1rem, 1.8vw, 1.5rem);
+  font-weight: 700;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   transition:
-    opacity 250ms var(--ease-out),
-    transform 250ms var(--ease-out);
+    opacity 450ms ease-in,
+    transform 450ms ease-in,
+    background-color 300ms var(--ease-out);
 }
 
+/* Knocked out: the name tips and falls away, each at its own angle. */
 .elim__name--out {
-  opacity: 0.1;
-  transform: scale(0.92);
+  opacity: 0;
+}
+
+.elim__name--out-0 {
+  transform: translateY(2.5em) rotate(-14deg) scale(0.85);
+}
+
+.elim__name--out-1 {
+  transform: translateY(2.5em) rotate(11deg) scale(0.85);
+}
+
+.elim__name--out-2 {
+  transform: translateY(3em) rotate(-6deg) scale(0.8);
+}
+
+.elim__name--out-3 {
+  transform: translateY(3em) rotate(18deg) scale(0.8);
+}
+
+/* The last few still standing pulse in the accent colour. */
+.elim--final .elim__name:not(.elim__name--out) {
+  background: color-mix(in srgb, var(--ev-accent) 30%, var(--ev-surface));
+  animation: elim-pulse 620ms ease-in-out infinite alternate;
+}
+
+@keyframes elim-pulse {
+  to {
+    transform: scale(1.06);
+  }
 }
 
 .elim__name--won {
-  background: var(--ev-primary);
-  color: var(--ev-on-primary);
-  transform: scale(1.12);
+  position: relative;
+  z-index: 1;
+  background: var(--ev-accent);
+  color: var(--ev-on-accent);
+  animation: elim-won 700ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+@keyframes elim-won {
+  to {
+    transform: scale(1.3);
+  }
 }
 
 /* --- Card shuffle ------------------------------------------------------- */
@@ -305,7 +548,7 @@
   width: 100%;
   height: 100%;
   transform-style: preserve-3d;
-  transition: transform 700ms cubic-bezier(0.3, 0.7, 0.3, 1);
+  transition: transform 900ms cubic-bezier(0.3, 1.25, 0.4, 1);
 }
 
 .cards__back,
@@ -314,13 +557,18 @@
   inset: 0;
   border-radius: var(--r-md);
   backface-visibility: hidden;
+  box-shadow: 0 14px 34px rgb(0 0 0 / 0.35);
 }
 
+/* A playing-card back: a framed lattice in the event colours, readable on any theme. */
 .cards__back {
   background:
-    repeating-linear-gradient(45deg, transparent 0 8px, var(--ev-primary-hover) 8px 10px),
+    repeating-linear-gradient(45deg, color-mix(in srgb, var(--ev-on-primary) 22%, transparent) 0 3px, transparent 3px 14px),
+    repeating-linear-gradient(-45deg, color-mix(in srgb, var(--ev-on-primary) 22%, transparent) 0 3px, transparent 3px 14px),
     var(--ev-primary);
-  border: 4px solid var(--ev-surface);
+  border: 5px solid var(--ev-accent);
+  outline: 3px solid var(--ev-primary);
+  outline-offset: -12px;
 }
 
 .cards__front {
@@ -337,9 +585,37 @@
   overflow-wrap: anywhere;
 }
 
+/* A swapped card hops over its neighbour instead of sliding through it. */
+.cards__card--hop0 {
+  z-index: 1;
+  animation: card-hop0 340ms ease-in-out;
+}
+
+.cards__card--hop1 {
+  z-index: 1;
+  animation: card-hop1 340ms ease-in-out;
+}
+
+@keyframes card-hop0 {
+  50% {
+    transform: translateY(-22%) scale(1.06) rotate(-3deg);
+  }
+}
+
+@keyframes card-hop1 {
+  50% {
+    transform: translateY(-22%) scale(1.06) rotate(3deg);
+  }
+}
+
+/* The beat before the flip: the cards draw in slightly. */
+.cards--held .cards__card {
+  transform: scale(0.96);
+}
+
 .cards__card--pick {
   z-index: 2;
-  transform: scale(1.5) translateY(6%);
+  transform: scale(1.6) translateY(4%);
 }
 
 .cards__card--pick .cards__inner {
@@ -347,7 +623,8 @@
 }
 
 .cards__card--rest {
-  opacity: 0.15;
+  opacity: 0.12;
+  transform: scale(0.9) translateY(8%);
 }
 
 /* Narrow screens: bigger cards so the winner's name fits; the outer cards run off the sides. */
@@ -395,8 +672,14 @@
   width: clamp(7rem, 18vh, 12rem);
   aspect-ratio: 1;
   border-radius: 50%;
-  background: var(--ev-accent);
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, var(--ev-accent) 50%, #fff),
+    var(--ev-accent) 45%,
+    color-mix(in srgb, var(--ev-accent) 70%, #000)
+  );
   color: var(--ev-on-accent);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.4);
   font-size: clamp(3rem, 9vh, 6rem);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
@@ -442,8 +725,14 @@
   color: var(--ev-text-muted);
 }
 
+/* Names race past slightly soft; the winner is typed crisp and full colour. */
+.type__line:not(.type__line--typing) {
+  filter: blur(0.8px);
+}
+
 .type__line--typing {
   color: var(--ev-text);
+  filter: none;
 }
 
 .type__caret {

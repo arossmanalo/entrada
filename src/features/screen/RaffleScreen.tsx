@@ -142,6 +142,7 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
                 animation={isAnimationId(revealing.animation) ? revealing.animation : ANIMATION_IDS[0]}
                 winner={revealing.guestName}
                 names={seededDecoys(checkedInNames, revealing.guestName, revealing.id, DECOYS)}
+                announce={{ eyebrow: 'Now drawing', title: prize.name }}
                 onDone={() => finishReveal(revealing.id)}
               />
             ) : latest ? (

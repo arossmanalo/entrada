@@ -32,7 +32,23 @@ export function RaffleDrum({ winner, names, onDone }: RevealProps) {
       fill: 'forwards',
     });
     let cancelled = false;
+    let shake: Animation | undefined;
     spin.finished
+      .then(() => {
+        if (cancelled) return;
+        // A last rattle of the drum before a ticket comes out.
+        shake = drum.parentElement?.animate(
+          [
+            { transform: 'rotate(0deg)' },
+            { transform: 'rotate(-4deg)' },
+            { transform: 'rotate(4deg)' },
+            { transform: 'rotate(-2deg)' },
+            { transform: 'rotate(0deg)' },
+          ],
+          { duration: 520, easing: 'ease-in-out' },
+        );
+        return shake?.finished;
+      })
       .then(() => {
         if (!cancelled) setPulled(true);
       })
@@ -40,6 +56,7 @@ export function RaffleDrum({ winner, names, onDone }: RevealProps) {
     return () => {
       cancelled = true;
       spin.cancel();
+      shake?.cancel();
     };
   }, []);
 
