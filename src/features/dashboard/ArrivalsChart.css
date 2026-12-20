@@ -26,6 +26,12 @@
   stroke-width: 1;
 }
 
+.arrivals-chart__grid {
+  stroke: var(--line);
+  stroke-width: 1;
+  stroke-dasharray: 2 4;
+}
+
 .arrivals-chart__bar {
   fill: var(--accent);
 }

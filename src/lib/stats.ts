@@ -60,3 +60,18 @@ export function countByGroup(guests: readonly { groupLabel: string | null; check
 export function percent(part: number, whole: number): number {
   return whole === 0 ? 0 : Math.round((part / whole) * 100);
 }
+
+/**
+ * Whole-number gridlines for a count axis: a round step (1, 2, 5, 10, 20, 50…) giving at most
+ * five lines, and the top of the axis at the first step at or above the largest count.
+ */
+export function countTicks(max: number): { top: number; ticks: number[] } {
+  const target = Math.max(1, max) / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(Math.max(1, target)));
+  const step =
+    [1, 2, 5, 10].map((factor) => factor * magnitude).find((candidate) => candidate >= target) ??
+    10 * magnitude;
+  const top = Math.max(step, Math.ceil(Math.max(1, max) / step) * step);
+  const ticks = Array.from({ length: top / step + 1 }, (_, index) => index * step);
+  return { top, ticks };
+}

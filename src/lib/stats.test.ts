@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bucketArrivals, bucketMinutesFor, countByGroup, NO_GROUP, percent } from './stats';
+import { bucketArrivals, bucketMinutesFor, countByGroup, countTicks, NO_GROUP, percent } from './stats';
 
 describe('bucketArrivals', () => {
   it('counts per window and keeps empty windows in between', () => {
@@ -50,5 +50,18 @@ describe('percent', () => {
   it('avoids dividing by zero', () => {
     expect(percent(0, 0)).toBe(0);
     expect(percent(1, 3)).toBe(33);
+  });
+});
+
+describe('countTicks', () => {
+  it('counts in ones for a small event', () => {
+    expect(countTicks(3)).toEqual({ top: 3, ticks: [0, 1, 2, 3] });
+    expect(countTicks(0)).toEqual({ top: 1, ticks: [0, 1] });
+  });
+
+  it('steps in round numbers and tops the axis just above the peak', () => {
+    expect(countTicks(9)).toEqual({ top: 10, ticks: [0, 5, 10] });
+    expect(countTicks(37)).toEqual({ top: 40, ticks: [0, 10, 20, 30, 40] });
+    expect(countTicks(180)).toEqual({ top: 200, ticks: [0, 50, 100, 150, 200] });
   });
 });

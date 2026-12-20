@@ -44,6 +44,7 @@ export function DashboardTab() {
       total: guests.length,
       checkedIn: times.length,
       walkIns: guests.filter((guest) => guest.source !== 'imported').length,
+      onList: guests.filter((guest) => guest.source === 'imported').length,
       winners: draws.filter((draw) => draw.status !== 'forfeited').length,
       minutes,
       buckets: bucketArrivals(times, minutes),
@@ -83,9 +84,10 @@ export function DashboardTab() {
           </dd>
         </div>
         <div className="figure">
-          <dt>Walk-ins</dt>
+          <dt>Not on the list</dt>
           <dd>
             <span className="figure__value">{stats.walkIns}</span>
+            <span className="figure__of">{stats.onList === 0 ? 'no list imported' : 'added at the door'}</span>
           </dd>
         </div>
         <div className="figure">
