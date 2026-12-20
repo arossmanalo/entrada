@@ -128,7 +128,7 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
             revealing ? 'stage__main stage__main--hush' : latest ? 'stage__main' : 'stage__main stage__main--waiting'
           }
         >
-          <div className="stage__prize-row">
+          <aside className="stage__spine">
             <div className="stage__prize-text">
               <p className="stage__eyebrow">
                 Prize {prizeNumber} of {prizes.length}
@@ -136,50 +136,57 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
               <h1 className={prize.name.length > LONG_PRIZE ? 'stage__prize stage__prize--long' : 'stage__prize'}>
                 {prize.name}
               </h1>
-              <p className="stage__meta">
-                {remaining} of {prize.quantity} left · {eligible} {eligible === 1 ? 'person' : 'people'} in the draw
-                {prize.groupLabel ? ` · ${prize.groupLabel} only` : ''}
-                {prize.quizId && prize.quizTop ? ` · top ${prize.quizTop} quiz players only` : ''}
-              </p>
             </div>
-          </div>
+            <p className="stage__meta">
+              <span>
+                {remaining} of {prize.quantity} left
+              </span>
+              <span>
+                {eligible} {eligible === 1 ? 'person' : 'people'} in the draw
+              </span>
+              {prize.groupLabel ? <span>{prize.groupLabel} only</span> : null}
+              {prize.quizId && prize.quizTop ? <span>Top {prize.quizTop} quiz players only</span> : null}
+              {latest || revealing ? null : (
+                <span className="stage__status">{remaining === 0 ? 'All given out' : 'The draw is about to start'}</span>
+              )}
+            </p>
+            {prizeWinners.length > 0 && !revealing ? (
+              <section className="stage__winners" aria-label="Winners of this prize">
+                <h2>Winners</h2>
+                <ol>
+                  {prizeWinners.map((row) => (
+                    <li key={row.id} className={`stage__winner stage__winner--${row.status}`}>
+                      {row.guestName}
+                      {row.status === 'claimed' ? ' · claimed' : row.status === 'forfeited' ? ' · no-show' : ''}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            ) : null}
+          </aside>
 
-          <div className="stage__center">
-            {revealing ? (
-              <RevealPlayer
-                key={revealing.id}
-                animation={isAnimationId(revealing.animation) ? revealing.animation : ANIMATION_IDS[0]}
-                winner={revealing.guestName}
-                names={seededDecoys(checkedInNames, revealing.guestName, revealing.id, DECOYS)}
-                announce={{ eyebrow: 'Now drawing', title: prize.name }}
-                onDone={() => finishReveal(revealing.id)}
-              />
-            ) : latest ? (
-              <WinnerCard
-                key={latest.id}
-                name={latest.guestName}
-                groupLabel={latest.guestGroup}
-                prizeName={prize.name}
-                status={latest.status}
-                celebrate={played.has(latest.id)}
-              />
-            ) : (
-              <p className="stage__meta">{remaining === 0 ? 'All given out' : 'The draw is about to start'}</p>
-            )}
-          </div>
-
-          {prizeWinners.length > 0 && !revealing ? (
-            <section className="stage__winners" aria-label="Winners of this prize">
-              <h2>Winners</h2>
-              <ol>
-                {prizeWinners.map((row) => (
-                  <li key={row.id} className={`stage__winner stage__winner--${row.status}`}>
-                    {row.guestName}
-                    {row.status === 'claimed' ? ' · claimed' : row.status === 'forfeited' ? ' · no-show' : ''}
-                  </li>
-                ))}
-              </ol>
-            </section>
+          {revealing || latest ? (
+            <div className="stage__center">
+              {revealing ? (
+                <RevealPlayer
+                  key={revealing.id}
+                  animation={isAnimationId(revealing.animation) ? revealing.animation : ANIMATION_IDS[0]}
+                  winner={revealing.guestName}
+                  names={seededDecoys(checkedInNames, revealing.guestName, revealing.id, DECOYS)}
+                  announce={{ eyebrow: 'Now drawing', title: prize.name }}
+                  onDone={() => finishReveal(revealing.id)}
+                />
+              ) : latest ? (
+                <WinnerCard
+                  key={latest.id}
+                  name={latest.guestName}
+                  groupLabel={latest.guestGroup}
+                  prizeName={prize.name}
+                  status={latest.status}
+                  celebrate={played.has(latest.id)}
+                />
+              ) : null}
+            </div>
           ) : null}
         </main>
       )}

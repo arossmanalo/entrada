@@ -6,25 +6,25 @@ import { ordinal } from '../../lib/ordinal';
 import { resolveAnimation } from '../../lib/raffle/animationChoice';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
+import { ArrivalsBoard } from './ArrivalsBoard';
 import { ArrivalSpotlight } from './ArrivalSpotlight';
 import { QuizTimer } from './QuizTimer';
+import { WallSpine } from './WallSpine';
 import { isFullScreenExtra, WallExtraView } from './WallExtras';
 import { wallSceneKey } from './wallScene';
 import { getPublicEvent, getRecentArrivals } from '../../api/public';
 import { assetUrl } from '../../api/storage';
 import { EventThemeScope } from '../../components/EventThemeScope';
-import { QrImage } from '../../components/QrImage';
 import { useResource } from '../../hooks/useResource';
 import { PublicMessage } from '../checkin/PublicShell';
 import { KineticText } from '../../components/KineticText';
-import { RollingNumber } from '../../components/RollingNumber';
 import { useWallPing } from '../../hooks/useWallPing';
 import { percent } from '../../lib/stats';
 import './WallPage.css';
 
 const SHOWN = 10;
-/** Up to this many answers stand as columns; more read better as rows. */
-const MAX_COLUMNS = 5;
+/** More answers than this split into two columns so they all fit on the stage. */
+const ONE_COLUMN_MAX = 4;
 const PINGS = ['check_in', 'poll', 'poll_vote', 'wall_mode', 'qna', 'quiz', 'quiz_answer', 'bingo', 'teams', 'pick', 'timer', 'photos'];
 /** The ping is the fast path; this resync covers missed messages and reconnects. */
 const RESYNC_MS = 30_000;
@@ -87,7 +87,6 @@ function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
       </section>
     );
   }
-  const columns = poll.options.length <= MAX_COLUMNS;
   const top = Math.max(0, ...poll.options.map((option) => option.votes ?? 0));
   return (
     <section className="wall__poll" aria-live="polite">
@@ -95,7 +94,11 @@ function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
       <h2 className="wall__poll-question">
         <KineticText text={poll.question} delayMs={200} />
       </h2>
-      <ol className={columns ? 'wall__poll-options wall__poll-options--columns' : 'wall__poll-options'}>
+      <ol
+        className={
+          poll.options.length > ONE_COLUMN_MAX ? 'wall__poll-options wall__poll-options--split' : 'wall__poll-options'
+        }
+      >
         {poll.options.map((option, index) => {
           const votes = option.votes ?? 0;
           const share = percent(votes, poll.total);
@@ -112,7 +115,7 @@ function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
               <span className="wall__poll-bar" aria-hidden="true">
                 <span
                   className="wall__poll-fill"
-                  style={{ transform: columns ? `scaleY(${share / 100})` : `scaleX(${share / 100})` }}
+                  style={{ transform: `scaleX(${share / 100})` }}
                 />
               </span>
             </li>
@@ -138,7 +141,10 @@ function TopQuestions({ questions, hubUrl }: { questions: WallQuestion[]; hubUrl
           {questions.map((question, index) => (
             <li key={`${index}-${question.body}`} className="wall__question">
               <span className="wall__question-body">{question.body}</span>
-              <span className="wall__question-votes tabular">{question.votes}</span>
+              <span className="wall__question-votes">
+                <span className="tabular">{question.votes}</span>
+                <span className="wall__question-unit">{question.votes === 1 ? 'vote' : 'votes'}</span>
+              </span>
             </li>
           ))}
         </ol>
@@ -267,10 +273,10 @@ export function WallView({
   const canSelfCheckIn = event.status === 'open' && event.selfCheckinEnabled;
   // Opened without the host's link, the wall has no code, so it points to the printed sign.
   const canShowQr = !event.checkinLocked || checkInCode !== null;
-  const count = event.checkedInCount;
   const arrivals = data.data.arrivals.map((arrival) => ({
     key: `${arrival.checkedInAt}-${arrival.firstName}`,
     firstName: arrival.firstName,
+    checkedInAt: arrival.checkedInAt,
   }));
   const newest = arrivals[0] ?? null;
   const wall = data.data.wall;
@@ -292,49 +298,25 @@ export function WallView({
                 : 'wall wall--poll'
           }`}
         >
-          <header className="wall__head">
-            {logo ? <img className="wall__logo" src={logo} alt="" /> : null}
-            <h1 className="wall__title">
-              <KineticText text={event.name} />
-            </h1>
-          </header>
+          <WallSpine
+            event={event}
+            logo={logo}
+            qrUrl={canSelfCheckIn && canShowQr ? venueQrUrl : null}
+            showQrUrl={!event.checkinLocked}
+          />
 
-          {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={hubUrl} /> : null}
-          {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={hubUrl} /> : null}
-          {wall.mode === 'quiz' ? <QuizWall quiz={wall.quiz} hubUrl={hubUrl} /> : null}
-          {wall.mode === 'extra' ? <WallExtraView extra={wall.extra} eventId={eventId} slug={slug} hubUrl={hubUrl} /> : null}
-
-          <section className="wall__count" aria-live="polite">
-            <RollingNumber className="wall__number" value={count} />
-            <span className="wall__label">{count === 1 ? 'guest has arrived' : 'guests have arrived'}</span>
-          </section>
+          <div className="wall__stage">
+            {wall.mode === 'welcome' || wall.mode === 'raffle' ? <ArrivalsBoard arrivals={arrivals} /> : null}
+            {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={hubUrl} /> : null}
+            {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={hubUrl} /> : null}
+            {wall.mode === 'quiz' ? <QuizWall quiz={wall.quiz} hubUrl={hubUrl} /> : null}
+            {wall.mode === 'extra' ? (
+              <WallExtraView extra={wall.extra} eventId={eventId} slug={slug} hubUrl={hubUrl} />
+            ) : null}
+          </div>
 
           {wall.mode === 'welcome' || wall.mode === 'raffle' ? (
             <ArrivalSpotlight newestKey={newest?.key ?? null} firstName={newest?.firstName ?? ''} />
-          ) : null}
-
-          <section className="wall__arrivals" aria-label="Latest arrivals">
-            <p className="wall__arrivals-title">Just arrived</p>
-            {arrivals.length === 0 ? <p className="wall__waiting">The first name appears here as soon as someone checks in.</p> : null}
-            <ol className="wall__list">
-              {arrivals.map((arrival, index) => (
-                <li key={arrival.key} className={index === 0 ? 'wall__name wall__name--new' : 'wall__name'}>
-                  {index === 0 ? <KineticText text={arrival.firstName} /> : arrival.firstName}
-                </li>
-              ))}
-            </ol>
-          </section>
-
-          {canSelfCheckIn && canShowQr ? (
-            <aside className="wall__qr">
-              <div className="wall__qr-code">
-                <QrImage value={venueQrUrl} size={280} label="QR code to the check-in page" />
-              </div>
-              <div>
-                <p className="wall__qr-title">Scan to check in</p>
-                {event.checkinLocked ? null : <p className="wall__qr-url">{venueQrUrl.replace(/^https?:\/\//, '')}</p>}
-              </div>
-            </aside>
           ) : null}
         </EventThemeScope>
       )}

@@ -14,27 +14,32 @@
   grid-template-rows: 1fr;
 }
 
+/*
+ * The raffle uses the main screen's poster and stage. The poster, in the event's colour, names
+ * the prize and who is in the draw; the stage beside it plays the reveal and holds the winner.
+ * Before the first draw the poster takes the whole screen with the prize set huge.
+ */
 .stage__main {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: clamp(12px, 2.5vh, 32px);
+  display: grid;
+  grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
   min-height: 0;
-  padding: var(--stage-pad);
 }
 
-.stage__prize-row {
+.stage__spine {
   display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: clamp(8px, 2vw, 32px);
-  width: 100%;
+  flex-direction: column;
+  gap: clamp(20px, 3.6vh, 48px);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--stage-pad) clamp(28px, 3.4vw, 72px);
+  overflow: hidden;
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
 }
 
 .stage__prize-text {
   display: grid;
-  justify-items: start;
-  gap: clamp(6px, 1vh, 14px);
+  gap: clamp(8px, 1.6vh, 20px);
   min-width: 0;
 }
 
@@ -43,111 +48,131 @@
   font-family: var(--font-guest);
   font-size: clamp(1rem, 1.5vw, 1.75rem);
   font-weight: 600;
-  color: var(--ev-text-muted);
+  opacity: 0.8;
 }
 
 .stage__prize {
-  max-width: 24ch;
-  font-size: clamp(2.25rem, 5vw, 6rem);
-  font-weight: 600;
-  line-height: 1;
+  font-size: clamp(2.5rem, min(5.2vw, 10vh), 7rem);
+  font-weight: 700;
+  line-height: 0.95;
   letter-spacing: var(--stage-track);
   overflow-wrap: anywhere;
   text-wrap: balance;
 }
 
+.stage__prize--long {
+  font-size: clamp(2rem, min(3.6vw, 7vh), 4.5rem);
+}
+
 .stage__meta {
+  display: grid;
+  gap: 4px;
+  margin-top: auto;
   font-family: var(--font-guest);
-  font-size: clamp(1rem, 1.5vw, 1.75rem);
-  color: var(--ev-text-muted);
+  font-size: clamp(1.125rem, 1.6vw, 2rem);
+  font-weight: 600;
+  line-height: 1.3;
   font-variant-numeric: tabular-nums;
 }
 
+.stage__meta > span:not(.stage__status) {
+  opacity: 0.8;
+}
+
+.stage__status {
+  margin-top: clamp(8px, 1.6vh, 20px);
+  font-size: clamp(1.375rem, 2.2vw, 2.75rem);
+}
+
 .stage__center {
-  flex: 1;
   display: grid;
   place-items: center;
-  width: 100%;
+  min-width: 0;
   min-height: 0;
+  padding: var(--stage-pad);
 }
 
 .stage :focus-visible {
   box-shadow: 0 0 0 3px var(--ev-bg), 0 0 0 6px var(--ev-primary);
 }
 
-/* Earlier winners of this prize run along the foot of the stage under a hairline. */
+/* Earlier winners of this prize, listed at the foot of the poster under a rule. */
 .stage__winners {
-  display: flex;
-  align-items: baseline;
-  gap: clamp(16px, 2vw, 40px);
+  display: grid;
+  gap: clamp(6px, 1vh, 12px);
   padding-top: clamp(14px, 2.4vh, 32px);
-  border-top: 1px solid var(--ev-border);
+  border-top: 1px solid color-mix(in oklab, var(--ev-on-primary), transparent 75%);
 }
 
 .stage__winners h2 {
-  flex-shrink: 0;
   font-family: var(--font-guest);
   font-size: clamp(1rem, 1.5vw, 1.75rem);
   font-weight: 600;
-  color: var(--ev-text-muted);
+  opacity: 0.8;
 }
 
 .stage__winners ol {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  gap: var(--s2) clamp(16px, 2vw, 40px);
+  display: grid;
+  gap: 2px;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: clamp(1.125rem, 2.1vw, 2.375rem);
+  font-size: clamp(1.125rem, 1.8vw, 2.25rem);
   font-weight: 600;
 }
 
 .stage__winner--forfeited {
   text-decoration: line-through;
-  color: var(--ev-text-muted);
+  opacity: 0.6;
 }
 
-/* Before the draw the prize is the exhibit, alone and huge in the middle of the stage. */
-.stage__main--waiting .stage__prize-row {
-  flex: 1;
-  justify-content: center;
+/* Before the draw the poster is the whole screen, the prize huge across it. */
+.stage__main--waiting {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .stage__main--waiting .stage__prize-text {
-  justify-items: center;
-  text-align: center;
+  margin-block: auto;
 }
 
 .stage__main--waiting .stage__prize {
-  font-size: clamp(3.5rem, min(15vw, 30vh), 20rem);
-  line-height: 0.92;
-  color: var(--ev-primary);
+  max-width: 14ch;
+  font-size: clamp(3.5rem, min(13vw, 26vh), 20rem);
+  line-height: 0.9;
 }
 
 .stage__main--waiting .stage__prize--long {
-  font-size: clamp(3rem, min(8vw, 16vh), 11rem);
+  max-width: 20ch;
+  font-size: clamp(3rem, min(7.5vw, 15vh), 11rem);
 }
 
-.stage__main--waiting .stage__center {
-  flex: 0 0 auto;
+.stage__main--waiting .stage__meta {
+  margin-top: 0;
 }
 
-/* During the reveal the room goes quiet: only the animation stays lit. */
-.stage__prize-row,
-.stage__winners {
+/* During the reveal the room goes quiet: the poster steps back, only the animation stays lit. */
+.stage__spine > * {
   transition: opacity 400ms var(--ease-out);
 }
 
-.stage__main--hush .stage__prize-row {
-  opacity: 0;
+.stage__main--hush .stage__spine > * {
+  opacity: 0.35;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .stage {
     height: auto;
     min-height: 100dvh;
     overflow: visible;
+  }
+
+  .stage__main {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage__spine > * {
+    transition: none;
   }
 }

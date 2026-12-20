@@ -157,7 +157,7 @@ Decoration is left out on purpose. There are no ornaments, no coloured zones, no
 - **Status** (danger, warn, ok and their soft fills): notices, tags and the danger button only.
 
 ### Event themes (after dark)
-Each event stores primary, accent, background, surface and font. `deriveTheme` computes readable text, muted text, borders and hovers as `--ev-*` properties. On a stage (`.event-stage`), the background is lit with two radial washes of the event's own background: 9% brighter around the exhibit, 38% darker at the far edges. The primary colour is the one light on each scene: the count, the winner's name, the poll bars, the newest arrival, the entrance sign's headline. Surface is the plinth: the tile the QR code stands on, team tiles and the prize label.
+Each event stores primary, accent, background, surface and font. `deriveTheme` computes readable text, muted text, borders and hovers as `--ev-*` properties. On a stage (`.event-stage`), the background is lit with two radial washes of the event's own background: 9% brighter around the exhibit, 38% darker at the far edges. On the main screen and the raffle the primary is also the poster: a full-height column down the left, filled with it, carrying the event in its readable text colour. On the dark stage beside it, the primary is the one light: the newest arrival, the leading poll bar, the winner's name, team rules. Surface is the plinth: quiz tiles and the prize label.
 
 ### Named Rules
 **The One Light Rule.** A scene has one exhibit in the event's primary colour. Everything else is the stage's text or muted text.
@@ -179,19 +179,21 @@ Each event stores primary, accent, background, surface and font. `deriveTheme` c
 - **Label** (600, 0.875rem or 0.8125rem, ink-3): panel headings, table headers, tile names.
 
 ### Hierarchy (main screen)
-- **Exhibit:** the arrival count at up to 56% of the screen's height; a guest's welcome and the winner's name up to 22%; a prize before its draw up to 30% (16% for names over 16 characters); poll and quiz questions up to 7.5rem.
-- **Title:** the event name, up to 6rem on arrivals and 4rem elsewhere.
-- **Supporting:** poll options and arrival names, 1.5 to 3.5rem.
-- **Caption:** 1 to 1.75rem Atkinson Hyperlegible in muted text: "guests have arrived", "Just arrived", "Live poll", "Winner", vote counts and addresses.
+- **Exhibit:** the newest arrival up to 13% of the screen's height; a guest's welcome and the winner's name up to 22%; a prize before its draw up to 26% (15% for names over 16 characters); poll, quiz and top Q&A questions up to 6.5rem.
+- **Poster:** the event name up to 9rem on arrivals and 4.5rem beside an activity; the count up to 12rem on arrivals and 7rem beside an activity.
+- **Supporting:** earlier arrivals, poll options, team names, 1.4 to 4.5rem, each older arrival a step smaller and quieter.
+- **Caption:** 1 to 2rem Atkinson Hyperlegible: the date and venue, "guests have arrived", "Just arrived", "Live poll", "2 min ago", vote counts and addresses.
 
 ## Layout
 
-**Main screen.** Each mode is its own scene on the stage, at a padding of 28 to 96px, and builds in when the mode changes: the room's lighting first, then the content rising into place. Nothing scrolls on a projector; under 720px everything stacks.
-- **Arrivals:** the count alone in the middle of the stage, its caption beneath; the event's name at top left; the newest names in one line along the foot, newest first, the oldest fading off the right; the check-in code on its plinth at bottom right. Each new guest first gets the whole screen ("Welcome" over their first name, rising letter by letter) for about 3.6 seconds, then it shrinks down into the line of names.
-- **Polls and awards:** the question across the top, then up to five answers as columns that rise from a shared baseline, the leader in the event's primary; more than five fall back to bars. The count and a small code tile share the foot.
+**Main screen.** A poster beside a stage. The poster, a column in the event's primary down the left, holds whose evening it is: logo, name, date and venue at the top, the count and its caption locked together lower down, the check-in code on white with "Scan to check in" at the foot. It takes 42% of the width on arrivals and 29% beside an activity. The stage beside it, dark and lit, holds the one thing happening now, at a padding of 28 to 96px. Each mode builds in when it changes: the room's lighting first, then the content rising into place. Nothing scrolls on a projector; under 720px the poster becomes a band across the top and the stage follows.
+- **Arrivals:** the guest book. The newest first name tops the stage, large and in the primary, then each older name a step smaller and quieter down a ruled list that fades out at the foot, each with how long ago they came in. Each new guest first gets the whole screen on the primary ("Welcome" over their first name, rising letter by letter) for about 3.6 seconds, then it shrinks away.
+- **Polls and awards:** the question across the top of the stage, then the answers as labelled bars, the leader's bar and share in the primary and the rest in grey; more than four answers split into two columns. The vote count and the address sit at the foot.
+- **Q&A:** the most upvoted question set like a poll's question with its votes in the primary, the rest as ruled rows beneath.
 - **Quiz:** the question with a countdown ring at its top right, then four answer tiles in two columns, each with its letter. At the reveal the right tile fills with the primary and a tick; the rest dim with their counts.
+- **Full-width modes** (award reveals, teams, picker, timer, photos): the poster folds into a band across the top with the name and the count, and the scene takes the whole width. Teams are columns under a rule in the primary, names set large.
 
-**Raffle.** Before a draw the prize stands alone and huge in the centre, in the primary. During the reveal everything but the animation fades out. After it, the prize sits at top left, the winner's name is centred and earlier winners run along the foot under a hairline.
+**Raffle.** The same poster and stage. Before a draw the poster takes the whole screen: "Prize 2 of 5", the prize huge, then how many are left and who is in the draw. Once there is a winner the poster narrows to 36% and the winner's name fills the stage beside it, with earlier winners listed at the poster's foot. During the reveal the poster steps back to a third of its strength and only the animation stays lit.
 
 **Guest pages and the entrance sign.** The same lit stage. Guest pages are a single 30rem column under a large tight event name. Once checked in, the hub reads like a story: what's on the main screen comes first as a card nearly the height of the phone, its question and answers set at the foot under the thumb ("watch the screen" messages set large in the event's type), then one card per other activity at its natural height. The sign puts the event, the headline and the steps at left and the code on its plinth at right; printed, the stage lighting drops to a flat background.
 
