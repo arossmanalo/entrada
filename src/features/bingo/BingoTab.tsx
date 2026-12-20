@@ -76,7 +76,7 @@ function HostPanel({ game, timezone, onChanged }: { game: BingoGameRow; timezone
       </div>
       {state ? (
         <p className="muted">
-          <span className="tabular">{state.called.length}</span> of 75 called · <span className="tabular">{state.players}</span>{' '}
+          <span className="serial">{state.called.length}</span> of 75 called · <span className="serial">{state.players}</span>{' '}
           {state.players === 1 ? 'card' : 'cards'} in play
           {state.called.length > 1 ? ` · earlier: ${state.called.slice(0, -1).slice(-8).reverse().map(bingoLabel).join(', ')}` : ''}
         </p>

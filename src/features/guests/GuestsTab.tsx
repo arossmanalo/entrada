@@ -105,8 +105,8 @@ export function GuestsTab() {
     <div className="guests">
       <div className="guests__summary">
         <p>
-          <strong className="tabular">{all.length}</strong> guests ·{' '}
-          <strong className="tabular">{checkedIn}</strong> checked in
+          <strong className="serial">{all.length}</strong> guests ·{' '}
+          <strong className="serial">{checkedIn}</strong> checked in
         </p>
         <div className="guests__actions">
           <button className="btn btn--primary" type="button" onClick={() => setDialog({ kind: 'add' })}>

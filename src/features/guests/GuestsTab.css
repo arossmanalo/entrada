@@ -84,7 +84,7 @@
   display: block;
   font-weight: 600;
   font-size: var(--t-md);
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .guests__email {
@@ -111,7 +111,40 @@
     display: none;
   }
 
-  .guests__row-actions {
-    flex-wrap: wrap;
+  /* Each guest becomes a stacked block: the name on its own line, status and actions below. */
+  .guests__table-wrap {
+    justify-items: stretch;
+  }
+
+  .guests__table thead {
+    display: none;
+  }
+
+  .guests__table,
+  .guests__table tbody {
+    display: block;
+  }
+
+  .guests__table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s2) var(--s3);
+    padding: var(--s3) 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .table.guests__table td {
+    padding: 0;
+    border: 0;
+  }
+
+  .guests__table td:first-child {
+    grid-column: 1 / -1;
+  }
+
+  .guests__row-actions .btn--primary,
+  .guests__row-actions .btn:not(.btn--quiet) {
+    min-width: 0;
   }
 }

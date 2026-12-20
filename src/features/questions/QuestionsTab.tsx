@@ -208,7 +208,7 @@ export function QuestionsTab() {
                     <p className="qna__meta">
                       {question.askedBy} · {formatClock(question.createdAt, event.timezone)}
                       {question.status !== 'pending' ? (
-                        <span className="tabular">
+                        <span className="serial">
                           {' '}
                           · {votesOf(question)} {votesOf(question) === 1 ? 'upvote' : 'upvotes'}
                         </span>

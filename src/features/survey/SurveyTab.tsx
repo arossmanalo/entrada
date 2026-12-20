@@ -193,7 +193,7 @@ export function SurveyTab() {
                 </button>
               </div>
               <p className="muted">
-                {question.kind === 'rating' ? 'Rating 1 to 5' : 'Written answer'} · <span className="tabular">{question.responses}</span>{' '}
+                {question.kind === 'rating' ? 'Rating 1 to 5' : 'Written answer'} · <span className="serial">{question.responses}</span>{' '}
                 {question.responses === 1 ? 'answer' : 'answers'}
                 {question.average !== null ? ` · average ${question.average.toFixed(1)}` : ''}
               </p>

@@ -1,12 +1,80 @@
 .screen-control {
   display: grid;
-  gap: var(--s5);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s6);
+  align-items: start;
 }
 
-.screen-control__now,
-.screen-control__group,
-.screen-control > .muted {
-  max-width: 48rem;
+.screen-control__main {
+  display: grid;
+  gap: var(--s5);
+  min-width: 0;
+}
+
+@media (min-width: 1200px) {
+  .screen-control {
+    grid-template-columns: minmax(0, 1fr) 18rem;
+  }
+
+  .screen-tally {
+    position: sticky;
+    top: var(--s5);
+  }
+}
+
+.screen-tally {
+  display: grid;
+  gap: var(--s4);
+}
+
+/* Framed like the note's border, the same as the on-screen panel. */
+.screen-tally__panel {
+  position: relative;
+  display: grid;
+  gap: var(--s2);
+  padding: var(--s4) var(--s5);
+  border: 1.5px solid var(--ink-1);
+  border-radius: var(--r-sm);
+  background: var(--paper-0);
+}
+
+.screen-tally__panel::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--line);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+.screen-tally__panel h2 {
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.screen-tally__count {
+  display: grid;
+  gap: var(--s1);
+}
+
+.screen-tally__count > .serial {
+  font-size: var(--t-2xl);
+  line-height: 1;
+}
+
+.screen-tally__of {
+  color: var(--ink-2);
+}
+
+.screen-tally__list {
+  display: grid;
+  gap: var(--s1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 /* One row of activities; scrolls sideways on a phone rather than wrapping into a block. */
@@ -16,6 +84,12 @@
   overflow-x: auto;
   padding-bottom: var(--s1);
   scrollbar-width: thin;
+}
+
+@media (min-width: 960px) {
+  .screen-control__activities {
+    flex-wrap: wrap;
+  }
 }
 
 .screen-control__activity {
@@ -83,7 +157,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s2) var(--s3);
-  font-size: var(--t-xl);
+  font-size: var(--t-2xl);
+  line-height: 1.1;
   font-weight: 800;
   letter-spacing: -0.02em;
   overflow-wrap: anywhere;

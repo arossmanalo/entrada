@@ -190,7 +190,7 @@ export function PollsTab({ kind }: { kind: PollKind }) {
                     <span className={`tag${poll.status === 'open' ? ' tag--ok' : ''}`}>{STATUS_TEXT[poll.status]}</span>
                     {onWall ? <span className="tag tag--warn">On the main screen</span> : null}
                     {poll.revealedAt ? <span className="tag tag--ok">Winner revealed</span> : null}
-                    <span className="tabular">
+                    <span className="serial">
                       {total} {total === 1 ? 'vote' : 'votes'}
                     </span>
                   </p>

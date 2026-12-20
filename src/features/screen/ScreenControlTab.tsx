@@ -20,6 +20,7 @@ import { PrizesTab } from '../prizes/PrizesTab';
 import { QuestionsTab } from '../questions/QuestionsTab';
 import { QuizzesTab } from '../quiz/QuizzesTab';
 import { ToolsTab } from '../tools/ToolsTab';
+import { ScreenTally } from './ScreenTally';
 import './ScreenControlTab.css';
 
 const PINGS = ['wall_mode', 'poll', 'quiz', 'bingo', 'teams', 'photos', 'qna', 'raffle'];
@@ -107,80 +108,83 @@ export function ScreenControlTab() {
 
   return (
     <div className="screen-control">
-      <div className="screen-control__now">
-        <p className="screen-control__current">
-          <span className="screen-control__on">On screen</span>
-          {current ? current.label : 'Arrivals'}
-        </p>
-        <a className="btn" href={`/admin/e/${event.id}/screen`} target="_blank" rel="noreferrer">
-          <Monitor size={18} aria-hidden="true" />
-          Open main screen
-        </a>
-      </div>
-      <div className="screen-control__activities" role="group" aria-label="Controls">
-        {SCREEN_ACTIVITIES.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            className={`screen-control__activity${option.id === activity ? ' screen-control__activity--on' : ''}`}
-            aria-pressed={option.id === activity}
-            onClick={() => setPicked(option.id)}
-          >
-            {option.label}
-            {option.id === onScreenActivity && option.id !== 'overview' ? (
-              <span className="screen-control__live">On screen</span>
-            ) : null}
-          </button>
-        ))}
-      </div>
-
-      {activity !== 'overview' ? (
-        <ActivityControls activity={activity} />
-      ) : (
-        <>
-          <p className="muted">
-            Pick what the main screen shows. Guests’ phones switch with it: a poll to vote on, the quiz answers, their
-            bingo card. Open an activity above to add to it or run it.
+      <div className="screen-control__main">
+        <div className="screen-control__now">
+          <p className="screen-control__current">
+            <span className="screen-control__on">On screen</span>
+            {current ? current.label : 'Arrivals'}
           </p>
-          {error ? (
-            <p className="notice notice--error" role="alert">
-              {error}
-            </p>
-          ) : null}
-
-          {groups.map((group) => (
-            <section key={group.title} className="screen-control__group" aria-labelledby={`screen-${group.title}`}>
-              <h2 id={`screen-${group.title}`}>{group.title}</h2>
-              <ul className="screen-control__list">
-                {group.items.map((item) => {
-                  const on = isOnScreen(item.target, now, firstPrizeId);
-                  return (
-                    <li key={item.key} className={`screen-control__item${on ? ' screen-control__item--on' : ''}`}>
-                      <div className="screen-control__text">
-                        <p className="screen-control__label">{item.label}</p>
-                        {item.detail ? <p className="screen-control__detail">{item.detail}</p> : null}
-                      </div>
-                      {on ? (
-                        <span className="tag tag--ok">On screen</span>
-                      ) : (
-                        <button
-                          className="btn btn--small"
-                          type="button"
-                          disabled={switching !== null}
-                          aria-label={`Show ${item.label} on the main screen`}
-                          onClick={() => void show(item)}
-                        >
-                          {switching === item.key ? 'Switching…' : 'Show'}
-                        </button>
-                      )}
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
+          <a className="btn btn--primary" href={`/admin/e/${event.id}/screen`} target="_blank" rel="noreferrer">
+            <Monitor size={18} aria-hidden="true" />
+            Open main screen
+          </a>
+        </div>
+        <div className="screen-control__activities" role="group" aria-label="Controls">
+          {SCREEN_ACTIVITIES.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              className={`screen-control__activity${option.id === activity ? ' screen-control__activity--on' : ''}`}
+              aria-pressed={option.id === activity}
+              onClick={() => setPicked(option.id)}
+            >
+              {option.label}
+              {option.id === onScreenActivity && option.id !== 'overview' ? (
+                <span className="screen-control__live">On screen</span>
+              ) : null}
+            </button>
           ))}
-        </>
-      )}
+        </div>
+
+        {activity !== 'overview' ? (
+          <ActivityControls activity={activity} />
+        ) : (
+          <>
+            <p className="muted">
+              Pick what the main screen shows. Guests’ phones switch with it: a poll to vote on, the quiz answers, their
+              bingo card. Open an activity above to add to it or run it.
+            </p>
+            {error ? (
+              <p className="notice notice--error" role="alert">
+                {error}
+              </p>
+            ) : null}
+
+            {groups.map((group) => (
+              <section key={group.title} className="screen-control__group" aria-labelledby={`screen-${group.title}`}>
+                <h2 id={`screen-${group.title}`}>{group.title}</h2>
+                <ul className="screen-control__list">
+                  {group.items.map((item) => {
+                    const on = isOnScreen(item.target, now, firstPrizeId);
+                    return (
+                      <li key={item.key} className={`screen-control__item${on ? ' screen-control__item--on' : ''}`}>
+                        <div className="screen-control__text">
+                          <p className="screen-control__label">{item.label}</p>
+                          {item.detail ? <p className="screen-control__detail">{item.detail}</p> : null}
+                        </div>
+                        {on ? (
+                          <span className="tag tag--ok">On screen</span>
+                        ) : (
+                          <button
+                            className="btn btn--small"
+                            type="button"
+                            disabled={switching !== null}
+                            aria-label={`Show ${item.label} on the main screen`}
+                            onClick={() => void show(item)}
+                          >
+                            {switching === item.key ? 'Switching…' : 'Show'}
+                          </button>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </>
+        )}
+      </div>
+      <ScreenTally eventId={event.id} slug={event.slug} data={data.data} />
     </div>
   );
 }

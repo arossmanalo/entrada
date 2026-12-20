@@ -173,7 +173,7 @@ export function PrizesTab() {
                     {onScreenPrizeId === prize.id ? <span className="tag tag--ok prize__on-screen">On the main screen</span> : null}
                   </h3>
                   <p className="prize__meta">
-                    <span className="tabular">
+                    <span className="serial">
                       {left} of {prize.quantity} left
                     </span>
                     {' · '}

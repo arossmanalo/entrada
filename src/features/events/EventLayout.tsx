@@ -25,10 +25,11 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
-import { getEvent } from '../../api/events';
+import { getEvent, listEvents } from '../../api/events';
 import type { EventRow } from '../../api/types';
 import { Guilloche } from '../../components/Guilloche';
 import { useResource } from '../../hooks/useResource';
+import { eventSerials } from '../../lib/eventSerial';
 import { formatEventDate } from '../../lib/time';
 import type { EventContext } from './eventContext';
 import { readSidebarCollapsed, saveSidebarCollapsed } from './sidebarPreference';
@@ -97,6 +98,10 @@ export function EventLayout() {
   const { setData } = event;
   const replaceEvent = useCallback((next: EventRow) => setData(() => next), [setData]);
   const [collapsed, setCollapsed] = useState(readSidebarCollapsed);
+  // The same serial the events list shows, for the rail's heading.
+  const loadAll = useCallback(() => listEvents(), []);
+  const allEvents = useResource(loadAll);
+  const serial = allEvents.data ? eventSerials(allEvents.data).get(eventId) : undefined;
 
   function toggleSidebar() {
     const next = !collapsed;
@@ -157,6 +162,10 @@ export function EventLayout() {
         </div>
       </header>
       <nav className="event-nav" aria-label="Event sections">
+        <p className="event-nav__event">
+          {serial ? <span className="event-nav__serial">No. {serial}</span> : null}
+          <span className="event-nav__text">{current.name}</span>
+        </p>
         {NAV_GROUPS.map((group) => (
           <div key={group.label} className="event-nav__group" data-zone={group.zone}>
             <p className="event-nav__label">{group.label}</p>

@@ -96,7 +96,7 @@ function HostPanel({ quiz, busy, pingCount, onAction, onBack }: HostPanelProps) 
         <p className="host__figures">
           {state ? (
             <>
-              <span className="tabular">
+              <span className="serial">
                 {state.answers} of {state.players}
               </span>{' '}
               checked-in guests answered

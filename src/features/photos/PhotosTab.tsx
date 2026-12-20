@@ -118,7 +118,7 @@ export function PhotosTab() {
 
       <section className="section" aria-labelledby="pending-title">
         <h2 id="pending-title">
-          Waiting for approval <span className="muted tabular">({pending.length})</span>
+          Waiting for approval <span className="serial">{pending.length}</span>
         </h2>
         {pending.length === 0 ? (
           <p className="muted">{isOpen ? 'New photos from guests land here.' : 'Turn on photo sharing above to let guests send photos.'}</p>
@@ -129,7 +129,7 @@ export function PhotosTab() {
 
       <section className="section" aria-labelledby="approved-title">
         <h2 id="approved-title">
-          On the wall <span className="muted tabular">({approved.length})</span>
+          On the wall <span className="serial">{approved.length}</span>
         </h2>
         {approved.length === 0 ? <p className="muted">Approved photos show here and cycle on the wall.</p> : <ul className="photos__grid">{approved.map(card)}</ul>}
       </section>

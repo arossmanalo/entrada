@@ -118,6 +118,11 @@
   display: contents;
 }
 
+/* The event's serial and name head the rail; on a phone the tabs row has no room for it. */
+.event-nav__event {
+  display: none;
+}
+
 .event-nav__label {
   display: none;
 }
@@ -218,6 +223,25 @@
     direction: ltr;
   }
 
+  .event-nav__event {
+    display: grid;
+    gap: 2px;
+    padding: 0 var(--s3) var(--s4);
+    border-bottom: 1px solid rgb(255 255 255 / 0.12);
+    color: var(--on-accent);
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .event-nav__serial {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--zone-setup);
+  }
+
   .event-nav__group {
     display: grid;
     gap: 2px;
@@ -247,6 +271,18 @@
   .event-nav__tab {
     font-size: var(--t-md);
     font-weight: 500;
+    border-left: 4px solid transparent;
+  }
+
+  /* The page you're on: filled in its zone colour, with a gold edge like a note's seal. */
+  .event-nav__tab--on,
+  .event-nav__tab--on:hover {
+    border-left-color: var(--tab-edge, var(--zone-setup));
+    border-radius: 0 var(--r-sm) var(--r-sm) 0;
+  }
+
+  [data-zone='setup'] .event-nav__tab--on {
+    --tab-edge: var(--on-accent);
   }
 
   .event-nav__toggle {
@@ -287,7 +323,8 @@
   }
 
   .event-layout--collapsed .event-nav__text,
-  .event-layout--collapsed .event-nav__label {
+  .event-layout--collapsed .event-nav__label,
+  .event-layout--collapsed .event-nav__serial {
     opacity: 0;
   }
 }

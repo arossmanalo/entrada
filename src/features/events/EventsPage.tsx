@@ -4,6 +4,7 @@ import { ChevronRight, Plus } from 'lucide-react';
 import { listEvents } from '../../api/events';
 import { Guilloche } from '../../components/Guilloche';
 import { useResource } from '../../hooks/useResource';
+import { eventSerials } from '../../lib/eventSerial';
 import { formatEventDate } from '../../lib/time';
 import { StatusTag } from './StatusTag';
 import './EventsPage.css';
@@ -11,12 +12,7 @@ import './EventsPage.css';
 export function EventsPage() {
   const load = useCallback(() => listEvents(), []);
   const events = useResource(load);
-  // Each event's serial follows the order it was created in, like notes off a press.
-  const serials = new Map(
-    [...(events.data ?? [])]
-      .sort((a, b) => a.createdAt.localeCompare(b.createdAt))
-      .map((event, index) => [event.id, String(index + 1).padStart(3, '0')]),
-  );
+  const serials = eventSerials(events.data ?? []);
 
   return (
     <>
@@ -26,7 +22,7 @@ export function EventsPage() {
           <h1>Events</h1>
           {events.data && events.data.length > 0 ? (
             <p>
-              {events.data.length} {events.data.length === 1 ? 'event' : 'events'}
+              <span className="serial">{events.data.length}</span> {events.data.length === 1 ? 'event' : 'events'}
             </p>
           ) : null}
         </div>
