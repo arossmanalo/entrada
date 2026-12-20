@@ -31,6 +31,16 @@
   padding: var(--s6) var(--s4) calc(var(--s7) + env(safe-area-inset-bottom));
 }
 
+/*
+ * On a tablet or computer, a short page (the check-in form, a message) sits in the middle of
+ * the screen rather than at the top of an empty one. Long pages still start at the top.
+ */
+@media (min-width: 640px) and (min-height: 600px) {
+  .public__main {
+    margin-block: auto;
+  }
+}
+
 .public__head {
   display: grid;
   gap: var(--s2);
@@ -72,7 +82,7 @@
   border: 0;
   background: none;
   color: inherit;
-  font-size: var(--t-sm);
+  font-size: var(--t-md);
   text-decoration: underline;
   text-underline-offset: 3px;
   text-align: left;

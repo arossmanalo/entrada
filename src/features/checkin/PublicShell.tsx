@@ -17,10 +17,14 @@ export function PublicShell({ event, children }: { event: PublicEvent; children:
         <header className="public__head">
           {logo ? <img className="public__logo" src={logo} alt="" /> : null}
           <h1 className="public__title">{event.name}</h1>
-          <p className="ev-muted">
-            {formatEventDate(event.startsAt, event.timezone)}
-            {event.venue ? ` · ${event.venue}` : ''}
-          </p>
+          {/* Guests see what's set; a missing date or venue is the host's to-do, not their news. */}
+          {event.startsAt || event.venue ? (
+            <p className="ev-muted">
+              {[event.startsAt ? formatEventDate(event.startsAt, event.timezone) : null, event.venue]
+                .filter(Boolean)
+                .join(' · ')}
+            </p>
+          ) : null}
         </header>
         {children}
       </main>
