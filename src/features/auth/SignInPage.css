@@ -1,23 +1,135 @@
+/* The face of the note: navy with the brand and rosette; the form sits on note paper beside it. */
 .sign-in {
   min-height: 100dvh;
   display: grid;
-  align-items: center;
-  padding: var(--s5);
-  background: var(--paper-1);
+  grid-template-rows: auto 1fr;
+  background: var(--ground);
+}
+
+.sign-in__face {
+  position: relative;
+  display: grid;
+  align-content: end;
+  gap: var(--s3);
+  padding: var(--s6) var(--s5) var(--s5);
+  overflow: hidden;
+  background: var(--ink-1);
+  color: var(--on-accent);
+}
+
+.sign-in__rosette {
+  position: absolute;
+  top: -40%;
+  right: -30%;
+  width: 26rem;
+  height: 26rem;
+  color: var(--zone-setup);
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.sign-in__face > :not(.sign-in__rosette) {
+  position: relative;
+}
+
+.sign-in__line {
+  max-width: 26ch;
+  color: var(--rail-text);
+  font-size: var(--t-md);
+}
+
+/* The four denomination colours, the same strips that label the zones in the rail. */
+.sign-in__zones {
+  display: flex;
+  gap: var(--s2);
+  margin: var(--s2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sign-in__zones li {
+  width: 28px;
+  height: 6px;
+  border-radius: 2px;
+}
+
+.sign-in__zones [data-zone='setup'] {
+  background: var(--zone-setup);
+}
+
+.sign-in__zones [data-zone='guests'] {
+  background: var(--zone-guests);
+}
+
+.sign-in__zones [data-zone='activities'] {
+  background: var(--zone-activities);
+}
+
+.sign-in__zones [data-zone='results'] {
+  background: var(--zone-results);
 }
 
 .sign-in__panel {
+  position: relative;
+  align-self: start;
   display: grid;
   gap: var(--s5);
-  width: min(100%, 24rem);
-  margin: 0 auto;
+  width: min(100% - 2 * var(--s5), 26rem);
+  margin: var(--s6) auto;
+  padding: var(--s6) var(--s5);
+  border: 1.5px solid var(--ink-1);
+  border-radius: var(--r-sm);
+  background: var(--paper-0);
+}
+
+.sign-in__panel::before {
+  content: '';
+  position: absolute;
+  inset: 5px;
+  border: 1px solid var(--line);
+  border-radius: 1px;
+  pointer-events: none;
+}
+
+.sign-in__panel > * {
+  position: relative;
 }
 
 .sign-in h1 {
   font-size: var(--t-xl);
+  line-height: 1.15;
 }
 
 .sign-in__form {
   display: grid;
   gap: var(--s4);
+}
+
+@media (min-width: 960px) {
+  .sign-in {
+    grid-template-rows: none;
+    grid-template-columns: minmax(22rem, 2fr) 3fr;
+  }
+
+  .sign-in__face {
+    padding: var(--s7);
+  }
+
+  .sign-in__rosette {
+    top: auto;
+    right: -12rem;
+    bottom: 18%;
+    width: 36rem;
+    height: 36rem;
+    opacity: 0.35;
+  }
+
+  .sign-in__line {
+    font-size: var(--t-lg);
+  }
+
+  .sign-in__panel {
+    align-self: center;
+    padding: var(--s7) var(--s6);
+  }
 }
