@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-20T02:03:25.099Z",
+  "generatedAt": "2026-12-20T12:30:00.000Z",
   "title": "Design System: Entrada",
   "extensions": {
     "colorMeta": {
@@ -547,6 +547,14 @@
       "css": ".ds-field { display: grid; gap: var(--s1); font-family: var(--font-ui); } .ds-field__label { font-size: var(--t-sm); font-weight: 700; color: var(--ink-1); } .ds-field__hint { font-size: var(--t-xs); color: var(--ink-3); } .ds-input { min-height: 44px; padding: var(--s2) var(--s3); border: 1.5px solid var(--line-strong); border-radius: var(--r-sm); background: var(--paper-0); color: var(--ink-1); font: inherit; font-size: var(--t-md); transition: border-color 150ms var(--ease-out); } .ds-input::placeholder { color: var(--ink-3); } .ds-input:hover { border-color: var(--ink-3); } .ds-input:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }"
     },
     {
+      "name": "Dropdown",
+      "kind": "input",
+      "refersTo": "select",
+      "description": "Our own list in place of the browser's: a field with the choice and a chevron, opening a floating list on bright stock; the current choice is bold with a serial-red check.",
+      "html": "<div class=\"ds-select\"><span class=\"ds-select__value\">Shuffle</span><span aria-hidden=\"true\">&#8964;</span></div><div class=\"ds-menu\"><div class=\"ds-menu__option ds-menu__option--on\">Shuffle<small>A different one each draw</small></div><div class=\"ds-menu__option\">Slot reels<small>Reels spell the name part by part.</small></div></div>",
+      "css": ".ds-select { display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: var(--s2) var(--s3); border: 1.5px solid var(--line-strong); border-radius: var(--r-sm); background: var(--paper-0); } .ds-menu { margin-top: 4px; padding: var(--s1); border-radius: var(--r-md); background: var(--paper-0); box-shadow: var(--shadow-float); } .ds-menu__option { display: grid; padding: var(--s2) var(--s3); border-radius: var(--r-sm); } .ds-menu__option small { color: var(--ink-3); font-size: var(--t-sm); } .ds-menu__option--on { background: var(--paper-2); font-weight: 700; }"
+    },
+    {
       "name": "Status Tag",
       "kind": "chip",
       "refersTo": "tag",
@@ -558,7 +566,7 @@
       "name": "Event Rail",
       "kind": "nav",
       "refersTo": "rail",
-      "description": "Navy directory rail: gold serial, zone groups with strips, current tab filled in its zone colour with a seal edge.",
+      "description": "Navy directory rail: gold serial, then zones that fold open into a branched tree; the current tab is filled in its zone colour with an off-white line drawn down its branch.",
       "html": "<nav class=\"ds-rail\"><p class=\"ds-rail__event\"><span class=\"ds-rail__serial\">No. 0003</span>Rosalie’s 50th Birthday</p><div class=\"ds-rail__group\" style=\"--zone: var(--zone-setup)\"><p class=\"ds-rail__label\">Set up</p><a class=\"ds-rail__tab\" href=\"#\">Details</a><a class=\"ds-rail__tab\" href=\"#\">Theme</a></div><div class=\"ds-rail__group\" style=\"--zone: var(--zone-guests)\"><p class=\"ds-rail__label\">Guests</p><a class=\"ds-rail__tab ds-rail__tab--on\" href=\"#\">Guest list</a><a class=\"ds-rail__tab\" href=\"#\">Seating</a></div></nav>",
       "css": ".ds-rail { display: flex; flex-direction: column; gap: var(--s5); width: 15rem; padding: var(--s5) var(--s3); background: var(--ink-1); font-family: var(--font-ui); } .ds-rail p { margin: 0; } .ds-rail__event { display: grid; gap: 2px; padding: 0 var(--s3) var(--s4); border-bottom: 1px solid var(--rail-rule, rgb(255 255 255 / 0.12)); color: var(--on-accent); font-weight: 700; line-height: 1.25; } .ds-rail__serial { font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.04em; color: var(--zone-setup); } .ds-rail__group { display: grid; gap: 2px; } .ds-rail__label { display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s3) var(--s2); color: var(--rail-text-muted, rgb(246 243 234 / 0.72)); font-size: var(--t-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; } .ds-rail__label::before { content: ''; width: 18px; height: 6px; border-radius: 2px; background: var(--zone); } .ds-rail__tab { display: flex; align-items: center; min-height: 44px; padding: 0 var(--s3); border-left: 4px solid transparent; border-radius: var(--r-sm); color: var(--rail-text, #c9cedb); font-size: var(--t-md); font-weight: 500; text-decoration: none; } .ds-rail__tab:hover { color: #fff; background: var(--rail-wash, rgb(255 255 255 / 0.1)); } .ds-rail__tab:focus-visible { outline: none; box-shadow: var(--focus-ring-on-navy, 0 0 0 3px rgb(201 150 26 / 0.7)); } .ds-rail__tab--on, .ds-rail__tab--on:hover { background: var(--zone); color: #fff; font-weight: 700; border-left-color: var(--zone-setup); border-radius: 0 var(--r-sm) var(--r-sm) 0; }"
     },

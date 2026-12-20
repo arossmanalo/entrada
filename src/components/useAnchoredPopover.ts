@@ -32,6 +32,8 @@ export function useAnchoredPopover<Anchor extends HTMLElement, Panel extends HTM
     const panel = panelRef.current;
     if (!anchor || !panel) return;
     const rect = anchor.getBoundingClientRect();
+    // Measuring at full height resets the list's own scroll, so it's put back afterwards.
+    const { scrollTop } = panel;
     panel.style.minWidth = `${rect.width}px`;
     panel.style.maxHeight = '';
     const natural = panel.scrollHeight;
@@ -44,16 +46,22 @@ export function useAnchoredPopover<Anchor extends HTMLElement, Panel extends HTM
     panel.style.top = `${upwards ? rect.top - GAP - height : rect.bottom + GAP}px`;
     const width = panel.offsetWidth;
     panel.style.left = `${Math.max(EDGE, Math.min(rect.left, window.innerWidth - width - EDGE))}px`;
+    panel.scrollTop = scrollTop;
   }, []);
 
   useLayoutEffect(() => {
     if (!open) return;
     place();
-    // Scrolling anything (the page, a dialog, a table) moves the anchor.
-    window.addEventListener('scroll', place, true);
+    // Scrolling anything else (the page, a dialog, a table) moves the anchor; the panel's own
+    // scrolling doesn't.
+    const onScroll = (event: Event) => {
+      if (event.target instanceof Node && panelRef.current?.contains(event.target)) return;
+      place();
+    };
+    window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', place);
     return () => {
-      window.removeEventListener('scroll', place, true);
+      window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', place);
     };
   }, [open, place]);

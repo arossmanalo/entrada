@@ -132,16 +132,12 @@
   cursor: pointer;
 }
 
-.check input {
-  margin: 2px 0 0;
-}
-
 /*
  * Checkboxes and radios drawn in the note's ink. They stay the real inputs, so labels,
  * the keyboard and screen readers work as before; only the drawing is ours.
  */
-input[type='checkbox'],
-input[type='radio'] {
+input[type='checkbox']:not(.visually-hidden),
+input[type='radio']:not(.visually-hidden) {
   appearance: none;
   display: inline-grid;
   place-content: center;
@@ -214,6 +210,10 @@ input[type='radio']:disabled {
 
 input[type='checkbox']:checked:disabled {
   background: var(--line-strong);
+}
+
+.check input {
+  margin: 2px 0 0;
 }
 
 /* Numbers are typed, or stepped with the arrow keys; the browser's tiny spinners go. */
