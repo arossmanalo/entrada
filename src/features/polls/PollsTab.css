@@ -158,3 +158,9 @@
   min-height: 36px;
   padding-block: 0;
 }
+
+@media (pointer: coarse) {
+  .poll__reveal-select {
+    min-height: 44px;
+  }
+}

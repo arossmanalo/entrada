@@ -61,9 +61,16 @@
   background: var(--paper-1);
 }
 
+/* Compact for a mouse in dense lists; a full 44px wherever a finger does the tapping. */
 .btn--small {
   min-height: 36px;
   padding: 0 var(--s3);
+}
+
+@media (pointer: coarse) {
+  .btn--small {
+    min-height: 44px;
+  }
 }
 
 .field {
@@ -184,9 +191,9 @@
 
 .table th {
   text-align: left;
-  font-size: 0.6875rem;
+  font-size: var(--t-xs);
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
   padding: var(--s2) var(--s3);

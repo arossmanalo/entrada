@@ -239,7 +239,7 @@ Each event stores five values: primary, accent, background, surface and font. `d
 - **Title** (700, 1.25rem): section headings and empty-state headings.
 - **Body** (400, 1rem, 1.5): default text and input text.
 - **Body strong** (700, 0.875rem, +0.01em): buttons, field labels and back links. Secondary text and meta use the same 0.875rem at regular weight in ink-3.
-- **Label** (700, 0.8125rem, uppercase, tracked): tally panel headings and the "On screen" chip. Hints and tags use 0.8125rem in mixed case.
+- **Label** (700, 0.8125rem, uppercase, tracked): column headers, rail group names, tally panel headings and the "On screen" chip, all tracked 0.08em. Hints and tags use 0.8125rem in mixed case.
 - **Serial** (Martian Mono, 0.92em of its context, tabular, +0.02em): figures inside any of the above. The tally count uses Display size.
 - **Guest body** (Atkinson Hyperlegible 400/700, 1rem; inputs 1.125rem): every reading line on guest phones. Guest titles scale with the viewport from 1.75rem to 2.5rem in the event's font.
 
@@ -304,7 +304,7 @@ The note's border: the "On screen" panel and the tally panels.
 Error, warn and OK: a 1.5px border in the status colour on its soft fill, 3px corners, 0.875rem medium text. Errors say what failed and offer a "Try again" button.
 
 ### Tables and ledger rows
-Hairline-ruled. Headers are 11px uppercase ink-3 over a 1.5px navy rule; cells sit on 1px hairlines with tabular figures. The events list is a ledger: each event is one ruled row with its red serial, the name at headline size, date and venue in ink-3, the three theme chips, the status tag and a chevron that slides 3px on hover.
+Hairline-ruled. Headers are 0.8125rem uppercase ink-3, tracked 0.08em, over a 1.5px navy rule; cells sit on 1px hairlines with tabular figures. The events list is a ledger: each event is one ruled row with its red serial, the name at headline size, date and venue in ink-3, the three theme chips, the status tag and a chevron that slides 3px on hover.
 
 ### Navigation
 - **Top bar:** navy, 61px, brand at left, account and sign-out at right; the email hides under 640px.
@@ -326,7 +326,7 @@ Event-themed: buttons are 52px fills in the event's primary with derived readabl
 ### Do:
 - **Do** use exactly one zone colour for the current zone and keep every other zone to its small rail strip.
 - **Do** set every count and code as a serial: Martian Mono, tabular figures, serial red on paper (seal gold on navy).
-- **Do** give every control a target of at least 44px, and 52px on guest phones.
+- **Do** give every control a target of at least 44px, and 52px on guest phones. Small buttons in dense lists may sit at 36px for a mouse, and grow to 44px on touch screens (`pointer: coarse`).
 - **Do** frame a primary panel with the double rule (1.5px navy outside, a 1px hairline 5px inside) instead of a shadow or a card.
 - **Do** put destructive actions in their own section at the end of the page, with an outlined danger button and a confirm dialog.
 - **Do** keep transitions at 150ms ease-out on colour and transform (220ms for the rail folding), and let reduced motion cut them to nothing.

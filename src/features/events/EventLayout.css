@@ -64,7 +64,7 @@
   gap: var(--s1);
   justify-self: start;
   width: fit-content;
-  min-height: 32px;
+  min-height: 44px;
   color: var(--ink-2);
   font-size: var(--t-sm);
   font-weight: 700;
@@ -253,9 +253,9 @@
     gap: var(--s2);
     padding: 0 var(--s3) var(--s2);
     color: rgb(246 243 234 / 0.72);
-    font-size: 0.6875rem;
+    font-size: var(--t-xs);
     font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
   }
 
