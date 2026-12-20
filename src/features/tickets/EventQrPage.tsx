@@ -53,7 +53,7 @@ export function EventQrPage() {
   const logo = assetUrl(event.logoPath);
 
   return (
-    <EventThemeScope theme={event.theme} className="event-qr">
+    <EventThemeScope theme={event.theme} className="event-qr event-stage">
       <article className="event-qr__sign">
         <div className="event-qr__info">
           <header className="event-qr__head">

@@ -53,10 +53,18 @@
   object-fit: contain;
 }
 
+.public__head {
+  margin-bottom: var(--s2);
+}
+
+/* The event's name is the headline of every guest page: large, set tight. */
 .public__title {
-  font-size: clamp(1.75rem, 7vw, 2.5rem);
-  line-height: 1.05;
+  font-size: clamp(2.5rem, 12vw, 4rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: var(--stage-track);
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .public__panel {
@@ -74,6 +82,7 @@
 
 .public__panel h2 {
   font-size: var(--t-xl);
+  letter-spacing: -0.02em;
 }
 
 .public__link-button {
@@ -107,7 +116,7 @@
 .ticket-card__qr {
   justify-self: center;
   padding: var(--s3);
-  background: #ffffff;
+  background: var(--print-white);
   border-radius: var(--r-sm);
 }
 

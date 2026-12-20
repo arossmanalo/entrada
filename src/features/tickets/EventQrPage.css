@@ -10,11 +10,8 @@
 .event-qr {
   display: grid;
   min-height: 100dvh;
-  padding: clamp(24px, 5vw, 96px);
-  background: var(--ev-bg);
+  padding: var(--stage-pad);
   color: var(--ev-text);
-  /* Wide enough to read as the event's colour from across the doorway, not a hairline. */
-  border-top: clamp(16px, 1.8vw, 36px) solid var(--ev-primary);
 }
 
 .event-qr__sign {
@@ -48,8 +45,9 @@
 
 .event-qr__event {
   font-size: clamp(1.75rem, 3.6vw, 3.5rem);
-  font-weight: 700;
-  line-height: 1.1;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--stage-track);
   overflow-wrap: anywhere;
 }
 
@@ -66,9 +64,11 @@
 }
 
 .event-qr__title {
-  font-size: clamp(2.5rem, 5.5vw, 6rem);
-  line-height: 1;
-  letter-spacing: -0.02em;
+  font-size: clamp(3rem, 7.5vw, 8.5rem);
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: var(--stage-track);
+  color: var(--ev-primary);
   text-wrap: balance;
 }
 
@@ -104,11 +104,16 @@
   font-variant-numeric: lining-nums;
 }
 
+/* The code stands on a plinth tile in the room's surface colour. */
 .event-qr__code-block {
   display: grid;
   justify-items: center;
   gap: var(--s3);
   margin: 0;
+  padding: clamp(14px, 1.6vw, 28px);
+  border-radius: var(--r-md);
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
 }
 
 /* Scanners need dark on light with a quiet margin, whatever the event colours. */
@@ -164,7 +169,9 @@
     background: var(--print-white);
   }
 
-  .event-qr {
+  .event-qr,
+  .event-qr.event-stage {
+    background: var(--ev-bg);
     width: 210mm;
     height: 297mm;
     min-height: 0;

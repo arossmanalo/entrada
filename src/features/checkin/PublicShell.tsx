@@ -11,7 +11,7 @@ export function PublicShell({ event, children }: { event: PublicEvent; children:
   const banner = assetUrl(event.bannerPath);
   const logo = assetUrl(event.logoPath);
   return (
-    <EventThemeScope theme={event.theme} className="public">
+    <EventThemeScope theme={event.theme} className="public event-stage">
       {banner ? <img className="public__banner" src={banner} alt="" /> : null}
       <main className="public__main">
         <header className="public__head">
@@ -35,7 +35,7 @@ export function PublicShell({ event, children }: { event: PublicEvent; children:
 /** Loading / missing states before we know the event's theme. */
 export function PublicMessage({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <EventThemeScope theme={DEFAULT_THEME} className="public">
+    <EventThemeScope theme={DEFAULT_THEME} className="public event-stage">
       <main className="public__main">
         <h1 className="public__title">{title}</h1>
         {children}
