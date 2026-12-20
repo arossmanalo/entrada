@@ -20,6 +20,9 @@ const PINGS = ['raffle', 'wall_mode', 'check_in'];
 const RESYNC_MS = 10_000;
 const DECOYS = 30;
 
+/** Past this many characters a prize name is set smaller before the draw, so it stays on two lines. */
+const LONG_PRIZE = 16;
+
 /**
  * The raffle on the main screen. It only displays: the host picks the prize and draws from
  * the Prizes tab, and every draw made while this screen is open plays here in turn. It runs
@@ -130,7 +133,9 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
               <p className="stage__eyebrow">
                 Prize {prizeNumber} of {prizes.length}
               </p>
-              <h1 className="stage__prize">{prize.name}</h1>
+              <h1 className={prize.name.length > LONG_PRIZE ? 'stage__prize stage__prize--long' : 'stage__prize'}>
+                {prize.name}
+              </h1>
               <p className="stage__meta">
                 {remaining} of {prize.quantity} left · {eligible} {eligible === 1 ? 'person' : 'people'} in the draw
                 {prize.groupLabel ? ` · ${prize.groupLabel} only` : ''}

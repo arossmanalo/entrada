@@ -121,9 +121,13 @@
 }
 
 .stage__main--waiting .stage__prize {
-  font-size: clamp(3rem, min(9vw, 16vh), 11rem);
+  font-size: clamp(3.5rem, min(15vw, 30vh), 20rem);
   line-height: 0.92;
   color: var(--ev-primary);
+}
+
+.stage__main--waiting .stage__prize--long {
+  font-size: clamp(3rem, min(8vw, 16vh), 11rem);
 }
 
 .stage__main--waiting .stage__center {
