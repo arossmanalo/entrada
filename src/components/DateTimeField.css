@@ -36,7 +36,7 @@
 }
 
 .date-menu__title {
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .date-menu__nav {
@@ -65,7 +65,7 @@
   padding: 0 0 var(--s1);
   color: var(--ink-3);
   font-size: var(--t-xs);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: 0.04em;
   text-align: center;
 }
@@ -99,7 +99,7 @@
 
 /* Today keeps an underline in serial red, so it reads without colour alone. */
 .date-menu__day[aria-current='date'] {
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: underline 2px var(--serial);
   text-underline-offset: 4px;
 }
@@ -108,7 +108,7 @@
 .date-menu__day--chosen:hover {
   background: var(--accent);
   color: var(--on-accent);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .date-menu__day--chosen[aria-current='date'] {

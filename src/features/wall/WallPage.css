@@ -27,9 +27,11 @@
   gap: clamp(20px, 3.6vh, 48px);
   min-width: 0;
   min-height: 0;
+  margin: clamp(10px, 1vw, 20px) 0 clamp(10px, 1vw, 20px) clamp(10px, 1vw, 20px);
   padding: var(--stage-pad) clamp(28px, 3.4vw, 72px);
-  background: var(--ev-primary);
-  color: var(--ev-on-primary);
+  border-radius: var(--stage-radius);
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
 }
 
 /* The name gives way before the count and the code do: a very long one is cut, never them. */
@@ -54,8 +56,9 @@
 }
 
 .wall__title {
+  font-family: var(--ev-display);
   font-size: clamp(2rem, 3.4vw, 4.5rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 0.95;
   letter-spacing: var(--stage-track);
   overflow-wrap: anywhere;
@@ -78,7 +81,6 @@
 .wall__details {
   display: grid;
   gap: 4px;
-  font-family: var(--font-guest);
   font-size: clamp(1.125rem, 1.6vw, 2rem);
   font-weight: 600;
   line-height: 1.3;
@@ -94,7 +96,7 @@
 
 .wall__number {
   font-size: clamp(3rem, min(5.6vw, 11vh), 7rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 0.85;
   letter-spacing: var(--stage-track);
   /* Some event fonts default to old-style figures that drop below the line. */
@@ -106,7 +108,6 @@
 }
 
 .wall__label {
-  font-family: var(--font-guest);
   font-size: clamp(1rem, 1.5vw, 1.75rem);
 }
 
@@ -116,7 +117,7 @@
   align-items: center;
   gap: clamp(14px, 1.6vw, 28px);
   padding-top: clamp(16px, 2.8vh, 36px);
-  border-top: 1px solid color-mix(in oklab, var(--ev-on-primary), transparent 75%);
+  border-top: 1px solid color-mix(in oklab, var(--ev-on-surface), transparent 80%);
 }
 
 .wall__qr-code {
@@ -144,14 +145,12 @@
 }
 
 .wall__qr-title {
-  font-family: var(--font-guest);
   font-size: clamp(1.125rem, 1.6vw, 2rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.15;
 }
 
 .wall__qr-url {
-  font-family: var(--font-guest);
   font-size: clamp(0.875rem, 1vw, 1.25rem);
   overflow-wrap: anywhere;
 }
@@ -170,7 +169,6 @@
 
 /* Section names on the stage: quiet captions in the reading face, never shouting caps. */
 .wall__arrivals-title {
-  font-family: var(--font-guest);
   font-size: clamp(1rem, 1.5vw, 1.75rem);
   font-weight: 600;
   color: var(--ev-text-muted);
@@ -180,7 +178,6 @@
 .wall__waiting,
 .wall__poll-foot,
 .wall__name-since {
-  font-family: var(--font-guest);
 }
 
 .wall__waiting {
@@ -299,8 +296,8 @@
   justify-items: center;
   gap: clamp(8px, 2vh, 24px);
   padding: var(--stage-pad);
-  background: var(--ev-primary);
-  color: var(--ev-on-primary);
+  background: var(--ev-bg);
+  color: var(--ev-text);
   text-align: center;
   animation: spotlight-in 320ms var(--ease-out) both;
 }
@@ -310,14 +307,13 @@
 }
 
 .spotlight__caption {
-  font-family: var(--font-guest);
   font-size: clamp(1.5rem, 3vw, 3.5rem);
 }
 
 .spotlight__name {
   max-width: 14ch;
   font-size: clamp(5rem, min(18vw, 34vh), 24rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 0.9;
   letter-spacing: var(--stage-track);
   overflow-wrap: anywhere;
@@ -506,7 +502,6 @@
 }
 
 .wall__question-unit {
-  font-family: var(--font-guest);
   font-size: clamp(0.875rem, 1.1vw, 1.375rem);
   font-weight: 400;
   letter-spacing: 0;
@@ -706,7 +701,7 @@
 .wall__timer-digits {
   font-variant-numeric: tabular-nums lining-nums;
   font-size: clamp(5rem, 22vw, 22rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: -0.03em;
   color: var(--ev-primary);
@@ -757,7 +752,7 @@
 .wall__bingo-last {
   font-variant-numeric: lining-nums;
   font-size: clamp(4rem, 10vw, 10rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 0.9;
   letter-spacing: var(--stage-track);
   color: var(--ev-primary);
@@ -789,7 +784,7 @@
 .wall__bingo-cell--called {
   background: var(--ev-primary);
   color: var(--ev-on-primary);
-  font-weight: 700;
+  font-weight: 600;
   opacity: 1;
 }
 
@@ -845,7 +840,7 @@
 
 .quiz-timer__seconds {
   font-size: clamp(2rem, 3.6vw, 4.5rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
 }
 
@@ -891,7 +886,7 @@
   background: var(--ev-primary);
   color: var(--ev-on-primary);
   font-size: 0.8em;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .wall__quiz-text {
@@ -904,7 +899,7 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* After the reveal, each tile fills by its share of answers; wrong ones step back. */

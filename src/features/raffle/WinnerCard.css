@@ -35,7 +35,6 @@
 }
 
 .winner-card__eyebrow {
-  font-family: var(--font-guest);
   font-size: clamp(1.125rem, 1.8vw, 2.25rem);
   font-weight: 600;
   color: var(--ev-text-muted);
@@ -43,7 +42,7 @@
 
 .winner-card__name {
   font-size: clamp(3.5rem, min(12vw, 22vh), 14rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 0.95;
   letter-spacing: -0.035em;
   color: var(--ev-primary);
@@ -52,7 +51,6 @@
 }
 
 .winner-card__group {
-  font-family: var(--font-guest);
   font-size: clamp(1.125rem, 2vw, 2.25rem);
   color: var(--ev-text-muted);
 }
@@ -81,7 +79,6 @@
 }
 
 .winner-card__note {
-  font-family: var(--font-guest);
   font-size: clamp(1rem, 1.6vw, 1.75rem);
   font-weight: 600;
   color: var(--ev-text-muted);

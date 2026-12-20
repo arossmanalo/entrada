@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { contrastRatio, mix, parseHex } from './color';
-import { deriveTheme, readableTextOn, TEXT_CONTRAST } from './deriveTheme';
+import {
+  deriveTheme,
+  liftForStage,
+  onStage,
+  readableTextOn,
+  STAGE_BACKGROUND,
+  TEXT_CONTRAST,
+} from './deriveTheme';
 import { DEFAULT_THEME, parseEventTheme, THEME_PRESETS } from './eventTheme';
 
 describe('color', () => {
@@ -77,5 +84,29 @@ describe('parseEventTheme', () => {
   it('handles non-objects', () => {
     expect(parseEventTheme(null)).toEqual(DEFAULT_THEME);
     expect(parseEventTheme('x')).toEqual(DEFAULT_THEME);
+  });
+});
+
+describe('onStage', () => {
+  it('keeps a main colour that already reads on black', () => {
+    expect(onStage({ ...DEFAULT_THEME, primary: '#d4a64a' }).primary).toBe('#d4a64a');
+  });
+
+  it('lifts a dark main colour until it reads on black', () => {
+    for (const primary of ['#1d4e89', '#1f5c4a', '#000000', '#7a0019']) {
+      const lifted = liftForStage(primary);
+      expect(lifted, primary).not.toBe(primary);
+      expect(contrastRatio(lifted, STAGE_BACKGROUND), primary).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+    }
+  });
+
+  it('puts every preset on the black stage with readable text on its colour', () => {
+    for (const preset of THEME_PRESETS) {
+      const { vars } = deriveTheme(onStage(preset.theme));
+      expect(vars['--ev-bg'], preset.name).toBe(STAGE_BACKGROUND);
+      const onPrimary = vars['--ev-on-primary'] ?? '';
+      const primary = vars['--ev-primary'] ?? '';
+      expect(contrastRatio(onPrimary, primary), preset.name).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+    }
   });
 });

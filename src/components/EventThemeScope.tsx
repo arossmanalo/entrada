@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
-import { deriveTheme } from '../lib/theme/deriveTheme';
+import { deriveTheme, onStage } from '../lib/theme/deriveTheme';
 import type { EventTheme } from '../lib/theme/eventTheme';
 import { googleFontUrl } from '../lib/theme/fonts';
 
@@ -24,7 +24,7 @@ interface Props {
 /** Applies an event's derived colour and font tokens (`--ev-*`) to everything inside. */
 export function EventThemeScope({ theme, className, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const vars = useMemo(() => deriveTheme(theme).vars, [theme]);
+  const vars = useMemo(() => deriveTheme(onStage(theme)).vars, [theme]);
   useEventFont(theme.font);
 
   useLayoutEffect(() => {

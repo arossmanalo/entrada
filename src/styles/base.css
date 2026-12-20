@@ -6,13 +6,15 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
   font-family: var(--font-ui);
   font-size: var(--t-md);
-  line-height: 1.5;
+  line-height: 1.47;
+  letter-spacing: var(--track-body);
   color: var(--ink-1);
   background: var(--ground);
   caret-color: var(--link);
@@ -35,8 +37,9 @@ h1,
 h2,
 h3 {
   margin: 0;
+  font-weight: 600;
   line-height: 1.08;
-  letter-spacing: -0.025em;
+  letter-spacing: var(--track-display);
   text-wrap: balance;
 }
 

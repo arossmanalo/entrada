@@ -29,7 +29,7 @@
 .bingo-host__last {
   min-width: 6ch;
   font-size: var(--t-2xl);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 

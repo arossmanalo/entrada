@@ -1,25 +1,26 @@
-import { useMemo, useState } from 'react';
-import { AlertTriangle } from 'lucide-react';
+import { useState } from 'react';
 import { showToast } from '../../components/toast';
 import { updateEvent } from '../../api/events';
 import { errorMessage } from '../../api/errors';
 import { assetUrl } from '../../api/storage';
 import { EventThemeScope } from '../../components/EventThemeScope';
 import { isHexColor } from '../../lib/theme/color';
-import { deriveTheme } from '../../lib/theme/deriveTheme';
 import { THEME_PRESETS, type EventTheme } from '../../lib/theme/eventTheme';
 import { EVENT_FONTS } from '../../lib/theme/fonts';
 import { Select } from '../../components/Select';
 import { useEventContext } from './eventContext';
 import './ThemeTab.css';
 
-type ColorKey = 'primary' | 'accent' | 'background' | 'surface';
+/** Event screens sit on a fixed black stage, so only these two colours are the event's own. */
+type ColorKey = 'primary' | 'accent';
 
 const COLOR_FIELDS: { key: ColorKey; label: string; hint: string }[] = [
-  { key: 'primary', label: 'Main colour', hint: 'Buttons, headings, the raffle winner card.' },
-  { key: 'accent', label: 'Accent', hint: 'Highlights and confetti. Used as a fill.' },
-  { key: 'background', label: 'Background', hint: 'Behind everything on every screen.' },
-  { key: 'surface', label: 'Panels', hint: 'Forms and name cards.' },
+  {
+    key: 'primary',
+    label: 'Main colour',
+    hint: 'The one colour on the black screens: buttons, the newest arrival, the winner. Dark colours are lightened so they stay readable.',
+  },
+  { key: 'accent', label: 'Accent', hint: 'Confetti and highlights.' },
 ];
 
 function sameTheme(a: EventTheme, b: EventTheme): boolean {
@@ -29,10 +30,12 @@ function sameTheme(a: EventTheme, b: EventTheme): boolean {
 export function ThemeTab() {
   const { event, replaceEvent } = useEventContext();
   const [draft, setDraft] = useState<EventTheme>(event.theme);
-  const [hexText, setHexText] = useState<Record<ColorKey, string>>({ ...event.theme });
+  const [hexText, setHexText] = useState<Record<ColorKey, string>>({
+    primary: event.theme.primary,
+    accent: event.theme.accent,
+  });
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const warnings = useMemo(() => deriveTheme(draft).warnings, [draft]);
   const dirty = !sameTheme(draft, event.theme);
   const logo = assetUrl(event.logoPath);
 
@@ -46,7 +49,7 @@ export function ThemeTab() {
 
   function applyTheme(theme: EventTheme) {
     setDraft(theme);
-    setHexText({ ...theme });
+    setHexText({ primary: theme.primary, accent: theme.accent });
   }
 
   async function handleSave() {
@@ -77,7 +80,6 @@ export function ThemeTab() {
                 onClick={() => applyTheme(preset.theme)}
               >
                 <span className="preset__swatches" aria-hidden="true">
-                  <span style={{ background: preset.theme.background }} />
                   <span style={{ background: preset.theme.primary }} />
                   <span style={{ background: preset.theme.accent }} />
                 </span>
@@ -124,15 +126,6 @@ export function ThemeTab() {
           </label>
         </section>
 
-        {warnings.length > 0 ? (
-          <div className="notice notice--warn" role="status">
-            {warnings.map((warning) => (
-              <p key={warning.field}>
-                <AlertTriangle size={14} aria-hidden="true" /> {warning.message} (contrast {warning.ratio.toFixed(1)}:1)
-              </p>
-            ))}
-          </div>
-        ) : null}
         {error ? (
           <div className="notice notice--error" role="alert">
             {error}

@@ -41,8 +41,8 @@
   bottom: calc(100% + var(--s1));
   padding: var(--s1) var(--s2);
   border-radius: var(--r-sm);
-  background: var(--ink-1);
-  color: var(--on-accent);
+  background: var(--pop);
+  color: var(--ink-1);
   font-size: var(--t-xs);
   font-weight: 600;
   white-space: nowrap;

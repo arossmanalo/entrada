@@ -3,7 +3,7 @@
   align-items: center;
   gap: var(--s2);
   font-size: var(--t-lg);
-  font-weight: 800;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: inherit;
 }
@@ -14,10 +14,10 @@
   width: 28px;
   height: 28px;
   border-radius: var(--r-sm);
-  background: var(--on-accent);
-  color: var(--ink-1);
+  background: var(--ink-1);
+  color: var(--ground);
   font-size: var(--t-md);
-  font-weight: 800;
+  font-weight: 600;
 }
 
 .wordmark--lg {

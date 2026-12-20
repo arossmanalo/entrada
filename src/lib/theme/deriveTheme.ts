@@ -20,12 +20,16 @@ export interface DerivedTheme {
 }
 
 /**
- * Text colour for a background: near-black or near-white, tinted slightly toward
- * the brand colour, backing off the tint if it would drop below 4.5:1.
+ * Text colour for a background: near-black or the reference's porcelain white. With a tint,
+ * it leans slightly toward that colour, backing off if it would drop below 4.5:1.
  */
-export function readableTextOn(background: string, tint: string): string {
+export function readableTextOn(background: string, tint?: string): string {
   const useDark = contrastRatio(INK_DARK, background) >= contrastRatio(INK_LIGHT, background);
-  const base = useDark ? '#111111' : '#fafafa';
+  const base = useDark ? '#111111' : '#f5f5f7';
+  if (tint === undefined) {
+    if (contrastRatio(base, background) >= TEXT_CONTRAST) return base;
+    return useDark ? INK_DARK : INK_LIGHT;
+  }
   for (const amount of [0.14, 0.08, 0.04, 0]) {
     const candidate = mix(base, tint, amount);
     if (contrastRatio(candidate, background) >= TEXT_CONTRAST) return candidate;
@@ -42,13 +46,40 @@ function mutedTextOn(background: string, text: string): string {
   return text;
 }
 
+/** The event screens' fixed surfaces: a black stage with charcoal panels on it. */
+export const STAGE_BACKGROUND = '#000000';
+export const STAGE_SURFACE = '#1d1d1f';
+
+/** Lighten a colour toward white until it reads as text on the black stage. */
+export function liftForStage(colour: string): string {
+  for (const amount of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]) {
+    const candidate = mix(colour, '#ffffff', amount);
+    if (contrastRatio(candidate, STAGE_BACKGROUND) >= TEXT_CONTRAST) return candidate;
+  }
+  return '#ffffff';
+}
+
+/**
+ * The theme as the event screens use it: the stage's own surfaces, with the event's main
+ * colour as the one accent, lifted where it would sink into the black.
+ */
+export function onStage(theme: EventTheme): EventTheme {
+  return {
+    ...theme,
+    background: STAGE_BACKGROUND,
+    surface: STAGE_SURFACE,
+    primary: liftForStage(theme.primary),
+  };
+}
+
 /**
  * Accent is only ever used as a fill with `--ev-on-accent` text on it, never as text on
  * the background, so it has no contrast warning of its own.
  */
 export function deriveTheme(theme: EventTheme): DerivedTheme {
-  const text = readableTextOn(theme.background, theme.primary);
-  const onSurface = readableTextOn(theme.surface, theme.primary);
+  // Type on the stage and its panels stays neutral; only text on the event's colours leans.
+  const text = readableTextOn(theme.background);
+  const onSurface = readableTextOn(theme.surface);
   const onPrimary = readableTextOn(theme.primary, theme.primary);
   const onAccent = readableTextOn(theme.accent, theme.accent);
 
@@ -84,7 +115,7 @@ export function deriveTheme(theme: EventTheme): DerivedTheme {
     '--ev-on-accent': onAccent,
     '--ev-border': mix(theme.background, text, 0.16),
     '--ev-border-strong': mix(theme.background, text, 0.32),
-    '--ev-font': fontStack(theme.font),
+    '--ev-display': fontStack(theme.font),
   };
   return { vars, warnings };
 }

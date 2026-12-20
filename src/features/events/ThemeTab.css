@@ -156,16 +156,17 @@
   gap: var(--s2);
   min-width: 0;
   padding: var(--s4);
-  background: var(--ev-primary);
-  color: var(--ev-on-primary);
+  border-radius: var(--r-md);
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
 }
 
 .theme-preview__title {
   display: grid;
   gap: var(--s2);
-  font-family: var(--ev-font);
+  font-family: var(--ev-display);
   font-size: var(--t-lg);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1;
   letter-spacing: var(--stage-track);
   overflow-wrap: anywhere;
@@ -183,9 +184,8 @@
 }
 
 .theme-preview__number {
-  font-family: var(--ev-font);
   font-size: clamp(2.25rem, 4vw, 3.5rem);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 0.9;
   letter-spacing: var(--stage-track);
   font-variant-numeric: tabular-nums lining-nums;
@@ -202,7 +202,6 @@
   margin: 0;
   padding: var(--s4);
   list-style: none;
-  font-family: var(--ev-font);
   font-size: var(--t-lg);
   font-weight: 600;
   letter-spacing: var(--stage-track);
@@ -259,9 +258,8 @@
 }
 
 .theme-preview__winner-name {
-  font-family: var(--ev-font);
   font-size: var(--t-2xl);
-  font-weight: 700;
+  font-weight: 600;
   line-height: 0.95;
   letter-spacing: var(--stage-track);
   color: var(--ev-primary);

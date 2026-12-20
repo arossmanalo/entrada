@@ -1,10 +1,11 @@
 /* Shared look for event-facing screens; colours come from EventThemeScope. */
 
+/* Every event screen reads in the one family; only the event's name takes its own font. */
 .event-scope {
   min-height: 100dvh;
   background: var(--ev-bg);
   color: var(--ev-text);
-  font-family: var(--ev-font);
+  font-family: var(--font-ui);
 }
 
 .ev-btn {
@@ -15,18 +16,14 @@
   min-height: 52px;
   padding: 0 var(--s5);
   border: 0;
-  border-radius: var(--r-sm);
+  border-radius: 999px;
   background: var(--ev-primary);
   color: var(--ev-on-primary);
-  font-weight: 700;
+  font-weight: 600;
   font-size: var(--t-md);
   cursor: pointer;
   text-decoration: none;
   transition: background-color 150ms var(--ease-out);
-}
-
-.event-stage .ev-btn {
-  border-radius: 999px;
 }
 
 .ev-btn:hover {
@@ -46,9 +43,10 @@
   width: 100%;
   min-height: 52px;
   padding: var(--s2) var(--s4);
+  padding-inline: var(--s5);
   border: 1px solid var(--ev-border-strong);
-  border-radius: var(--r-sm);
-  background: var(--ev-surface);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.04);
   color: var(--ev-on-surface);
   font-size: 1.125rem;
 }
@@ -78,19 +76,15 @@
 }
 
 /*
- * The gallery stage for the main screen, the raffle and the entrance sign: the event's
- * background, a touch brighter where the exhibit stands and falling darker toward the edges,
- * like a room lit for one object.
+ * The stage for the main screen, the raffle and the entrance sign: uninterrupted black, with
+ * charcoal panels at 28px corners set into it. Depth comes from the surface step, never glow.
  */
 .event-scope.event-stage {
   --stage-pad: clamp(28px, 4.5vw, 96px);
-  --stage-radius: clamp(20px, 1.6vw, 28px);
-  --stage-track: -0.022em;
+  --stage-radius: 28px;
+  --stage-track: -0.015em;
   /* On the stage, shapes are soft and generous; the admin keeps its tight corners. */
   --r-sm: 12px;
   --r-md: var(--stage-radius);
-  background:
-    radial-gradient(90% 75% at 42% 45%, color-mix(in oklab, var(--ev-bg), white 9%) 0%, transparent 70%),
-    radial-gradient(140% 120% at 50% 50%, transparent 50%, color-mix(in oklab, var(--ev-bg), black 38%) 100%),
-    var(--ev-bg);
+  background: var(--ev-bg);
 }

@@ -44,18 +44,12 @@
 }
 
 .event-qr__event {
+  font-family: var(--ev-display);
   font-size: clamp(1.75rem, 3.6vw, 3.5rem);
   font-weight: 600;
   line-height: 1;
   letter-spacing: var(--stage-track);
   overflow-wrap: anywhere;
-}
-
-/* What guests read rather than glance at uses the readable face, as on their phones. */
-.event-qr__date,
-.event-qr__steps,
-.event-qr__url {
-  font-family: var(--font-guest);
 }
 
 .event-qr__date {
@@ -100,7 +94,7 @@
   border-radius: 50%;
   background: var(--ev-primary);
   color: var(--ev-on-primary);
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: lining-nums;
 }
 

@@ -22,7 +22,8 @@
   align-items: stretch;
   gap: var(--s1);
   padding: var(--s3) var(--s2);
-  background: var(--ink-1);
+  background: var(--chrome);
+  box-shadow: inset -1px 0 0 var(--line);
   color: var(--rail-text);
 }
 
@@ -34,10 +35,10 @@
   height: 40px;
   margin-bottom: var(--s4);
   border-radius: var(--r-sm);
-  background: var(--on-accent);
-  color: var(--ink-1);
+  background: var(--ink-1);
+  color: var(--ground);
   font-size: var(--t-lg);
-  font-weight: 800;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -124,7 +125,7 @@
 
 .page-band__title h1 {
   font-size: clamp(2.25rem, 5vw, 3.5rem);
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1;
 }

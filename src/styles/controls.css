@@ -79,7 +79,7 @@
 
 .field__label {
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-1);
 }
 
@@ -93,9 +93,9 @@
 .textarea {
   width: 100%;
   min-height: 44px;
-  padding: var(--s2) var(--s3);
+  padding: var(--s2) var(--s4);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
+  border-radius: 999px;
   background: var(--paper-0);
   font-size: var(--t-md);
   transition: border-color 150ms var(--ease-out);
@@ -114,6 +114,7 @@
 
 .textarea {
   min-height: 88px;
+  border-radius: var(--r-sm);
   resize: vertical;
 }
 

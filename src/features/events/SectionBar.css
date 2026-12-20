@@ -48,7 +48,7 @@
 }
 
 .sections__zone[aria-current] {
-  color: var(--on-accent);
+  color: var(--ground);
 }
 
 .sections__tabs {

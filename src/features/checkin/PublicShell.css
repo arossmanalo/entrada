@@ -3,18 +3,9 @@
   flex-direction: column;
 }
 
-/* Beats the shared event-scope rule, which gives every event screen the event's font. */
-.event-scope.public {
-  font-family: var(--font-guest);
-}
-
-/*
- * The event's own font carries its name; section headings and reading text stay in the
- * readable face, since a display font set small gets cramped.
- */
-.public__title,
-.public h1 {
-  font-family: var(--ev-font);
+/* The event's own font carries its name, and nothing else. */
+.public__title {
+  font-family: var(--ev-display);
 }
 
 .public__banner {
