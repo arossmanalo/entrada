@@ -69,7 +69,7 @@ export function DashboardTab() {
 
   return (
     <div className="dashboard">
-      <dl className="dashboard__figures">
+      <dl className="dashboard__figures stagger">
         <div className="figure figure--lead">
           <dt>Checked in</dt>
           <dd>

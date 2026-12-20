@@ -110,6 +110,53 @@ img {
   }
 }
 
+/*
+ * A list whose rows arrive one after another as it first shows, 25ms apart and never more than
+ * 200ms in all, so a long list doesn't keep the page waiting.
+ */
+.stagger > * {
+  animation: scene-rise 220ms var(--ease-out) backwards;
+  animation-delay: 200ms;
+}
+
+.stagger > :nth-child(1) {
+  animation-delay: 0ms;
+}
+
+.stagger > :nth-child(2) {
+  animation-delay: 25ms;
+}
+
+.stagger > :nth-child(3) {
+  animation-delay: 50ms;
+}
+
+.stagger > :nth-child(4) {
+  animation-delay: 75ms;
+}
+
+.stagger > :nth-child(5) {
+  animation-delay: 100ms;
+}
+
+.stagger > :nth-child(6) {
+  animation-delay: 125ms;
+}
+
+.stagger > :nth-child(7) {
+  animation-delay: 150ms;
+}
+
+.stagger > :nth-child(8) {
+  animation-delay: 175ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stagger > * {
+    animation: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

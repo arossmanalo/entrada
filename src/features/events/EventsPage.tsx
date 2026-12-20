@@ -56,7 +56,7 @@ export function EventsPage() {
         ) : null}
 
         {events.data && events.data.length > 0 ? (
-          <ul className="event-list">
+          <ul className="event-list stagger">
             {events.data.map((event) => (
               <li key={event.id}>
                 <Link to={`/admin/e/${event.id}`} className="event-list__row">

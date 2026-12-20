@@ -214,7 +214,7 @@ export function GuestsTab() {
                 </th>
               </tr>
             </thead>
-            <tbody>
+            <tbody className="stagger">
               {filtered.slice(0, visible).map((guest) => {
                 const busy = pending.has(guest.id);
                 return (

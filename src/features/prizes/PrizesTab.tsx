@@ -161,7 +161,7 @@ export function PrizesTab() {
         </div>
       ) : null}
 
-      <ol className="prize-list">
+      <ol className="prize-list stagger">
         {prizes.map((prize, index) => {
           const winners = draws.filter((draw) => draw.prizeId === prize.id);
           const left = prizeRemaining(prize.quantity, prize.id, draws);
