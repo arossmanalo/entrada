@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Pencil, Search, Trash2, Upload, UserPlus } from 'lucide-react';
+import { Pencil, RotateCcw, Search, Trash2, Upload, UserPlus } from 'lucide-react';
 import { errorMessage } from '../../api/errors';
 import { addGuest, checkInGuest, deleteGuest, listGuests, undoCheckIn, updateGuest } from '../../api/guests';
 import type { GuestRow } from '../../api/types';
@@ -18,7 +18,8 @@ type Dialog = { kind: 'add' } | { kind: 'edit'; guest: GuestRow } | { kind: 'del
 
 const PAGE = 200;
 
-const METHOD_LABELS = { qr_ticket: 'ticket scan', self: 'self check-in', staff: 'staff' } as const;
+/** How a guest got in, when it wasn't the usual scan of the venue QR. */
+const METHOD_LABELS = { qr_ticket: 'ticket scan', self: null, staff: 'by the host' } as const;
 
 export function GuestsTab() {
   const { event } = useEventContext();
@@ -57,6 +58,8 @@ export function GuestsTab() {
     }
   });
   const checkedIn = all.filter((guest) => guest.checkedInAt !== null).length;
+  // With no groups imported the column would only be a run of dashes.
+  const hasGroups = all.some((guest) => guest.groupLabel !== null);
   const groups = useMemo(
     () => [...new Set(all.map((guest) => guest.groupLabel).filter((group): group is string => group !== null))].sort(),
     [all],
@@ -193,7 +196,7 @@ export function GuestsTab() {
             <thead>
               <tr>
                 <th>Name</th>
-                <th className="guests__col-group">Group</th>
+                {hasGroups ? <th className="guests__col-group">Group</th> : null}
                 <th>Status</th>
                 <th>
                   <span className="visually-hidden">Actions</span>
@@ -209,26 +212,45 @@ export function GuestsTab() {
                       <span className="guests__name">{guest.fullName}</span>
                       {guest.email ? <span className="guests__email">{guest.email}</span> : null}
                     </td>
-                    <td className="guests__col-group">{guest.groupLabel ?? <span className="muted">—</span>}</td>
+                    {hasGroups ? (
+                      <td className="guests__col-group">{guest.groupLabel ?? <span className="muted">—</span>}</td>
+                    ) : null}
                     <td>
                       {guest.checkedInAt ? (
                         <span className="tag tag--ok">
                           In at {formatClock(guest.checkedInAt, event.timezone)}
-                          {guest.checkInMethod ? ` · ${METHOD_LABELS[guest.checkInMethod]}` : ''}
+                          {guest.checkInMethod && METHOD_LABELS[guest.checkInMethod]
+                            ? ` · ${METHOD_LABELS[guest.checkInMethod]}`
+                            : ''}
                         </span>
                       ) : (
                         <span className="tag">Not yet</span>
                       )}
                     </td>
                     <td className="guests__row-actions">
-                      <button
-                        className={`btn btn--small${guest.checkedInAt ? '' : ' btn--primary'}`}
-                        type="button"
-                        disabled={busy}
-                        onClick={() => toggleCheckIn(guest)}
-                      >
-                        {busy ? '…' : guest.checkedInAt ? 'Undo' : 'Check in'}
-                      </button>
+                      {guest.checkedInAt ? (
+                        // Undoing is rare and easy to hit by mistake at a busy door, so it sits
+                        // with the other quiet row actions rather than as a button of its own.
+                        <button
+                          className="btn btn--small btn--quiet"
+                          type="button"
+                          disabled={busy}
+                          aria-label={`Undo check-in for ${guest.fullName}`}
+                          title="Undo check-in"
+                          onClick={() => toggleCheckIn(guest)}
+                        >
+                          <RotateCcw size={16} aria-hidden="true" />
+                        </button>
+                      ) : (
+                        <button
+                          className="btn btn--small btn--primary"
+                          type="button"
+                          disabled={busy}
+                          onClick={() => toggleCheckIn(guest)}
+                        >
+                          {busy ? '…' : 'Check in'}
+                        </button>
+                      )}
                       <button
                         className="btn btn--small btn--quiet"
                         type="button"
