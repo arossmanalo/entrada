@@ -17,18 +17,21 @@
   gap: var(--s2);
 }
 
+/* Each prize is its own white panel, its name large and its draw button in reach. */
 .prize-list {
+  display: grid;
+  gap: var(--s2);
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--line);
 }
 
 .prize {
   display: grid;
-  gap: var(--s3);
-  padding: var(--s4) 0;
-  border-bottom: 1px solid var(--line);
+  gap: var(--s4);
+  padding: var(--s5);
+  border-radius: var(--r-md);
+  background: var(--paper-0);
 }
 
 .prize__main {
@@ -56,7 +59,9 @@
 }
 
 .prize__name {
-  font-size: var(--t-lg);
+  font-size: var(--t-xl);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   overflow-wrap: anywhere;
 }
 

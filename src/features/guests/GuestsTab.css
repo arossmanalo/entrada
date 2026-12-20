@@ -89,6 +89,49 @@
   overflow-x: auto;
 }
 
+/* The list sits on one white panel; each guest gets a roomy row with their mark. */
+.guests__table-wrap > .guests__table {
+  border-radius: var(--r-md);
+  background: var(--paper-0);
+}
+
+.table.guests__table th {
+  padding: var(--s3) var(--s5);
+  border-bottom-color: var(--line);
+}
+
+.table.guests__table td {
+  padding: var(--s3) var(--s5);
+}
+
+.table.guests__table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.guests__who {
+  display: flex;
+  align-items: center;
+  gap: var(--s3);
+  min-width: 0;
+}
+
+.guests__initials {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--paper-1);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+
+.guests__identity {
+  min-width: 0;
+}
+
 .guests__name {
   display: block;
   font-weight: 600;
@@ -139,13 +182,21 @@
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     gap: var(--s2) var(--s3);
-    padding: var(--s3) 0;
+    padding: var(--s4);
     border-bottom: 1px solid var(--line);
+  }
+
+  .guests__table tr:last-child {
+    border-bottom: 0;
   }
 
   .table.guests__table td {
     padding: 0;
     border: 0;
+  }
+
+  .guests__table td:nth-last-child(2) {
+    padding-left: calc(40px + var(--s3));
   }
 
   .guests__table td:first-child {

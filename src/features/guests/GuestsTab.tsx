@@ -30,6 +30,14 @@ const PAGE = 200;
 /** How a guest got in, when it wasn't the usual scan of the venue QR. */
 const METHOD_LABELS = { qr_ticket: 'ticket scan', self: null, staff: 'by the host' } as const;
 
+/** Up to two letters for a guest's mark: first and last word, or just the one word's. */
+function initialsOf(fullName: string): string {
+  const words = fullName.trim().split(/\s+/).filter(Boolean);
+  const first = words[0]?.[0] ?? '';
+  const last = words.length > 1 ? (words.at(-1)?.[0] ?? '') : '';
+  return (first + last).toUpperCase();
+}
+
 export function GuestsTab() {
   const { event } = useEventContext();
   const load = useCallback(() => listGuests(event.id), [event.id]);
@@ -220,8 +228,15 @@ export function GuestsTab() {
                 return (
                   <tr key={guest.id}>
                     <td>
-                      <span className="guests__name">{guest.fullName}</span>
-                      {guest.email ? <span className="guests__email">{guest.email}</span> : null}
+                      <div className="guests__who">
+                        <span className="guests__initials" aria-hidden="true">
+                          {initialsOf(guest.fullName)}
+                        </span>
+                        <span className="guests__identity">
+                          <span className="guests__name">{guest.fullName}</span>
+                          {guest.email ? <span className="guests__email">{guest.email}</span> : null}
+                        </span>
+                      </div>
                     </td>
                     {hasGroups ? (
                       <td className="guests__col-group">{guest.groupLabel ?? <span className="muted">—</span>}</td>
@@ -238,46 +253,48 @@ export function GuestsTab() {
                         <span className="tag">Not yet</span>
                       )}
                     </td>
-                    <td className="guests__row-actions">
-                      {guest.checkedInAt ? (
-                        // Undoing is rare and easy to hit by mistake at a busy door: it's a quiet
-                        // row action that has to be held down, or confirmed from the keyboard.
-                        <HoldButton
-                          className="btn btn--small btn--quiet"
-                          disabled={busy}
-                          label={`Undo check-in for ${guest.fullName}`}
-                          hint="Hold to undo check-in"
-                          onHold={() => toggleCheckIn(guest)}
-                          onPressWithoutHold={() => setDialog({ kind: 'undo', guest })}
-                        >
-                          <RotateCcw size={16} aria-hidden="true" />
-                        </HoldButton>
-                      ) : (
+                    <td>
+                      <div className="guests__row-actions">
+                        {guest.checkedInAt ? (
+                          // Undoing is rare and easy to hit by mistake at a busy door: it's a quiet
+                          // row action that has to be held down, or confirmed from the keyboard.
+                          <HoldButton
+                            className="btn btn--small btn--quiet"
+                            disabled={busy}
+                            label={`Undo check-in for ${guest.fullName}`}
+                            hint="Hold to undo check-in"
+                            onHold={() => toggleCheckIn(guest)}
+                            onPressWithoutHold={() => setDialog({ kind: 'undo', guest })}
+                          >
+                            <RotateCcw size={16} aria-hidden="true" />
+                          </HoldButton>
+                        ) : (
+                          <button
+                            className="btn btn--small btn--primary"
+                            type="button"
+                            disabled={busy}
+                            onClick={() => toggleCheckIn(guest)}
+                          >
+                            {busy ? '…' : 'Check in'}
+                          </button>
+                        )}
                         <button
-                          className="btn btn--small btn--primary"
+                          className="btn btn--small btn--quiet"
                           type="button"
-                          disabled={busy}
-                          onClick={() => toggleCheckIn(guest)}
+                          aria-label={`Edit ${guest.fullName}`}
+                          onClick={() => setDialog({ kind: 'edit', guest })}
                         >
-                          {busy ? '…' : 'Check in'}
+                          <Pencil size={16} aria-hidden="true" />
                         </button>
-                      )}
-                      <button
-                        className="btn btn--small btn--quiet"
-                        type="button"
-                        aria-label={`Edit ${guest.fullName}`}
-                        onClick={() => setDialog({ kind: 'edit', guest })}
-                      >
-                        <Pencil size={16} aria-hidden="true" />
-                      </button>
-                      <button
-                        className="btn btn--small btn--quiet"
-                        type="button"
-                        aria-label={`Remove ${guest.fullName}`}
-                        onClick={() => setDialog({ kind: 'delete', guest })}
-                      >
-                        <Trash2 size={16} aria-hidden="true" />
-                      </button>
+                        <button
+                          className="btn btn--small btn--quiet"
+                          type="button"
+                          aria-label={`Remove ${guest.fullName}`}
+                          onClick={() => setDialog({ kind: 'delete', guest })}
+                        >
+                          <Trash2 size={16} aria-hidden="true" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );
