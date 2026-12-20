@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { Link, NavLink, Outlet, useParams } from 'react-router';
+import { Link, NavLink, Outlet, useLocation, useParams } from 'react-router';
 import {
   Armchair,
   ArrowLeft,
@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { getEvent } from '../../api/events';
 import type { EventRow } from '../../api/types';
+import { Guilloche } from '../../components/Guilloche';
 import { useResource } from '../../hooks/useResource';
 import { formatEventDate } from '../../lib/time';
 import type { EventContext } from './eventContext';
@@ -37,9 +38,12 @@ import './EventLayout.css';
 type NavTab = { to: string; label: string; icon: LucideIcon; end?: boolean };
 
 /** Grouped by what each section is for. */
-const NAV_GROUPS: { label: string; tabs: NavTab[] }[] = [
+type Zone = 'setup' | 'guests' | 'activities' | 'results';
+
+const NAV_GROUPS: { label: string; zone: Zone; tabs: NavTab[] }[] = [
   {
     label: 'Set up',
+    zone: 'setup',
     tabs: [
       { to: '', label: 'Details', icon: Info, end: true },
       { to: 'theme', label: 'Theme', icon: Palette },
@@ -47,6 +51,7 @@ const NAV_GROUPS: { label: string; tabs: NavTab[] }[] = [
   },
   {
     label: 'Guests',
+    zone: 'guests',
     tabs: [
       { to: 'guests', label: 'Guest list', icon: Users },
       { to: 'seating', label: 'Seating', icon: Armchair },
@@ -54,6 +59,7 @@ const NAV_GROUPS: { label: string; tabs: NavTab[] }[] = [
   },
   {
     label: 'Activities',
+    zone: 'activities',
     tabs: [
       { to: 'main-screen', label: 'Main screen', icon: Monitor },
       { to: 'prizes', label: 'Raffle prizes', icon: Gift },
@@ -68,6 +74,7 @@ const NAV_GROUPS: { label: string; tabs: NavTab[] }[] = [
   },
   {
     label: 'Results',
+    zone: 'results',
     tabs: [
       { to: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
       { to: 'survey', label: 'Survey', icon: ClipboardList },
@@ -76,8 +83,15 @@ const NAV_GROUPS: { label: string; tabs: NavTab[] }[] = [
   },
 ];
 
+/** The zone a tab path belongs to; the event's details page is the first zone. */
+function zoneOf(tabPath: string): Zone {
+  return NAV_GROUPS.find((group) => group.tabs.some((tab) => tab.to === tabPath))?.zone ?? 'setup';
+}
+
 export function EventLayout() {
   const { eventId = '' } = useParams();
+  const { pathname } = useLocation();
+  const zone = zoneOf(pathname.split(`/admin/e/${eventId}`)[1]?.split('/')[1] ?? '');
   const load = useCallback(() => getEvent(eventId), [eventId]);
   const event = useResource(load);
   const { setData } = event;
@@ -109,12 +123,13 @@ export function EventLayout() {
   const context: EventContext = { event: current, replaceEvent };
 
   return (
-    <main className={`admin-page event-layout${collapsed ? ' event-layout--collapsed' : ''}`}>
-      <Link className="btn btn--quiet btn--small back-link" to="/admin">
-        <ArrowLeft size={16} aria-hidden="true" />
-        All events
-      </Link>
+    <main className={`event-layout${collapsed ? ' event-layout--collapsed' : ''}`} data-zone={zone}>
       <header className="event-layout__head">
+        <Guilloche className="event-layout__rosette" />
+        <Link className="back-link" to="/admin">
+          <ArrowLeft size={16} aria-hidden="true" />
+          All events
+        </Link>
         <div className="event-layout__title">
           <h1>{current.name}</h1>
           <p className="muted">
@@ -143,7 +158,7 @@ export function EventLayout() {
       </header>
       <nav className="event-nav" aria-label="Event sections">
         {NAV_GROUPS.map((group) => (
-          <div key={group.label} className="event-nav__group">
+          <div key={group.label} className="event-nav__group" data-zone={group.zone}>
             <p className="event-nav__label">{group.label}</p>
             {group.tabs.map((tab) => (
               <NavLink
@@ -174,7 +189,9 @@ export function EventLayout() {
           <span className="event-nav__text">{collapsed ? 'Expand sidebar' : 'Collapse sidebar'}</span>
         </button>
       </nav>
-      <Outlet context={context} />
+      <div className="event-layout__body">
+        <Outlet context={context} />
+      </div>
     </main>
   );
 }

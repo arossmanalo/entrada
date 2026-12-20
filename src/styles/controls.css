@@ -7,12 +7,13 @@
   gap: var(--s2);
   min-height: 44px;
   padding: 0 var(--s4);
-  border: 1px solid var(--line-strong);
+  border: 1.5px solid var(--ink-1);
   border-radius: var(--r-sm);
   background: var(--paper-0);
   color: var(--ink-1);
   font-size: var(--t-sm);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
@@ -24,7 +25,7 @@
 }
 
 .btn:active {
-  background: var(--paper-2);
+  transform: translateY(1px);
 }
 
 .btn:disabled {
@@ -56,6 +57,10 @@
   background: transparent;
 }
 
+.btn--quiet:hover {
+  background: var(--paper-1);
+}
+
 .btn--small {
   min-height: 36px;
   padding: 0 var(--s3);
@@ -68,8 +73,8 @@
 
 .field__label {
   font-size: var(--t-sm);
-  font-weight: 600;
-  color: var(--ink-2);
+  font-weight: 700;
+  color: var(--ink-1);
 }
 
 .field__hint {
@@ -83,10 +88,22 @@
   width: 100%;
   min-height: 44px;
   padding: var(--s2) var(--s3);
-  border: 1px solid var(--line-strong);
+  border: 1.5px solid var(--line-strong);
   border-radius: var(--r-sm);
-  background: #fff;
+  background: var(--paper-0);
   font-size: var(--t-md);
+  transition: border-color 150ms var(--ease-out);
+}
+
+.input:hover,
+.select:hover,
+.textarea:hover {
+  border-color: var(--ink-3);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--ink-3);
 }
 
 .textarea {
@@ -117,8 +134,10 @@
 
 .notice {
   padding: var(--s3) var(--s4);
-  border-left: 3px solid currentColor;
+  border: 1.5px solid currentColor;
+  border-radius: var(--r-sm);
   font-size: var(--t-sm);
+  font-weight: 500;
 }
 
 .notice--error {
@@ -165,17 +184,25 @@
 
 .table th {
   text-align: left;
-  font-weight: 600;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--ink-3);
   padding: var(--s2) var(--s3);
-  border-bottom: 1px solid var(--line-strong);
+  border-bottom: 1.5px solid var(--ink-1);
   white-space: nowrap;
 }
 
 .table td {
-  padding: var(--s2) var(--s3);
+  padding: var(--s3);
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
+  font-variant-numeric: tabular-nums;
+}
+
+.table tbody tr:hover td {
+  background: rgb(255 255 255 / 0.45);
 }
 
 .table td.num,
@@ -186,12 +213,13 @@
 
 .tag {
   display: inline-block;
-  padding: 1px var(--s2);
+  padding: 2px var(--s2);
   border-radius: var(--r-sm);
   background: var(--paper-2);
   color: var(--ink-2);
   font-size: var(--t-xs);
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .tag--ok {
@@ -208,7 +236,7 @@
   width: min(640px, calc(100vw - 2 * var(--s4)));
   max-height: calc(100dvh - 2 * var(--s4));
   padding: 0;
-  border: 1px solid var(--line);
+  border: 0;
   border-radius: var(--r-md);
   box-shadow: var(--shadow-float);
   background: var(--paper-0);
@@ -216,7 +244,7 @@
 }
 
 .dialog::backdrop {
-  background: rgb(28 29 26 / 0.4);
+  background: rgb(27 35 56 / 0.5);
 }
 
 .dialog__body {

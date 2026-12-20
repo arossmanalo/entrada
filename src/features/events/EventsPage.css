@@ -2,22 +2,34 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1px solid var(--line);
+  border-top: 1.5px solid var(--ink-1);
 }
 
+/* Each event is one ruled ledger line, numbered like a note. */
 .event-list__row {
   display: grid;
-  grid-template-columns: auto 1fr auto;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto auto auto;
   align-items: center;
-  gap: var(--s4);
-  padding: var(--s4) 0;
+  gap: var(--s4) var(--s5);
+  padding: var(--s5) var(--s3);
   border-bottom: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color 150ms var(--ease-out);
 }
 
-.event-list__swatch {
-  width: 12px;
-  height: 40px;
-  border-radius: var(--r-sm);
+.event-list__row:hover {
+  background: var(--paper-0);
+}
+
+.event-list__row:hover .event-list__go {
+  transform: translateX(3px);
+  color: var(--ink-1);
+}
+
+.event-list__serial {
+  color: var(--serial);
+  font-size: var(--t-xs);
 }
 
 .event-list__main {
@@ -27,18 +39,53 @@
 }
 
 .event-list__name {
-  font-size: var(--t-lg);
-  font-weight: 600;
-  color: var(--ink-1);
-  text-decoration: none;
+  font-size: var(--t-xl);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
   overflow-wrap: anywhere;
-}
-
-.event-list__name:hover {
-  text-decoration: underline;
 }
 
 .event-list__meta {
   font-size: var(--t-sm);
   color: var(--ink-3);
+}
+
+/* The event's own colours, as three small chips. */
+.event-list__colours {
+  display: flex;
+}
+
+.event-list__colours span {
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--paper-0);
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px var(--line-strong);
+}
+
+.event-list__colours span + span {
+  margin-left: -6px;
+}
+
+.event-list__go {
+  color: var(--ink-3);
+  transition: transform 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+
+@media (max-width: 640px) {
+  .event-list__row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s2) var(--s3);
+    padding: var(--s4) var(--s2);
+  }
+
+  .event-list__serial {
+    grid-column: 1 / -1;
+  }
+
+  .event-list__colours,
+  .event-list__go {
+    display: none;
+  }
 }

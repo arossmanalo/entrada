@@ -7,14 +7,62 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--s4);
-  padding: var(--s3) var(--s5);
-  border-bottom: 1px solid var(--line);
-  background: var(--paper-0);
+  min-height: 61px;
+  padding: var(--s2) var(--s5);
+  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  background: var(--ink-1);
+  color: var(--on-accent);
+}
+
+.admin__bar .btn--quiet {
+  color: var(--on-accent);
+}
+
+.admin__bar .btn--quiet:hover {
+  background: rgb(255 255 255 / 0.1);
 }
 
 .admin__home {
+  color: inherit;
   text-decoration: none;
   border-radius: var(--r-sm);
+}
+
+/* A page head on note paper with an engraved rosette, shared by the admin's top pages. */
+.page-band {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s4);
+  padding: var(--s7) max(var(--s5), calc((100% - 72rem) / 2 + var(--s5))) var(--s5);
+  background: var(--band);
+  border-bottom: 6px solid var(--zone-setup);
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.page-band__rosette {
+  position: absolute;
+  z-index: -1;
+  right: -60px;
+  top: 50%;
+  width: 340px;
+  height: 340px;
+  color: var(--zone-activities);
+  opacity: 0.35;
+  transform: translateY(-50%);
+}
+
+.page-band__title h1 {
+  font-size: var(--t-2xl);
+  font-weight: 800;
+}
+
+.page-band__title p {
+  color: var(--ink-2);
+  margin-top: var(--s1);
 }
 
 .admin__account {
@@ -26,7 +74,7 @@
 
 .admin__email {
   font-size: var(--t-sm);
-  color: var(--ink-3);
+  color: rgb(246 243 234 / 0.72);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

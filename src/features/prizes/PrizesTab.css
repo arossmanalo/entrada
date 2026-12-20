@@ -104,6 +104,15 @@
     grid-template-columns: auto 1fr;
   }
 
+  /* Mark claimed and No-show stack under each other rather than push past the edge. */
+  .prize__winner-actions {
+    white-space: normal;
+  }
+
+  .prize__winner-actions .btn {
+    margin: 2px 0;
+  }
+
   .prize__buttons {
     grid-column: 1 / -1;
   }

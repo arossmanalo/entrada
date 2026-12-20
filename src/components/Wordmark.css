@@ -2,10 +2,10 @@
   display: inline-flex;
   align-items: center;
   gap: var(--s2);
-  font-weight: 700;
   font-size: var(--t-lg);
+  font-weight: 800;
   letter-spacing: -0.02em;
-  color: var(--ink-1);
+  color: inherit;
 }
 
 .wordmark__mark {
@@ -14,9 +14,10 @@
   width: 28px;
   height: 28px;
   border-radius: var(--r-sm);
-  background: var(--accent);
-  color: var(--on-accent);
+  background: var(--zone-setup);
+  color: var(--ink-1);
   font-size: var(--t-md);
+  font-weight: 800;
 }
 
 .wordmark--lg {

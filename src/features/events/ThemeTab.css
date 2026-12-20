@@ -81,7 +81,7 @@
 }
 
 .color-field__hex {
-  font-family: ui-monospace, 'Cascadia Mono', monospace;
+  font-family: var(--font-mono);
   max-width: 10rem;
 }
 

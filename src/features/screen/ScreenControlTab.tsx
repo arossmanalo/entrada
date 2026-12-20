@@ -108,10 +108,10 @@ export function ScreenControlTab() {
   return (
     <div className="screen-control">
       <div className="screen-control__now">
-        <div>
-          <p className="screen-control__eyebrow">On the main screen now</p>
-          <p className="screen-control__current">{current ? current.label : 'Arrivals'}</p>
-        </div>
+        <p className="screen-control__current">
+          <span className="screen-control__on">On screen</span>
+          {current ? current.label : 'Arrivals'}
+        </p>
         <a className="btn" href={`/admin/e/${event.id}/screen`} target="_blank" rel="noreferrer">
           <Monitor size={18} aria-hidden="true" />
           Open main screen
