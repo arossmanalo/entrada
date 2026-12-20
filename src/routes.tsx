@@ -67,6 +67,7 @@ const router = createBrowserRouter([
         element: <EventLayout />,
         children: [
           { index: true, element: <DetailsTab /> },
+          { path: 'details', element: <DetailsTab /> },
           { path: 'theme', element: <ThemeTab /> },
           { path: 'guests', element: <GuestsTab /> },
           { path: 'prizes', element: <PrizesTab /> },

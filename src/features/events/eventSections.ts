@@ -1,6 +1,7 @@
 import {
   Armchair,
   ChartColumn,
+  ChartPie,
   ClipboardList,
   Download,
   Gift,
@@ -12,6 +13,8 @@ import {
   MessageCircleQuestionMark,
   Monitor,
   Palette,
+  Settings,
+  Ticket,
   Trophy,
   Users,
   Wrench,
@@ -23,20 +26,22 @@ export type NavTab = { to: string; label: string; icon: LucideIcon };
 /** Grouped by what each section is for. */
 export type Zone = 'setup' | 'guests' | 'activities' | 'results';
 
-export type NavGroup = { label: string; zone: Zone; tabs: NavTab[] };
+export type NavGroup = { label: string; zone: Zone; icon: LucideIcon; tabs: NavTab[] };
 
 export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Set up',
     zone: 'setup',
+    icon: Settings,
     tabs: [
-      { to: '', label: 'Details', icon: Info },
+      { to: 'details', label: 'Details', icon: Info },
       { to: 'theme', label: 'Theme', icon: Palette },
     ],
   },
   {
     label: 'Guests',
     zone: 'guests',
+    icon: Users,
     tabs: [
       { to: 'guests', label: 'Guest list', icon: Users },
       { to: 'seating', label: 'Seating', icon: Armchair },
@@ -45,6 +50,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Activities',
     zone: 'activities',
+    icon: Ticket,
     tabs: [
       { to: 'main-screen', label: 'Main screen', icon: Monitor },
       { to: 'prizes', label: 'Raffle prizes', icon: Gift },
@@ -60,6 +66,7 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Results',
     zone: 'results',
+    icon: ChartPie,
     tabs: [
       { to: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
       { to: 'survey', label: 'Survey', icon: ClipboardList },
@@ -68,7 +75,7 @@ export const NAV_GROUPS: NavGroup[] = [
   },
 ];
 
-/** The zone a tab path belongs to; the event's details page is the first zone. */
-export function zoneOf(tabPath: string): Zone {
-  return NAV_GROUPS.find((group) => group.tabs.some((tab) => tab.to === tabPath))?.zone ?? 'setup';
+/** The zone a tab path belongs to; null for the event's overview, which stands above them. */
+export function zoneOf(tabPath: string): Zone | null {
+  return NAV_GROUPS.find((group) => group.tabs.some((tab) => tab.to === tabPath))?.zone ?? null;
 }

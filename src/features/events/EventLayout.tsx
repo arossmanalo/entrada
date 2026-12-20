@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 import { Link, Outlet, useLocation, useParams } from 'react-router';
 import { ArrowLeft, FileText, Monitor, Printer, UserCheck } from 'lucide-react';
 import { Skeleton } from '../../components/Skeleton';
@@ -7,9 +7,7 @@ import type { EventRow } from '../../api/types';
 import { useResource } from '../../hooks/useResource';
 import { formatEventDate } from '../../lib/time';
 import type { EventContext } from './eventContext';
-import { EventNav } from './EventNav';
-import { zoneOf } from './eventSections';
-import { readSidebarCollapsed, saveSidebarCollapsed } from './sidebarPreference';
+import { SectionBar } from './SectionBar';
 import { StatusTag } from './StatusTag';
 import './EventLayout.css';
 
@@ -17,18 +15,10 @@ export function EventLayout() {
   const { eventId = '' } = useParams();
   const { pathname } = useLocation();
   const activeTab = pathname.split(`/admin/e/${eventId}`)[1]?.split('/')[1] ?? '';
-  const zone = zoneOf(activeTab);
   const load = useCallback(() => getEvent(eventId), [eventId]);
   const event = useResource(load);
   const { setData } = event;
   const replaceEvent = useCallback((next: EventRow) => setData(() => next), [setData]);
-  const [collapsed, setCollapsed] = useState(readSidebarCollapsed);
-
-  function toggleSidebar() {
-    const next = !collapsed;
-    setCollapsed(next);
-    saveSidebarCollapsed(next);
-  }
 
   if (event.data === null) {
     return (
@@ -49,7 +39,7 @@ export function EventLayout() {
   const context: EventContext = { event: current, replaceEvent };
 
   return (
-    <main className={`event-layout${collapsed ? ' event-layout--collapsed' : ''}`} data-zone={zone}>
+    <main className="event-layout">
       <header className="event-layout__head">
         <Link className="back-link" to="/admin">
           <ArrowLeft size={16} aria-hidden="true" />
@@ -81,7 +71,7 @@ export function EventLayout() {
           </a>
         </div>
       </header>
-      <EventNav activeTab={activeTab} collapsed={collapsed} onToggleCollapsed={toggleSidebar} />
+      <SectionBar activeTab={activeTab} />
       <div className="event-layout__body">
         <div key={activeTab} className="scene-enter">
           <Outlet context={context} />

@@ -1,26 +1,17 @@
-/* Every zone of an event shares one look; its icons and headings tell the zones apart. */
-[data-zone] {
-  --zone: var(--rail-selected);
-  --zone-soft: var(--paper-1);
-  --on-zone: var(--on-colour);
-}
-
 .event-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   align-content: start;
-  min-height: calc(100dvh - 61px);
+  min-height: 100dvh;
 }
 
-/* The page head: the event's name large and tight on the bare room, a hairline below. */
+/* The page head: the event's name large and tight on the bare room. */
 .event-layout__head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--s2) var(--s5);
-  padding: var(--s2) var(--s5) var(--s5);
-  border-bottom: 1px solid var(--line);
+  padding: var(--s3) var(--s6) var(--s4);
 }
 
 .back-link {
@@ -33,7 +24,7 @@
   min-height: 44px;
   color: var(--ink-2);
   font-size: var(--t-sm);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 
@@ -49,9 +40,10 @@
 }
 
 .event-layout__title h1 {
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-size: clamp(2rem, 3.6vw, 3rem);
   font-weight: 700;
   letter-spacing: -0.035em;
+  line-height: 1;
   overflow-wrap: anywhere;
 }
 
@@ -66,40 +58,23 @@
 }
 
 .event-layout__body {
+  width: 100%;
+  max-width: 80rem;
   min-width: 0;
-  padding: var(--s5) var(--s5) var(--s8);
+  padding: var(--s6) var(--s6) var(--s8);
 }
 
-@media (min-width: 960px) {
-  .event-layout {
-    grid-template-columns: 15rem minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    transition: grid-template-columns 220ms var(--ease-out);
-  }
-
-  .event-layout__head,
-  .event-layout__body {
-    grid-column: 2;
-  }
-
+@media (max-width: 640px) {
   .event-layout__head {
-    padding: var(--s2) var(--s6) var(--s5);
+    padding: var(--s2) var(--s4) var(--s4);
   }
 
   .event-layout__body {
-    padding: var(--s6) var(--s6) var(--s8);
+    padding: var(--s5) var(--s4) var(--s8);
   }
 
-  /* The rail's near-black runs the full height of the page, behind the sticky directory. */
-  .event-layout::before {
-    content: '';
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    background: var(--ink-1);
-  }
-
-  .event-layout--collapsed {
-    grid-template-columns: 4rem minmax(0, 1fr);
+  .event-layout__title h1 {
+    font-size: var(--t-xl);
   }
 }
 
