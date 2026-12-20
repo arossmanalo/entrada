@@ -113,13 +113,13 @@ components:
     textColor: "{colors.ink-1}"
     rounded: "{rounded.md}"
     padding: "24px"
-  rail:
+  strip:
     backgroundColor: "{colors.ink-1}"
-    width: "15rem"
-  rail-tab-on:
+    width: "76px"
+  strip-item-on:
     backgroundColor: "{colors.rail-selected}"
     rounded: "{rounded.sm}"
-    height: "44px"
+    height: "56px"
   dialog:
     backgroundColor: "{colors.paper-0}"
     textColor: "{colors.ink-1}"
@@ -151,9 +151,9 @@ Decoration is left out on purpose. There are no ornaments, no coloured zones, no
 - **White** (paper-0): panels, buttons, inputs, dialogs. A panel stands off the ground by tone alone, never by border or shadow.
 - **Wells** (paper-1, paper-2): hover fills, neutral tags, loading shapes.
 - **Hairlines** (line, line-strong): row rules, table header rule, input and button outlines.
-- **Ink** (ink-1, ink-2, ink-3): text, then secondary text, then hints and meta. ink-1 is also the top bar, the rail and the primary button (`--accent` is its alias).
+- **Ink** (ink-1, ink-2, ink-3): text, then secondary text, then hints and meta. ink-1 is also the strip, the dark tiles and the primary button (`--accent` is its alias).
 - **Blue** (link, accent-soft): links, the text caret, the focus ring, the "On screen" chip and the selected-option wash. It's the only colour in the admin that isn't status.
-- **Rail** (rail-text, rail-text-muted, rail-rule, rail-line, rail-wash, rail-selected): the near-black bar and rail, with a lifted graphite fill for the current page.
+- **Rail** (rail-text, rail-wash, rail-selected): the near-black strip and dark tiles, with a lifted graphite fill for the current item. **Live** (#34c759) is only the steady dot beside "On screen now" on a dark tile, always with the words.
 - **Status** (danger, warn, ok and their soft fills): notices, tags and the danger button only.
 
 ### Event themes (after dark)
@@ -166,7 +166,7 @@ Each event stores primary, accent, background, surface and font. `deriveTheme` c
 
 ## Typography
 
-**Admin:** Hanken Grotesk (400 to 800, self-hosted). Headings 700, tracked -0.035em at display sizes, -0.02em for section titles. Labels, table headers and rail group names are sentence case at 0.875rem 600, never uppercase and tracked. Counts use tabular figures in the same face (`.serial`).
+**Admin:** Hanken Grotesk (400 to 800, self-hosted). Headings 700, tracked -0.035em at display sizes, -0.02em for section titles. Labels, table headers and tile names are sentence case at 0.875rem 600, never uppercase and tracked. Counts use tabular figures in the same face (`.serial`).
 
 **Event-facing:** the event's own font (from Google Fonts) carries the exhibit: the event name, the count, the question, the winner, the names. Every caption, sentence, step and web address is Atkinson Hyperlegible, so every age can read it, and a typed address is never set in a condensed display face.
 
@@ -176,23 +176,26 @@ Each event stores primary, accent, background, surface and font. `deriveTheme` c
 - **Title** (700, 1.25rem): section headings.
 - **Body** (400, 1rem, 1.5).
 - **Body strong** (600, 0.875rem): buttons, field labels, back links.
-- **Label** (600, 0.875rem or 0.8125rem, ink-3): panel headings, table headers, rail group names.
+- **Label** (600, 0.875rem or 0.8125rem, ink-3): panel headings, table headers, tile names.
 
 ### Hierarchy (main screen)
-- **Exhibit:** the arrival count at up to 58% of the screen's height; the winner's name up to 22%; poll and quiz questions up to 7.5rem.
+- **Exhibit:** the arrival count at up to 56% of the screen's height; a guest's welcome and the winner's name up to 22%; a prize before its draw up to 30% (16% for names over 16 characters); poll and quiz questions up to 7.5rem.
 - **Title:** the event name, up to 6rem on arrivals and 4rem elsewhere.
 - **Supporting:** poll options and arrival names, 1.5 to 3.5rem.
 - **Caption:** 1 to 1.75rem Atkinson Hyperlegible in muted text: "guests have arrived", "Just arrived", "Live poll", "Winner", vote counts and addresses.
 
 ## Layout
 
-**Main screen.** A three-row stage at a padding of 28 to 96px: the event's name across the top, the exhibit in the middle, and a foot. On arrivals the count fills the left with its caption on the digits' baseline, the check-in code stands on its plinth at right, and the latest names run in one line along the foot under a hairline, newest first, the oldest fading off the right edge. In poll, Q&A, quiz and bingo the question takes the middle and its answers sit large beneath it on the bare stage; the count and the code move small to the foot. Under 720px everything stacks. Nothing scrolls on a projector.
+**Main screen.** Each mode is its own scene on the stage, at a padding of 28 to 96px, and builds in when the mode changes: the room's lighting first, then the content rising into place. Nothing scrolls on a projector; under 720px everything stacks.
+- **Arrivals:** the count alone in the middle of the stage, its caption beneath; the event's name at top left; the newest names in one line along the foot, newest first, the oldest fading off the right; the check-in code on its plinth at bottom right. Each new guest first gets the whole screen ("Welcome" over their first name, rising letter by letter) for about 3.6 seconds, then it shrinks down into the line of names.
+- **Polls and awards:** the question across the top, then up to five answers as columns that rise from a shared baseline, the leader in the event's primary; more than five fall back to bars. The code moves up beside the title and the count shrinks to the foot.
+- **Quiz:** the question with a countdown ring at its top right, then four answer tiles in two columns, each with its letter. At the reveal the right tile fills with the primary and a tick; the rest dim with their counts.
 
-**Raffle.** The prize is the headline at top left with its captions; the winner's name is centred on the stage; earlier winners of the prize run along the foot under a hairline.
+**Raffle.** Before a draw the prize stands alone and huge in the centre, in the primary. During the reveal everything but the animation fades out. After it, the prize sits at top left, the winner's name is centred and earlier winners run along the foot under a hairline.
 
-**Guest pages and the entrance sign.** The same lit stage. Guest pages are a single 30rem column: a large tight event name, then one panel at 20 to 28px corners. The sign puts the event, the headline and the steps at left and the code on its plinth at right; printed, the stage lighting drops to a flat background.
+**Guest pages and the entrance sign.** The same lit stage. Guest pages are a single 30rem column under a large tight event name. Once checked in, the hub reads like a story: what's on the main screen comes first as a card nearly the height of the phone ("watch the screen" messages set large at its foot in the event's type), then one card per other activity. The sign puts the event, the headline and the steps at left and the code on its plinth at right; printed, the stage lighting drops to a flat background.
 
-**Admin.** A 61px near-black bar over the page. Top pages open with a large title on the bare ground and a 72rem column. Inside an event, from 960px, a 15rem near-black rail runs the page height beside the head and the work area; it folds to 4rem. Under 960px the rail becomes a scrolling row under the head. Spacing is the 4px scale (4 to 64). Breakpoints: 640px, 960px, 1200px.
+**Admin.** A 76px near-black strip down the left (under 720px, a row across the top that scrolls away), beside the page. Top pages open with a large title on the bare ground and a 72rem column. Inside an event the head (name, status, quick links) sits on the ground, then a sticky section bar: the zones as a row of pills, and the pages of the current zone as tabs beneath. An event opens on its **Overview**: the main screen as a large dark tile showing what's on now, guests beside it with the evening's one big number and a meter, the raffle under that, results across the foot. The **Main screen** page is a desk: a live, shrunk copy of the room's screen beside a dark panel naming what's on, then everything that can be shown as rows of tiles. Spacing is the 4px scale (4 to 64). Breakpoints: 640px, 720px, 960px, 1200px.
 
 ## Elevation & Depth
 
@@ -200,7 +203,7 @@ Flat. White on porcelain does the separating in the admin; lighting does it on t
 
 ## Shapes
 
-Generous and soft. Admin: 10px (sm) on inputs, checkboxes and rail tabs; 18px (md) on panels, dialogs and the event rows; pills on every button and tag. Stage: the same tokens are raised inside `.event-stage` to 12px and 20 to 28px, and event buttons are pills. Poll bars and bingo cells are fully rounded.
+Generous and soft. Admin: 10px (sm) on inputs, checkboxes and strip items; 18px (md) on panels, tiles, dialogs and the event rows; pills on every button and tag. Stage: the same tokens are raised inside `.event-stage` to 12px and 20 to 28px, and event buttons are pills. Poll bars and bingo cells are fully rounded.
 
 ## Components
 
@@ -208,11 +211,11 @@ Generous and soft. Admin: 10px (sm) on inputs, checkboxes and rail tabs; 18px (m
 - **Shape:** pill, at least 44px tall (52px on guest phones), 1px strong-hairline outline on white.
 - **Primary:** near-black with off-white text, one per view ("New event", "Show main screen"). Hover lifts to graphite.
 - **Danger:** red text with a faint red outline; hover fills with the soft danger wash. Only in an isolated section or a confirm dialog.
-- **Quiet:** no outline or fill until hover. On the bar, off-white text on a faint white wash.
-- **Focus:** a 3px blue ring at 40% (a lighter blue on the near-black bar and rail).
+- **Quiet:** no outline or fill until hover.
+- **Focus:** a 3px blue ring at 40% (a lighter blue on the near-black strip and dark tiles).
 
 ### Panels
-White, 18px corners, 24px padding, no border, no shadow. The event rows on the events list are panels with the name at headline size. The "On screen" panel on the Main screen tab is a small piece of the dark stage: near-black with a soft lit centre, the activity's name in white and a light pill for "Open main screen".
+White, 18px corners, 24px padding, no border, no shadow. The event rows on the events list are panels with the name at headline size. Dark tiles (the Overview's main screen tile, the desk's "On screen now" panel, the tile of whatever is on screen) are near-black with off-white text, a light pill for their one action, and the live dot. Guest rows sit on one white panel with a 40px initials mark; each prize is its own panel with its name at 1.75rem.
 
 ### Inputs / Fields
 White, 1px strong-hairline border, 10px corners, 44px tall. Hover darkens the border; focus turns it near-black with the blue ring. Labels above at 0.875rem 600; hints below in ink-3. Dropdowns and the date picker are our own floating panels with the Float shadow. Checkboxes and radios are 20px, filling near-black with an off-white tick.
@@ -224,8 +227,9 @@ Soft status fill with status text, 10px corners, no border.
 Headers in sentence case, 0.8125rem 600 ink-3, over a strong hairline; rows on hairlines with tabular figures; hover takes the porcelain tone.
 
 ### Navigation
-- **Top bar:** near-black, the wordmark (a light tile with a dark "E") at left, account and sign-out at right.
-- **Rail:** near-black, full height, sticky, collapse control at its foot. Zone headings (Set up, Guests, Activities, Results) are sentence case with a chevron and fold their pages; the pages hang off a branched tree in rail-line grey. The current page is a graphite fill with an off-white line drawn down the trunk to it.
+- **Strip:** near-black, full height, sticky: a light "E" tile, then Events and Jump to as icons with small labels, sign out at the foot. The current item takes the graphite fill.
+- **Jump to:** opened from the strip or with Ctrl+K (Cmd+K). A white floating search box near the top of the screen over every page of the event you are in and every event; arrow keys move, Enter opens, Esc closes.
+- **Section bar:** the zones (Overview, Set up, Guests, Activities, Results) as pills with a near-black highlight that slides to the current one, and the current zone's pages as tabs with a near-black underline.
 
 ### Sign-in
 The stage after dark on one side, with the wordmark and the line "Check-in, the raffle and every activity of the evening, run from one place" set large; the form in a white panel on porcelain beside it.
@@ -237,7 +241,7 @@ Panels in the event's surface colour at stage corners, pill buttons in the event
 Each one explains a change; reduced motion shows the end state at once.
 - **Rolling counts:** the main screen's count and the dashboard figures roll digit by digit, like an odometer, over 600ms.
 - **Kinetic type:** on the main screen, the event name, poll and quiz questions and the newest arrival turn down into place letter by letter; the raffle winner's name springs up letter by letter. The whole line starts within 900ms.
-- **Sliding highlight:** in a button group (the guest filter, the main screen controls, the event status cards) the highlight slides to the new choice over 240ms.
+- **Sliding highlight:** in a button group (the section bar's zones, the guest filter, the main screen controls, the event status cards) the highlight slides to the new choice over 240ms.
 - **Hold to act:** an action that's easy to hit by mistake (undoing a check-in) fills with the soft danger wash while held and acts after 800ms. Letting go early shows a hint; keyboard and screen-reader presses get a confirm dialog.
 - **Loading:** paper-2 shapes in the layout of what's coming, with a slow white sheen, never a line of "Loading…" text in the admin.
 - **Pop-ups:** a short near-black message with a tick slides up in the bottom corner after a save, add, removal or undo, and leaves after 3 seconds.

@@ -27,12 +27,8 @@
   --link: #0a5fc8;
   --on-colour: #ffffff;
 
-  /* The near-black bar and rail, and the quieter inks, hairlines and washes laid over it. */
+  /* Text, hover wash and current-item fill on the near-black strip and dark tiles. */
   --rail-text: #c7c7cc;
-  --rail-text-muted: rgb(245 245 247 / 0.62);
-  --rail-rule: rgb(255 255 255 / 0.1);
-  /* Solid, so the sidebar's branch lines don't darken where they cross. */
-  --rail-line: #3d3d41;
   --rail-wash: rgb(255 255 255 / 0.08);
   --rail-selected: #3a3a3e;
   --rail-scrollbar: rgb(255 255 255 / 0.3);
