@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Monitor } from 'lucide-react';
 import { errorMessage } from '../../api/errors';
 import { loadScreenData, setMainScreen } from '../../api/screen';
+import { SlideMark } from '../../components/SlideMark';
 import { useResource } from '../../hooks/useResource';
 import { useWallPing } from '../../hooks/useWallPing';
 import {
@@ -120,6 +121,7 @@ export function ScreenControlTab() {
           </a>
         </div>
         <div className="screen-control__activities" role="group" aria-label="Controls">
+          <SlideMark className="screen-control__mark" selector=".screen-control__activity--on" activeKey={activity} />
           {SCREEN_ACTIVITIES.map((option) => (
             <button
               key={option.id}

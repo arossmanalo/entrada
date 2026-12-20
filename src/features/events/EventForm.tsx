@@ -6,6 +6,7 @@ import { isValidSlug, slugify } from '../../lib/slug';
 import { isValidTimeZone, utcIsoToZonedLocal, zonedLocalToUtcIso } from '../../lib/time';
 import { DateTimeField } from '../../components/DateTimeField';
 import { Select } from '../../components/Select';
+import { SlideMark } from '../../components/SlideMark';
 import './EventForm.css';
 
 export type EventDetails = Pick<
@@ -142,19 +143,22 @@ export function EventForm({ initial, isNew, submitLabel, onSubmit }: Props) {
 
       <fieldset className="event-form__status event-form__wide">
         <legend className="field__label">Status</legend>
-        {EVENT_STATUSES.map((value) => (
-          <label key={value} className={`status-option${status === value ? ' status-option--on' : ''}`}>
-            <input
-              type="radio"
-              name="status"
-              value={value}
-              checked={status === value}
-              onChange={() => setStatus(value)}
-            />
-            <span className="status-option__name">{STATUS_NAMES[value]}</span>
-            <span className="status-option__help">{STATUS_HELP[value]}</span>
-          </label>
-        ))}
+        <div className="event-form__status-options">
+          <SlideMark className="status-option__mark" selector=".status-option--on" activeKey={status} />
+          {EVENT_STATUSES.map((value) => (
+            <label key={value} className={`status-option${status === value ? ' status-option--on' : ''}`}>
+              <input
+                type="radio"
+                name="status"
+                value={value}
+                checked={status === value}
+                onChange={() => setStatus(value)}
+              />
+              <span className="status-option__name">{STATUS_NAMES[value]}</span>
+              <span className="status-option__help">{STATUS_HELP[value]}</span>
+            </label>
+          ))}
+        </div>
       </fieldset>
 
       <div className="event-form__wide event-form__checks">

@@ -5,6 +5,7 @@ import { addGuest, checkInGuest, deleteGuest, listGuests, undoCheckIn, updateGue
 import type { GuestRow } from '../../api/types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { HoldButton } from '../../components/HoldButton';
+import { SlideMark } from '../../components/SlideMark';
 import { useCheckInFeed } from '../../hooks/useCheckInFeed';
 import { useResource } from '../../hooks/useResource';
 import { normalizeName } from '../../lib/names/normalize';
@@ -145,6 +146,7 @@ export function GuestsTab() {
           />
         </label>
         <div className="segmented" role="group" aria-label="Show">
+          <SlideMark className="segmented__mark" selector=".segmented__item--on" activeKey={filter} />
           {(
             [
               ['all', 'Everyone'],

@@ -10,12 +10,16 @@
 }
 
 .event-form__status {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--s2);
   margin: 0;
   padding: 0;
   border: 0;
+}
+
+.event-form__status-options {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--s2);
 }
 
 .event-form__status legend {
@@ -23,6 +27,8 @@
 }
 
 .status-option {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: 2px;
   padding: var(--s3);
@@ -43,6 +49,11 @@
 
 .status-option--on {
   border-color: var(--accent);
+}
+
+/* The soft fill behind the chosen status, which slides between them. */
+.status-option__mark {
+  border-radius: var(--r-sm);
   background: var(--accent-soft);
 }
 
@@ -66,7 +77,7 @@
 
 @media (max-width: 640px) {
   .event-form,
-  .event-form__status {
+  .event-form__status-options {
     grid-template-columns: 1fr;
   }
 }

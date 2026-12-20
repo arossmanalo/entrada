@@ -47,7 +47,9 @@
 }
 
 .segmented {
+  position: relative;
   display: inline-flex;
+  background: var(--paper-0);
   border: 1px solid var(--line-strong);
   border-radius: var(--r-sm);
   overflow: hidden;
@@ -56,12 +58,15 @@
 .segmented__item {
   min-height: 44px;
   padding: 0 var(--s3);
+  position: relative;
+  z-index: 1;
   border: 0;
-  background: var(--paper-0);
+  background: transparent;
   font-size: var(--t-sm);
   font-weight: 600;
   color: var(--ink-2);
   cursor: pointer;
+  transition: color 240ms var(--ease-out);
 }
 
 .segmented__item + .segmented__item {
@@ -69,8 +74,12 @@
 }
 
 .segmented__item--on {
-  background: var(--accent);
   color: var(--on-accent);
+}
+
+/* The navy fill behind the chosen option, which slides between them. */
+.segmented__mark {
+  background: var(--accent);
 }
 
 .guests__table-wrap {

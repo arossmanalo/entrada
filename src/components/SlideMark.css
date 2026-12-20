@@ -1,0 +1,15 @@
+.slide-mark {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
+
+/* Width and height move with it, since the options aren't all the same size. */
+.slide-mark[data-ready] {
+  transition:
+    transform 240ms var(--ease-out),
+    width 240ms var(--ease-out),
+    height 240ms var(--ease-out);
+}
