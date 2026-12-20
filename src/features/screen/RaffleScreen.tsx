@@ -114,7 +114,7 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
   }
 
   return (
-    <EventThemeScope theme={event.theme} className="stage">
+    <EventThemeScope theme={event.theme} className="stage scene-enter scene-enter--room">
       {prizes.length === 0 || !prize ? (
         <main className="stage__main">
           <h1 className="stage__prize">The raffle is coming up</h1>

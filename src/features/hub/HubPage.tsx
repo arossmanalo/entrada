@@ -9,6 +9,7 @@ import { useWallPing } from '../../hooks/useWallPing';
 import { PublicMessage, PublicShell } from '../checkin/PublicShell';
 import { forgetTicket, rememberedTicket } from '../checkin/rememberedTicket';
 import { usePublicEvent } from '../checkin/usePublicEvent';
+import { wallSceneKey } from '../wall/wallScene';
 import { BingoCard } from './BingoCard';
 import { CertificateDownload, PhotoShare, SeatAndTeam, SurveyForm } from './ExtrasSections';
 import { QnaSection } from './QnaSection';
@@ -273,12 +274,18 @@ export function HubPage() {
       }
     }
 
+    const scene = onScreen();
     const photosOnScreen = wall.mode === 'extra' && wall.extra.mode === 'photos';
     return (
       <>
         {/* The welcome card already greets the guest by name. */}
         {wall.mode !== 'welcome' ? <p className="hub__greeting">You’re checked in, {state.firstName}.</p> : null}
-        {onScreen()}
+        {/* Follows the main screen: each new activity eases in rather than swapping in place. */}
+        {scene ? (
+          <div key={wallSceneKey(wall)} className="scene-enter">
+            {scene}
+          </div>
+        ) : null}
         {more ? <SeatAndTeam extras={more} /> : null}
         {more && more.photos.status === 'open' && !photosOnScreen ? (
           <PhotoShare extras={more} slug={slug} token={token} onChanged={() => void reloadExtras()} />

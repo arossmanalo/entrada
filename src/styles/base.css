@@ -84,6 +84,32 @@ img {
   white-space: nowrap;
 }
 
+/*
+ * A new page or scene settles in: a short rise and fade on screens people hold or sit at,
+ * a slower plain fade on the main screen, where the whole room sees the change.
+ * Only the opening frame is held, so nothing stays transformed once it has played.
+ */
+.scene-enter {
+  animation: scene-rise 220ms var(--ease-out) backwards;
+}
+
+.scene-enter--room {
+  animation: scene-fade 450ms var(--ease-out) backwards;
+}
+
+@keyframes scene-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes scene-fade {
+  from {
+    opacity: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

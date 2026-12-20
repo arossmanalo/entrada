@@ -8,6 +8,7 @@ import { resolveAnimation } from '../../lib/raffle/animationChoice';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
 import { isFullScreenExtra, WallExtraView } from './WallExtras';
+import { wallSceneKey } from './wallScene';
 import { getPublicEvent, getRecentArrivals } from '../../api/public';
 import { assetUrl } from '../../api/storage';
 import { EventThemeScope } from '../../components/EventThemeScope';
@@ -266,15 +267,16 @@ export function WallView({
       {raffle ? raffle(raffleOnScreen) : null}
       {raffleOnScreen ? null : (
         <EventThemeScope
+          key={wallSceneKey(wall)}
           theme={event.theme}
-          className={
+          className={`scene-enter scene-enter--room ${
             wall.mode === 'welcome' || wall.mode === 'raffle'
               ? 'wall'
               : (wall.mode === 'poll' && wall.poll.kind === 'award' && wall.poll.revealedAt) ||
                   (wall.mode === 'extra' && isFullScreenExtra(wall.extra))
                 ? 'wall wall--reveal'
                 : 'wall wall--poll'
-          }
+          }`}
         >
           <header className="wall__head">
             {logo ? <img className="wall__logo" src={logo} alt="" /> : null}

@@ -95,7 +95,9 @@ export function EventLayout() {
         onToggleCollapsed={toggleSidebar}
       />
       <div className="event-layout__body">
-        <Outlet context={context} />
+        <div key={activeTab} className="scene-enter">
+          <Outlet context={context} />
+        </div>
       </div>
     </main>
   );
