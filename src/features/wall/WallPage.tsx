@@ -271,7 +271,7 @@ export function WallView({
           theme={event.theme}
           className={`scene-enter scene-enter--room ${
             wall.mode === 'welcome' || wall.mode === 'raffle'
-              ? 'wall'
+              ? 'wall wall--arrivals'
               : (wall.mode === 'poll' && wall.poll.kind === 'award' && wall.poll.revealedAt) ||
                   (wall.mode === 'extra' && isFullScreenExtra(wall.extra))
                 ? 'wall wall--reveal'

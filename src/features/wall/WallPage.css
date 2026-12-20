@@ -149,6 +149,7 @@
   font-size: clamp(1.5rem, 2.8vw, 3.25rem);
   line-height: 1.05;
   font-weight: 700;
+  text-wrap: balance;
 }
 
 .wall__qr-url {
@@ -158,13 +159,74 @@
   overflow-wrap: anywhere;
 }
 
+/*
+ * Arrivals: the event and its count on the left; on the right, the check-in QR first, since
+ * it's the one thing the room has to use, then the latest arrivals under it.
+ */
+.wall--arrivals {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-areas:
+    'head qr'
+    'count arrivals';
+}
+
+/* Without a QR to show, the arrivals take the whole right-hand column. */
+.wall--arrivals:not(:has(.wall__qr)) {
+  grid-template-areas:
+    'head arrivals'
+    'count arrivals';
+}
+
+.wall--arrivals .wall__head {
+  align-self: start;
+}
+
+.wall--arrivals .wall__count {
+  align-self: end;
+}
+
+.wall--arrivals .wall__number {
+  font-size: clamp(6rem, min(26vw, 60vh), 36rem);
+}
+
+/* Older names fade out at the foot of the panel instead of being cut off mid-word. */
+.wall--arrivals .wall__list {
+  flex: 1;
+  min-height: 0;
+  grid-auto-rows: max-content;
+  align-content: start;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+
+.wall--arrivals .wall__qr {
+  padding: clamp(16px, 2vw, 32px);
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
+  border-radius: var(--r-md);
+}
+
+.wall--arrivals .wall__qr-code img {
+  width: clamp(180px, min(19vw, 34vh), 380px);
+}
+
+.wall--arrivals .wall__qr-url {
+  color: var(--ev-on-surface-muted);
+}
+
 @media (max-width: 720px) {
   .wall {
     height: auto;
     min-height: 100dvh;
     overflow: visible;
     grid-template-columns: 1fr;
-    grid-template-areas: 'head' 'count' 'arrivals' 'qr';
+    grid-template-rows: none;
+    grid-template-areas: 'head' 'count' 'qr' 'arrivals';
+  }
+
+  .wall--arrivals:not(:has(.wall__qr)) {
+    grid-template-areas: 'head' 'count' 'arrivals';
   }
 }
 
