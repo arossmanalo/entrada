@@ -2,8 +2,11 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 
 const GAP = 4;
 const EDGE = 8;
-/** Opens upwards only when below has less than this and above has more. */
-const MIN_BELOW = 240;
+/**
+ * Opens upwards only when below has less than this and above has more. Low enough that a list
+ * near the foot of a dialog scrolls in the room below rather than covering the form above it.
+ */
+const MIN_BELOW = 180;
 
 /**
  * A panel tied to the control that opens it, shown with the Popover API so it sits in the top
