@@ -155,7 +155,6 @@ function PhotoWall({ eventId, slug, hubUrl }: { eventId: string; slug: string; h
       scatter(photos.data ?? [], (photo) => photo.id).map((photo) => ({
         id: photo.id,
         image: photoUrl(photo.path),
-        alt: photo.caption ?? 'A guest’s photo',
       })),
     [photos.data],
   );
@@ -173,7 +172,15 @@ function PhotoWall({ eventId, slug, hubUrl }: { eventId: string; slug: string; h
   return (
     <section className="wall__full wall__photos wall__photos--drift">
       <div className="wall__drift">
-        <DriftWall items={items} columns={6} tileWidth={300} tileHeight={210} gap={24} speed={38} />
+        <DriftWall
+          items={items}
+          label={`Guests’ photos, ${items.length} in all`}
+          columns={6}
+          tileWidth={300}
+          tileHeight={210}
+          gap={24}
+          speed={38}
+        />
       </div>
       <p className="wall__poll-foot">{share}</p>
     </section>

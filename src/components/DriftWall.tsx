@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { driftColumns } from '../lib/driftColumns';
 import './DriftWall.css';
 
 /**
@@ -11,11 +12,12 @@ export interface DriftWallItem {
   /** Stable id, so tiles keep their place when the list grows. */
   id: string;
   image: string;
-  alt: string;
 }
 
 interface Props {
   items: readonly DriftWallItem[];
+  /** Describes the whole wall; the tiles repeat, so they are not described one by one. */
+  label: string;
   columns?: number;
   tileWidth?: number;
   tileHeight?: number;
@@ -37,6 +39,9 @@ interface Props {
   fade?: number;
 }
 
+/** Below this many photos per column, every column gets its own shuffled mix of all of them. */
+const MIN_PER_COLUMN = 6;
+
 /** A fixed spread of speeds per column, so the wall looks the same on every load. */
 function columnFactor(index: number, variance: number): number {
   const pseudo = ((index * 0.6180339887 + 0.35) % 1) * 2 - 1;
@@ -56,6 +61,7 @@ function useReducedMotion(): boolean {
 
 export function DriftWall({
   items,
+  label,
   columns = 5,
   tileWidth = 200,
   tileHeight = 132,
@@ -76,13 +82,7 @@ export function DriftWall({
   const [containerHeight, setContainerHeight] = useState(600);
   const reduced = useReducedMotion();
 
-  // Deal the items across the columns; a column left empty repeats the first item.
-  const columnItems = useMemo(() => {
-    const dealt: DriftWallItem[][] = Array.from({ length: columns }, () => []);
-    items.forEach((item, index) => dealt[index % columns]?.push(item));
-    const first = items[0];
-    return dealt.map((column) => (column.length > 0 || !first ? column : [first]));
-  }, [items, columns]);
+  const columnItems = useMemo(() => driftColumns(items, columns, MIN_PER_COLUMN, (item) => item.id), [items, columns]);
 
   // Each column repeats its tiles enough times to cover the screen while it loops.
   const columnMeta = useMemo(() => {
@@ -156,7 +156,7 @@ export function DriftWall({
   }, [columnMeta, velocities, reduced]);
 
   return (
-    <div ref={containerRef} className="drift-wall">
+    <div ref={containerRef} className="drift-wall" role="img" aria-label={label}>
       <div className="drift-wall__plane">
         {columnItems.map((column, columnIndex) => (
           <div className="drift-wall__col" key={columnIndex}>
@@ -167,11 +167,10 @@ export function DriftWall({
               }}
             >
               {Array.from({ length: columnMeta[columnIndex]?.copies ?? 2 }, (_, copy) =>
-                column.map((item) => (
-                  <div className="drift-wall__tile" key={`${copy}-${item.id}`}>
+                column.map((item, index) => (
+                  <div className="drift-wall__tile" key={`${copy}-${index}`}>
                     <span className="drift-wall__inner">
-                      {/* Repeats are decoration; only the first copy is described. */}
-                      <img src={item.image} alt={copy === 0 ? item.alt : ''} decoding="async" draggable={false} />
+                      <img src={item.image} alt="" decoding="async" draggable={false} />
                     </span>
                   </div>
                 )),
