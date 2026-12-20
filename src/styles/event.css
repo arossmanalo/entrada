@@ -67,7 +67,8 @@
 
 .ev-alert {
   padding: var(--s3) var(--s4);
-  border-left: 4px solid var(--ev-accent);
+  border: 2px solid var(--ev-accent);
+  border-radius: var(--r-sm);
   background: var(--ev-surface);
   color: var(--ev-on-surface);
 }

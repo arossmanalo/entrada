@@ -276,6 +276,8 @@ export function HubPage() {
     const photosOnScreen = wall.mode === 'extra' && wall.extra.mode === 'photos';
     return (
       <>
+        {/* The welcome card already greets the guest by name. */}
+        {wall.mode !== 'welcome' ? <p className="hub__greeting">You’re checked in, {state.firstName}.</p> : null}
         {onScreen()}
         {more ? <SeatAndTeam extras={more} /> : null}
         {more && more.photos.status === 'open' && !photosOnScreen ? (

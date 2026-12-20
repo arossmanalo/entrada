@@ -45,6 +45,8 @@
 
   --font-ui: 'Hanken Grotesk', 'Segoe UI', sans-serif;
   --font-mono: 'Martian Mono', ui-monospace, monospace;
+  /* Guests' phones: designed for low vision, so every age can read the event's pages. */
+  --font-guest: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
   --t-xs: 0.8125rem;
   --t-sm: 0.875rem;
   --t-md: 1rem;
