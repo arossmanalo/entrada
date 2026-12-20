@@ -17,27 +17,28 @@
   mask-composite: intersect;
 }
 
+/*
+ * Only the plane is tilted; its columns and tiles lie flat on it. Nesting them in a 3D
+ * context (as the original did for a hover lift) made the browser drop tiles mid-drift.
+ */
 .drift-wall__plane {
   position: absolute;
   top: 50%;
   left: 50%;
   display: flex;
   transform: var(--dw-plane);
-  transform-style: preserve-3d;
   transform-origin: 50% 50%;
 }
 
 .drift-wall__col {
   position: relative;
   width: calc(var(--dw-tile-w) + var(--dw-gap));
-  transform-style: preserve-3d;
 }
 
 .drift-wall__track {
   display: flex;
   flex-direction: column;
   will-change: transform;
-  transform-style: preserve-3d;
 }
 
 .drift-wall__tile {

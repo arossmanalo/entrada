@@ -84,12 +84,14 @@ export function DriftWall({
 
   const columnItems = useMemo(() => driftColumns(items, columns, MIN_PER_COLUMN, (item) => item.id), [items, columns]);
 
-  // Each column repeats its tiles enough times to cover the screen while it loops.
+  // Each column repeats its tiles enough times to cover the screen at every point of its
+  // loop. The strip is centred and slides up by as much as one copy before wrapping, so it
+  // needs the visible height (generous, for the tilt and zoom) plus a copy at each end.
   const columnMeta = useMemo(() => {
     const unit = tileHeight + gap;
     return columnItems.map((column) => {
       const copyHeight = Math.max(unit, column.length * unit);
-      const copies = Math.max(2, Math.ceil((containerHeight * 1.6) / copyHeight) + 1);
+      const copies = Math.ceil((containerHeight * 1.8) / copyHeight) + 3;
       return { copyHeight, copies };
     });
   }, [columnItems, tileHeight, gap, containerHeight]);
