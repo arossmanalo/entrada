@@ -27,16 +27,15 @@ const reachLength = (k: number) => rowY(k) - RADIUS + (Math.PI * RADIUS) / 2 + (
 type Props = {
   /** The path segment of the page being shown, '' for the event's details. */
   activeTab: string;
-  eventName: string;
-  serial: string | undefined;
   collapsed: boolean;
   onToggleCollapsed: () => void;
 };
 
-export function EventNav({ activeTab, eventName, serial, collapsed, onToggleCollapsed }: Props) {
+export function EventNav({ activeTab, collapsed, onToggleCollapsed }: Props) {
   const idBase = useId();
   const activeZone: Zone = zoneOf(activeTab);
-  const [open, setOpen] = useState<ReadonlySet<Zone>>(() => new Set([activeZone]));
+  // Every section starts open, so any page is one click away; folding is the host's choice.
+  const [open, setOpen] = useState<ReadonlySet<Zone>>(() => new Set(NAV_GROUPS.map((group) => group.zone)));
   const [shownZone, setShownZone] = useState(activeZone);
 
   // Moving to a page in a folded section unfolds it, so the current page is never hidden.
@@ -56,10 +55,6 @@ export function EventNav({ activeTab, eventName, serial, collapsed, onToggleColl
 
   return (
     <nav className="event-nav" aria-label="Event sections">
-      <p className="event-nav__event">
-        {serial ? <span className="event-nav__serial">No. {serial}</span> : null}
-        <span className="event-nav__text">{eventName}</span>
-      </p>
       {NAV_GROUPS.map((group) => {
         const isOpen = open.has(group.zone);
         const bodyId = `${idBase}-${group.zone}`;

@@ -10,7 +10,7 @@ import { formatEventDate } from '../../lib/time';
 import './EventQrPage.css';
 
 /**
- * The sign-in page: shown full screen on a display at the entrance, or printed. Guests scan
+ * The entrance sign: shown full screen on a display at the entrance, or printed. Guests scan
  * its QR to open the event's check-in page. Nothing for the host is on it; printing and the
  * QR download live in the event's admin. Opened with ?print=1, it prints once it's drawn.
  */

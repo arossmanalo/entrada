@@ -120,7 +120,7 @@ export function EventForm({ initial, isNew, submitLabel, onSubmit }: Props) {
         />
         <span className="field__hint">
           The event’s web address: <strong>{window.location.origin}/e/{slug || '…'}</strong>. Guests check in
-          by scanning the QR on the sign-in page, not by typing this.
+          by scanning the QR on the entrance sign, not by typing this.
         </span>
       </label>
 

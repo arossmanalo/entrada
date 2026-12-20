@@ -25,8 +25,7 @@
   display: contents;
 }
 
-/* The rail's heading, section toggles and branches need the width of the rail. */
-.event-nav__event,
+/* The section toggles and branches need the width of the rail. */
 .event-nav__head,
 .event-nav__lines,
 .event-nav__toggle {
@@ -76,7 +75,8 @@
     align-self: start;
     position: sticky;
     top: 0;
-    max-height: 100dvh;
+    /* The height of the screen under the top bar, so the collapse control sits at its foot. */
+    height: calc(100dvh - 61px);
     flex-direction: column;
     gap: var(--s3);
     padding: var(--s5) var(--s3) 0;
@@ -96,26 +96,6 @@
 
   .event-nav > * {
     direction: ltr;
-  }
-
-  .event-nav__event {
-    display: grid;
-    gap: 2px;
-    margin-bottom: var(--s2);
-    padding: 0 var(--s3) var(--s4);
-    border-bottom: 1px solid var(--rail-rule);
-    color: var(--on-accent);
-    font-weight: 700;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-  }
-
-  .event-nav__serial {
-    font-family: var(--font-mono);
-    font-size: var(--t-xs);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: var(--zone-setup);
   }
 
   .event-nav__section {
@@ -308,8 +288,7 @@
     transition: opacity 150ms var(--ease-out);
   }
 
-  .event-layout--collapsed .event-nav__text,
-  .event-layout--collapsed .event-nav__serial {
+  .event-layout--collapsed .event-nav__text {
     opacity: 0;
   }
 

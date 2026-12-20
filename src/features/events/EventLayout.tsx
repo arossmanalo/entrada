@@ -1,11 +1,10 @@
 import { useCallback, useState } from 'react';
 import { Link, Outlet, useLocation, useParams } from 'react-router';
 import { ArrowLeft, FileText, Monitor, Printer, UserCheck } from 'lucide-react';
-import { getEvent, listEvents } from '../../api/events';
+import { getEvent } from '../../api/events';
 import type { EventRow } from '../../api/types';
 import { Guilloche } from '../../components/Guilloche';
 import { useResource } from '../../hooks/useResource';
-import { eventSerials } from '../../lib/eventSerial';
 import { formatEventDate } from '../../lib/time';
 import type { EventContext } from './eventContext';
 import { EventNav } from './EventNav';
@@ -24,10 +23,6 @@ export function EventLayout() {
   const { setData } = event;
   const replaceEvent = useCallback((next: EventRow) => setData(() => next), [setData]);
   const [collapsed, setCollapsed] = useState(readSidebarCollapsed);
-  // The same serial the events list shows, for the rail's heading.
-  const loadAll = useCallback(() => listEvents(), []);
-  const allEvents = useResource(loadAll);
-  const serial = allEvents.data ? eventSerials(allEvents.data).get(eventId) : undefined;
 
   function toggleSidebar() {
     const next = !collapsed;
@@ -71,29 +66,23 @@ export function EventLayout() {
         <div className="event-layout__actions">
           <a className="btn btn--small" href={`/e/${current.slug}`} target="_blank" rel="noreferrer">
             <UserCheck size={16} aria-hidden="true" />
-            Host check-in
+            Check in guests
           </a>
           <a className="btn btn--small" href={`/admin/e/${current.id}/report`} target="_blank" rel="noreferrer">
             <FileText size={16} aria-hidden="true" />
-            Event report
+            Report
           </a>
           <a className="btn btn--small" href={`/admin/e/${current.id}/qr`} target="_blank" rel="noreferrer">
             <Printer size={16} aria-hidden="true" />
-            Sign-in page
+            Entrance sign
           </a>
           <a className="btn btn--small btn--primary" href={`/admin/e/${current.id}/screen`} target="_blank" rel="noreferrer">
             <Monitor size={16} aria-hidden="true" />
-            Main screen
+            Show main screen
           </a>
         </div>
       </header>
-      <EventNav
-        activeTab={activeTab}
-        eventName={current.name}
-        serial={serial}
-        collapsed={collapsed}
-        onToggleCollapsed={toggleSidebar}
-      />
+      <EventNav activeTab={activeTab} collapsed={collapsed} onToggleCollapsed={toggleSidebar} />
       <div className="event-layout__body">
         <div key={activeTab} className="scene-enter">
           <Outlet context={context} />
