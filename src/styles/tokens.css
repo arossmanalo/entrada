@@ -68,7 +68,7 @@
 
   --shadow-float: 0 16px 40px rgb(29 29 31 / 0.14), 0 2px 8px rgb(29 29 31 / 0.08);
   --focus-ring: 0 0 0 3px rgb(10 95 200 / 0.4);
-  --focus-ring-on-navy: 0 0 0 3px rgb(110 170 255 / 0.7);
+  --focus-ring-on-dark: 0 0 0 3px rgb(110 170 255 / 0.7);
 
   --row-hover: var(--ground);
   --backdrop: rgb(29 29 31 / 0.45);

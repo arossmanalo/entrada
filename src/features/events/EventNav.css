@@ -1,5 +1,5 @@
 /*
- * The event's sections. On a phone: one navy row of tabs under the head.
+ * The event's sections. On a phone: one dark row of tabs under the head.
  * From 960px: a rail where each zone folds open into a tree, its pages hanging off
  * curved branches and a bright line drawn down to the page you're on.
  */
@@ -65,7 +65,7 @@
 .event-nav__tab:focus-visible,
 .event-nav__head:focus-visible,
 .event-nav__toggle:focus-visible {
-  box-shadow: var(--focus-ring-on-navy);
+  box-shadow: var(--focus-ring-on-dark);
 }
 
 @media (min-width: 960px) {
@@ -243,7 +243,7 @@
   }
 
   .event-nav__tab:focus-visible::before {
-    box-shadow: var(--focus-ring-on-navy);
+    box-shadow: var(--focus-ring-on-dark);
   }
 
   .event-nav__toggle {

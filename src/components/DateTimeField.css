@@ -20,7 +20,7 @@
   padding: 0;
 }
 
-/* The calendar: one month on bright note stock, the chosen day inked in navy. */
+/* The calendar: one month on a white panel, the chosen day filled in ink. */
 .date-menu {
   width: 19rem;
   max-width: calc(100vw - 2 * var(--s2));

@@ -39,7 +39,7 @@
   cursor: not-allowed;
 }
 
-/* The open list floats over everything, on bright note stock. */
+/* The open list floats over everything, on a white panel. */
 .select-menu,
 .date-menu {
   position: fixed;

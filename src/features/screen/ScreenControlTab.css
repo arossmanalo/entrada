@@ -116,7 +116,7 @@
   color: var(--on-accent);
 }
 
-/* The navy fill behind the chosen control, which slides between them. */
+/* The ink fill behind the chosen control, which slides between them. */
 .screen-control__mark {
   border-radius: var(--r-sm);
   background: var(--accent);

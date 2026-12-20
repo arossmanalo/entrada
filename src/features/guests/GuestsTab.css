@@ -77,7 +77,7 @@
   color: var(--on-accent);
 }
 
-/* The navy fill behind the chosen option, which slides between them. */
+/* The ink fill behind the chosen option, which slides between them. */
 .segmented__mark {
   background: var(--accent);
 }

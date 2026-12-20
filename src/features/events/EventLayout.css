@@ -90,7 +90,7 @@
     padding: var(--s6) var(--s6) var(--s8);
   }
 
-  /* The rail's navy runs the full height of the page, behind the sticky directory. */
+  /* The rail's near-black runs the full height of the page, behind the sticky directory. */
   .event-layout::before {
     content: '';
     grid-column: 1;
