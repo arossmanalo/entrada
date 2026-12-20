@@ -140,22 +140,34 @@
   border-radius: var(--r-md);
 }
 
+/* A small copy of the main screen: the poster in the primary beside the stage. */
 .theme-preview__screen {
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
   aspect-ratio: 16 / 9;
-  padding: var(--s4) var(--s5);
+  overflow: hidden;
+  border-radius: var(--r-sm);
+}
+
+.theme-preview__poster {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s2);
+  min-width: 0;
+  padding: var(--s4);
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
 }
 
 .theme-preview__title {
-  display: flex;
-  align-items: center;
+  display: grid;
   gap: var(--s2);
   font-family: var(--ev-font);
-  font-size: var(--t-md);
+  font-size: var(--t-lg);
   font-weight: 700;
+  line-height: 1;
   letter-spacing: var(--stage-track);
-  color: var(--ev-text);
   overflow-wrap: anywhere;
 }
 
@@ -167,19 +179,45 @@
 
 .theme-preview__count {
   display: grid;
-  place-content: center;
-  justify-items: center;
   gap: var(--s1);
 }
 
 .theme-preview__number {
   font-family: var(--ev-font);
-  font-size: clamp(3.5rem, 8vw, 6rem);
+  font-size: clamp(2.25rem, 4vw, 3.5rem);
   font-weight: 700;
   line-height: 0.9;
   letter-spacing: var(--stage-track);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.theme-preview__caption {
+  font-size: var(--t-xs);
+}
+
+.theme-preview__names {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  margin: 0;
+  padding: var(--s4);
+  list-style: none;
+  font-family: var(--ev-font);
+  font-size: var(--t-lg);
+  font-weight: 600;
+  letter-spacing: var(--stage-track);
+  color: var(--ev-text);
+}
+
+.theme-preview__names li {
+  padding: var(--s1) 0;
+  border-bottom: 1px solid var(--ev-border);
+}
+
+.theme-preview__names .theme-preview__newest {
+  font-size: var(--t-2xl);
+  line-height: 1;
   color: var(--ev-primary);
-  font-variant-numeric: tabular-nums;
 }
 
 .theme-preview__row {

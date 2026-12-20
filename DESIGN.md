@@ -160,7 +160,7 @@ Decoration is left out on purpose. There are no ornaments, no coloured zones, no
 Each event stores primary, accent, background, surface and font. `deriveTheme` computes readable text, muted text, borders and hovers as `--ev-*` properties. On a stage (`.event-stage`), the background is lit with two radial washes of the event's own background: 9% brighter around the exhibit, 38% darker at the far edges. On the main screen and the raffle the primary is also the poster: a full-height column down the left, filled with it, carrying the event in its readable text colour. On the dark stage beside it, the primary is the one light: the newest arrival, the leading poll bar, the winner's name, team rules. Surface is the plinth: quiz tiles and the prize label.
 
 ### Named Rules
-**The One Light Rule.** A scene has one exhibit in the event's primary colour. Everything else is the stage's text or muted text.
+**The One Light Rule.** On the stage, a scene has one exhibit in the event's primary colour. Everything else is the stage's text or muted text. The poster is the one exception: a solid field of the primary carrying its readable text colour at full strength, never faded.
 
 **The Two Rooms Rule.** The admin palette never reaches a guest or the room, and event colours never reach the admin.
 
@@ -193,7 +193,7 @@ Each event stores primary, accent, background, surface and font. `deriveTheme` c
 - **Quiz:** the question with a countdown ring at its top right, then four answer tiles in two columns, each with its letter. At the reveal the right tile fills with the primary and a tick; the rest dim with their counts.
 - **Full-width modes** (award reveals, teams, picker, timer, photos): the poster folds into a band across the top with the name and the count, and the scene takes the whole width. Teams are columns under a rule in the primary, names set large.
 
-**Raffle.** The same poster and stage. Before a draw the poster takes the whole screen: "Prize 2 of 5", the prize huge, then how many are left and who is in the draw. Once there is a winner the poster narrows to 36% and the winner's name fills the stage beside it, with earlier winners listed at the poster's foot. During the reveal the poster steps back to a third of its strength and only the animation stays lit.
+**Raffle.** The same poster and stage. Before a draw the poster takes the whole screen: "Prize 2 of 5", the prize huge, then how many are left and who is in the draw. Once there is a winner the poster narrows to 36% and the winner's name fills the stage beside it, with earlier winners listed at the poster's foot. During the reveal the poster steps away and the animation has the whole screen.
 
 **Guest pages and the entrance sign.** The same lit stage. Guest pages are a single 30rem column under a large tight event name. Once checked in, the hub reads like a story: what's on the main screen comes first as a card nearly the height of the phone, its question and answers set at the foot under the thumb ("watch the screen" messages set large in the event's type), then one card per other activity at its natural height. The sign puts the event, the headline and the steps at left and the code on its plinth at right; printed, the stage lighting drops to a flat background.
 
@@ -264,5 +264,5 @@ Each one explains a change; reduced motion shows the end state at once.
 - **Don't** colour-code sections; their icons and headings tell them apart.
 - **Don't** use uppercase tracked labels or a kicker above a heading.
 - **Don't** add borders and shadows to resting panels, or frame a panel inside another.
-- **Don't** use gradient text, glows, glass blur, or any lighting on the stage other than the two washes of the event's own background.
+- **Don't** use gradient text, glows, glass blur, or any lighting on the stage other than the two washes of the event's own background. The poster beside the stage is flat.
 - **Don't** put the admin palette on a guest phone, the entrance sign or the main screen.

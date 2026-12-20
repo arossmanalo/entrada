@@ -25,6 +25,12 @@ import './WallPage.css';
 const SHOWN = 10;
 /** More answers than this split into two columns so they all fit on the stage. */
 const ONE_COLUMN_MAX = 4;
+/** Questions longer than this are set a size smaller so their answers stay on the screen. */
+const LONG_QUESTION = 60;
+
+function questionClass(text: string): string {
+  return text.length > LONG_QUESTION ? 'wall__poll-question wall__poll-question--long' : 'wall__poll-question';
+}
 const PINGS = ['check_in', 'poll', 'poll_vote', 'wall_mode', 'qna', 'quiz', 'quiz_answer', 'bingo', 'teams', 'pick', 'timer', 'photos'];
 /** The ping is the fast path; this resync covers missed messages and reconnects. */
 const RESYNC_MS = 30_000;
@@ -72,7 +78,7 @@ function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
     return (
       <section className="wall__poll" aria-live="polite">
         <p className="wall__arrivals-title">{poll.status === 'open' ? 'Vote now' : 'Voting closed'}</p>
-        <h2 className="wall__poll-question">
+        <h2 className={questionClass(poll.question)}>
           <KineticText text={poll.question} delayMs={200} />
         </h2>
         <ul className="wall__nominees">
@@ -91,7 +97,7 @@ function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
   return (
     <section className="wall__poll" aria-live="polite">
       <p className="wall__arrivals-title">{poll.status === 'open' ? 'Live poll' : 'Final results'}</p>
-      <h2 className="wall__poll-question">
+      <h2 className={questionClass(poll.question)}>
         <KineticText text={poll.question} delayMs={200} />
       </h2>
       <ol
@@ -188,7 +194,7 @@ function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
         </p>
         {!revealed && quiz.secondsLeft !== null ? <QuizTimer key={quiz.index} seconds={quiz.secondsLeft} /> : null}
       </div>
-      <h2 className="wall__poll-question">
+      <h2 className={questionClass(quiz.prompt)}>
         <KineticText key={quiz.prompt} text={quiz.prompt} delayMs={200} />
       </h2>
       <ol className={revealed ? 'wall__quiz-choices wall__quiz-choices--revealed' : 'wall__quiz-choices'}>

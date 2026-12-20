@@ -156,14 +156,21 @@ export function ThemeTab() {
       <div className="theme-tab__preview" aria-label="Preview">
         <EventThemeScope theme={draft} className="theme-preview event-stage">
           <div className="theme-preview__screen">
-            <p className="theme-preview__title">
-              {logo ? <img src={logo} alt="" className="theme-preview__logo" /> : null}
-              {event.name}
-            </p>
-            <p className="theme-preview__count">
-              <span className="theme-preview__number">128</span>
-              <span className="ev-muted">guests have arrived</span>
-            </p>
+            <div className="theme-preview__poster">
+              <p className="theme-preview__title">
+                {logo ? <img src={logo} alt="" className="theme-preview__logo" /> : null}
+                {event.name}
+              </p>
+              <p className="theme-preview__count">
+                <span className="theme-preview__number">128</span>
+                <span className="theme-preview__caption">guests have arrived</span>
+              </p>
+            </div>
+            <ol className="theme-preview__names" aria-label="Sample arrivals">
+              <li className="theme-preview__newest">Maria</li>
+              <li>Juan</li>
+              <li>Bea</li>
+            </ol>
           </div>
           <div className="theme-preview__row">
             <div className="theme-preview__form">

@@ -4,6 +4,9 @@ import { QrImage } from '../../components/QrImage';
 import { RollingNumber } from '../../components/RollingNumber';
 import { formatEventDate } from '../../lib/time';
 
+/** Names longer than this are set a size smaller so the count and the code keep their room. */
+const LONG_NAME = 24;
+
 /**
  * The poster down the left of every main screen scene: the event's name set large on its own
  * colour, when and where, how many have arrived, and the code to check in with. It stays
@@ -29,7 +32,7 @@ export function WallSpine({
     <aside className="wall__spine">
       <div className="wall__brand">
         {logo ? <img className="wall__logo" src={logo} alt="" /> : null}
-        <h1 className="wall__title">
+        <h1 className={event.name.length > LONG_NAME ? 'wall__title wall__title--long' : 'wall__title'}>
           <KineticText text={event.name} />
         </h1>
         {details.length > 0 ? (
