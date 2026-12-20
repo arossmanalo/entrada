@@ -2,6 +2,7 @@ import { Link, Outlet } from 'react-router';
 import { LogOut } from 'lucide-react';
 import { useState } from 'react';
 import { errorMessage } from '../../api/errors';
+import { Toaster } from '../../components/Toaster';
 import { Wordmark } from '../../components/Wordmark';
 import { signOut, useSession } from '../auth/session';
 import './AdminLayout.css';
@@ -38,6 +39,7 @@ export function AdminLayout() {
         </div>
       ) : null}
       <Outlet />
+      <Toaster />
     </div>
   );
 }

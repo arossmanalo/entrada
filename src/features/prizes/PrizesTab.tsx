@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Monitor, Pencil, Play, Plus, Presentation, Shuffle, Trash2 } from 'lucide-react';
+import { showToast } from '../../components/toast';
 import { Skeleton } from '../../components/Skeleton';
 import { drawWinner, forfeitDraw, listDraws, setDrawClaimed } from '../../api/draws';
 import { errorMessage } from '../../api/errors';
@@ -305,6 +306,7 @@ export function PrizesTab() {
           onSubmit={async (prize: PrizeInput) => {
             await createPrize(event.id, prize, prizes.length);
             await reload();
+            showToast(`${prize.name} added`);
           }}
         />
       ) : null}
@@ -320,6 +322,7 @@ export function PrizesTab() {
           onSubmit={async (prize: PrizeInput) => {
             await updatePrize(dialog.prize.id, prize);
             await reload();
+            showToast('Prize saved');
           }}
         />
       ) : null}
@@ -334,6 +337,7 @@ export function PrizesTab() {
           if (dialog?.kind !== 'delete') return;
           await deletePrize(dialog.prize.id);
           await reload();
+          showToast(`${dialog.prize.name} deleted`);
         }}
       >
         <p>

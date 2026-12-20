@@ -1,4 +1,5 @@
 import { useMemo, useState, type FormEvent } from 'react';
+import { showToast } from '../../components/toast';
 import type { EventInput } from '../../api/events';
 import { errorMessage } from '../../api/errors';
 import { EVENT_STATUSES, type EventStatus } from '../../api/types';
@@ -47,7 +48,6 @@ export function EventForm({ initial, isNew, submitLabel, onSubmit }: Props) {
   const [excludeWinners, setExcludeWinners] = useState(initial.excludePreviousWinners);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
   const zones = useMemo(() => timeZones(timezone), [timezone]);
 
   function handleName(value: string) {
@@ -58,7 +58,6 @@ export function EventForm({ initial, isNew, submitLabel, onSubmit }: Props) {
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (submitting) return;
-    setSaved(false);
     const trimmedName = name.trim();
     if (!trimmedName) {
       setError('Give the event a name.');
@@ -85,7 +84,7 @@ export function EventForm({ initial, isNew, submitLabel, onSubmit }: Props) {
         selfCheckinEnabled: selfCheckin,
         excludePreviousWinners: excludeWinners,
       });
-      setSaved(true);
+      if (!isNew) showToast('Event details saved');
     } catch (submitError: unknown) {
       setError(errorMessage(submitError));
     } finally {
@@ -185,11 +184,6 @@ export function EventForm({ initial, isNew, submitLabel, onSubmit }: Props) {
       {error ? (
         <div className="notice notice--error event-form__wide" role="alert">
           {error}
-        </div>
-      ) : null}
-      {saved && !isNew ? (
-        <div className="notice notice--ok event-form__wide" role="status">
-          Saved.
         </div>
       ) : null}
 

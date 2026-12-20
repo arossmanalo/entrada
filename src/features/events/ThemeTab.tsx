@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { showToast } from '../../components/toast';
 import { updateEvent } from '../../api/events';
 import { errorMessage } from '../../api/errors';
 import { assetUrl } from '../../api/storage';
@@ -54,6 +55,7 @@ export function ThemeTab() {
     setError(null);
     try {
       replaceEvent(await updateEvent(event.id, { theme: draft }));
+      showToast('Theme saved');
     } catch (saveError: unknown) {
       setError(errorMessage(saveError));
     } finally {

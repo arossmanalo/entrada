@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Pencil, RotateCcw, Search, Trash2, Upload, UserPlus } from 'lucide-react';
+import { showToast } from '../../components/toast';
 import { Skeleton } from '../../components/Skeleton';
 import { errorMessage } from '../../api/errors';
 import { addGuest, checkInGuest, deleteGuest, listGuests, undoCheckIn, updateGuest } from '../../api/guests';
@@ -109,6 +110,7 @@ export function GuestsTab() {
       if (guest.checkedInAt) await undoCheckIn(guest.id);
       else await checkInGuest(event.id, guest.id);
       await reload();
+      if (guest.checkedInAt) showToast(`Check-in undone for ${guest.fullName}`);
     });
   }
 
@@ -303,6 +305,7 @@ export function GuestsTab() {
             const created = await addGuest(event.id, guest, 'walk_in');
             if (checkInNow) await checkInGuest(event.id, created.id);
             await reload();
+            showToast(checkInNow ? `${guest.fullName} added and checked in` : `${guest.fullName} added`);
           }}
         />
       ) : null}
@@ -325,6 +328,7 @@ export function GuestsTab() {
                   : row,
               ),
             );
+            showToast('Guest saved');
           }}
         />
       ) : null}
@@ -340,6 +344,7 @@ export function GuestsTab() {
           const removedId = dialog.guest.id;
           await deleteGuest(removedId);
           setData((rows) => rows.filter((row) => row.id !== removedId));
+          showToast(`${dialog.guest.fullName} removed`);
         }}
       >
         <p>
@@ -357,6 +362,7 @@ export function GuestsTab() {
           if (dialog?.kind !== 'undo') return;
           await undoCheckIn(dialog.guest.id);
           await reload();
+          showToast(`Check-in undone for ${dialog.guest.fullName}`);
         }}
       >
         <p>
