@@ -4,6 +4,7 @@ import { CalendarDays, CornerDownLeft, LayoutGrid, Search, type LucideIcon } fro
 import { errorMessage } from '../../api/errors';
 import { listEvents } from '../../api/events';
 import type { EventRow } from '../../api/types';
+import { Skeleton } from '../../components/Skeleton';
 import { NAV_GROUPS } from '../events/eventSections';
 import './JumpMenu.css';
 
@@ -103,6 +104,11 @@ export function JumpMenu({ eventId, triggerClassName }: { eventId: string | null
 
   const activeIndex = Math.min(active, Math.max(items.length - 1, 0));
 
+  // Arrowing past the bottom of the list scrolls the highlighted match into view.
+  useEffect(() => {
+    document.getElementById(`${listId}-${activeIndex}`)?.scrollIntoView({ block: 'nearest' });
+  }, [listId, activeIndex]);
+
   return (
     <>
       <button className={triggerClassName} type="button" onClick={open} aria-keyshortcuts="Control+K">
@@ -160,7 +166,9 @@ export function JumpMenu({ eventId, triggerClassName }: { eventId: string | null
             {error}
           </p>
         ) : events === null ? (
-          <p className="jump__empty">Loading your events…</p>
+          <div className="jump__empty">
+            <Skeleton label="Loading your events…" />
+          </div>
         ) : items.length === 0 ? (
           <p className="jump__empty">Nothing matches “{query.trim()}”.</p>
         ) : null}
