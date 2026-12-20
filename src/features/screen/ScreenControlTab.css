@@ -18,7 +18,7 @@
 
   .screen-tally {
     position: sticky;
-    top: var(--s5);
+    top: calc(var(--section-bar-height) + var(--s4));
   }
 }
 

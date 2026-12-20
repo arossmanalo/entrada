@@ -1,4 +1,6 @@
 .event-layout {
+  /* The sticky section bar's height with a zone's tabs, for anything else that sticks below it. */
+  --section-bar-height: 108px;
   display: grid;
   align-content: start;
   min-height: 100dvh;
