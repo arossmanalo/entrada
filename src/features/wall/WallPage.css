@@ -77,7 +77,8 @@
 
 /* Sentences and addresses on the big screen use the readable face; the event's font is for display. */
 .wall__waiting,
-.wall__qr-url {
+.wall__qr-url,
+.wall__poll-foot {
   font-family: var(--font-guest);
 }
 
@@ -250,7 +251,7 @@
 
 .wall__poll-foot {
   margin-top: auto;
-  font-size: clamp(1rem, 1.5vw, 1.5rem);
+  font-size: clamp(1.125rem, 1.8vw, 2rem);
   color: var(--ev-on-surface-muted);
   overflow-wrap: anywhere;
 }

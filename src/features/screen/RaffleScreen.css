@@ -20,7 +20,7 @@
   align-items: center;
   gap: clamp(12px, 2.5vh, 32px);
   min-height: 0;
-  padding: 0 clamp(16px, 4vw, 64px) clamp(16px, 3vh, 40px);
+  padding: clamp(16px, 4vh, 56px) clamp(16px, 4vw, 64px) clamp(16px, 4vh, 48px);
 }
 
 .stage__prize-row {
@@ -40,7 +40,7 @@
 }
 
 .stage__eyebrow {
-  font-size: clamp(0.875rem, 1.4vw, 1.25rem);
+  font-size: clamp(1rem, 1.7vw, 1.875rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.1em;
@@ -48,13 +48,13 @@
 }
 
 .stage__prize {
-  font-size: clamp(2rem, 5vw, 4.5rem);
+  font-size: clamp(2.25rem, 6vw, 6.5rem);
   line-height: 1.05;
   overflow-wrap: anywhere;
 }
 
 .stage__meta {
-  font-size: clamp(1rem, 1.6vw, 1.4rem);
+  font-size: clamp(1.125rem, 1.9vw, 2.125rem);
   color: var(--ev-text-muted);
   font-variant-numeric: tabular-nums;
 }
@@ -72,12 +72,13 @@
 }
 
 .stage__winners {
-  width: min(900px, 100%);
+  width: min(1400px, 100%);
+  text-align: center;
   transition: opacity 200ms var(--ease-out);
 }
 
 .stage__winners h2 {
-  font-size: var(--t-sm);
+  font-size: clamp(0.875rem, 1.3vw, 1.5rem);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   color: var(--ev-text-muted);
@@ -87,11 +88,12 @@
 .stage__winners ol {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s2) var(--s4);
+  justify-content: center;
+  gap: var(--s2) clamp(16px, 2vw, 40px);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: clamp(1rem, 1.5vw, 1.3rem);
+  font-size: clamp(1.125rem, 2.1vw, 2.375rem);
   font-weight: 600;
 }
 

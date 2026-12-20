@@ -153,7 +153,7 @@ export function buildScreenGroups(data: ScreenData): ScreenGroup[] {
     {
       title: 'Photos',
       items: data.photosOn
-        ? [{ key: 'photos', label: 'Photo wall', detail: 'Approved photos, one after another', target: { mode: 'photos' } }]
+        ? [{ key: 'photos', label: 'Photo wall', detail: 'Every approved photo, drifting across the screen', target: { mode: 'photos' } }]
         : [],
     },
     {
