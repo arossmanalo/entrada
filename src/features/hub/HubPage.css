@@ -17,13 +17,18 @@
   padding: var(--s6) var(--s5);
 }
 
+/*
+ * The current card's content sits at its foot, where the answers fall under the thumb; the
+ * question above them is set large.
+ */
 .hub-story__now > .public__panel {
   min-height: min(72svh, 640px);
+  align-content: end;
 }
 
-/* "Watch the main screen" cards say one thing, so it is set large at the foot of the card. */
-.public__panel.hub-watch {
-  align-content: end;
+.hub-story__now > .public__panel > h2 {
+  font-size: clamp(1.75rem, 8vw, 2.5rem);
+  line-height: 1.05;
 }
 
 .public__panel.hub-watch h2 {
