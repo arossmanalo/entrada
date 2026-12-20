@@ -314,16 +314,15 @@
  * Poll, Q&A and quiz: the question is the exhibit across the stage, its answers set large
  * beneath it on the bare stage; the count and the code sit small along the foot.
  */
-/* The code moves up beside the title, so the question and its answers get the full height. */
 .wall--poll {
   grid-template-areas:
-    'head qr'
+    'head head'
     'poll poll'
-    'count count';
+    'count qr';
 }
 
 .wall--poll .wall__qr {
-  align-self: start;
+  align-self: end;
   padding: clamp(8px, 0.8vw, 14px);
 }
 
@@ -341,6 +340,7 @@
 
 .wall--poll .wall__count {
   display: flex;
+  align-self: end;
   align-items: baseline;
   gap: var(--s3);
 }
@@ -727,7 +727,7 @@
 
 .wall__poll-options--columns .wall__poll-share {
   grid-area: share;
-  font-size: clamp(2rem, 4.5vw, 5.5rem);
+  font-size: clamp(1.75rem, 3.4vw, 4rem);
   font-weight: 700;
   line-height: 1;
 }
