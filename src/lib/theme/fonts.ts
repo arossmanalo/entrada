@@ -13,6 +13,7 @@ export const EVENT_FONTS: readonly EventFont[] = [
   { family: 'Fraunces', fallback: 'serif' },
   { family: 'DM Serif Display', fallback: 'serif' },
   { family: 'Playfair Display', fallback: 'serif' },
+  { family: 'Bodoni Moda', fallback: 'serif' },
   { family: 'Bebas Neue', fallback: 'sans-serif' },
   { family: 'Rubik', fallback: 'sans-serif' },
   { family: 'Courier Prime', fallback: 'monospace' },

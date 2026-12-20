@@ -37,6 +37,11 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
     theme: { primary: '#0f766e', accent: '#f97360', background: '#f1f7f6', surface: '#ffffff', font: 'Lexend' },
   },
   {
+    // From the invitation site (rosalie-at-50.vercel.app): its gold, pale gold and Bodoni Moda.
+    name: 'Rosalie at 50',
+    theme: { primary: '#a8812e', accent: '#f1dfa8', background: '#000000', surface: '#1d1d1f', font: 'Bodoni Moda' },
+  },
+  {
     name: 'Arcade',
     theme: { primary: '#f2c14e', accent: '#4ecdc4', background: '#101820', surface: '#1b2733', font: 'Bebas Neue' },
   },
