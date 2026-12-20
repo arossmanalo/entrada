@@ -50,27 +50,6 @@
   overflow-wrap: anywhere;
 }
 
-.winner-card__word {
-  display: inline-block;
-  white-space: nowrap;
-}
-
-.winner-card__word + .winner-card__word {
-  margin-left: 0.25em;
-}
-
-.winner-card__letter {
-  display: inline-block;
-  animation: letter-rise 650ms cubic-bezier(0.2, 1.4, 0.4, 1) both;
-}
-
-@keyframes letter-rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.6em) scale(0.6);
-  }
-}
-
 .winner-card__group {
   font-size: clamp(1.1rem, 2.2vw, 2rem);
   opacity: 0.85;

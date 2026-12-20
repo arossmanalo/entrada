@@ -114,14 +114,6 @@
 
 .wall__name--new {
   color: var(--ev-primary);
-  animation: wall-arrive 250ms var(--ease-out);
-}
-
-@keyframes wall-arrive {
-  from {
-    opacity: 0;
-    transform: translateY(-0.5em);
-  }
 }
 
 .wall__qr {

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
+import { KineticText } from '../../components/KineticText';
 import { themeColor } from './animations/shared';
 import './WinnerCard.css';
 
@@ -50,33 +51,6 @@ function celebrateWith(colors: string[]): () => void {
   };
 }
 
-/** Gap between letters as the name cascades in. */
-const LETTER_STEP_MS = 38;
-
-/** The winner's name with each letter as its own piece, so it can cascade in. */
-function CascadingName({ name }: { name: string }) {
-  const words = name.split(' ');
-  const starts = words.map((_, wordIndex) => words.slice(0, wordIndex).join('').length);
-  return (
-    <span className="winner-card__name">
-      <span className="visually-hidden">{name}</span>
-      {words.map((word, wordIndex) => (
-        <span key={wordIndex} className="winner-card__word" aria-hidden="true">
-          {[...word].map((letter, letterIndex) => (
-            <span
-              key={letterIndex}
-              className="winner-card__letter"
-              style={{ animationDelay: `${200 + ((starts[wordIndex] ?? 0) + letterIndex) * LETTER_STEP_MS}ms` }}
-            >
-              {letter}
-            </span>
-          ))}
-        </span>
-      ))}
-    </span>
-  );
-}
-
 export function WinnerCard({ name, groupLabel, prizeName, status, celebrate }: Props) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -97,7 +71,11 @@ export function WinnerCard({ name, groupLabel, prizeName, status, celebrate }: P
       role="status"
     >
       <span className="winner-card__eyebrow">{status === 'forfeited' ? 'Drawn' : 'Winner'}</span>
-      {celebrate ? <CascadingName name={name} /> : <span className="winner-card__name">{name}</span>}
+      {celebrate ? (
+        <KineticText className="winner-card__name" text={name} effect="rise" delayMs={200} />
+      ) : (
+        <span className="winner-card__name">{name}</span>
+      )}
       {groupLabel ? <span className="winner-card__group">{groupLabel}</span> : null}
       <span className="winner-card__prize">{prizeName}</span>
       {status === 'forfeited' ? <span className="winner-card__note">No-show · prize goes back in the draw</span> : null}

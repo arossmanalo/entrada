@@ -15,6 +15,7 @@ import { EventThemeScope } from '../../components/EventThemeScope';
 import { QrImage } from '../../components/QrImage';
 import { useResource } from '../../hooks/useResource';
 import { PublicMessage } from '../checkin/PublicShell';
+import { KineticText } from '../../components/KineticText';
 import { RollingNumber } from '../../components/RollingNumber';
 import { useWallPing } from '../../hooks/useWallPing';
 import { percent } from '../../lib/stats';
@@ -68,7 +69,9 @@ function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
     return (
       <section className="wall__poll" aria-live="polite">
         <p className="wall__arrivals-title">{poll.status === 'open' ? 'Vote now' : 'Voting closed'}</p>
-        <h2 className="wall__poll-question">{poll.question}</h2>
+        <h2 className="wall__poll-question">
+          <KineticText text={poll.question} delayMs={200} />
+        </h2>
         <ul className="wall__nominees">
           {poll.options.map((option, index) => (
             <li key={`${index}-${option.label}`}>{option.label}</li>
@@ -84,7 +87,9 @@ function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
   return (
     <section className="wall__poll" aria-live="polite">
       <p className="wall__arrivals-title">{poll.status === 'open' ? 'Live poll' : 'Final results'}</p>
-      <h2 className="wall__poll-question">{poll.question}</h2>
+      <h2 className="wall__poll-question">
+        <KineticText text={poll.question} delayMs={200} />
+      </h2>
       <ol className="wall__poll-options">
         {poll.options.map((option, index) => {
           const share = percent(option.votes ?? 0, poll.total);
@@ -168,7 +173,9 @@ function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
           </Countdown>
         ) : null}
       </div>
-      <h2 className="wall__poll-question">{quiz.prompt}</h2>
+      <h2 className="wall__poll-question">
+        <KineticText key={quiz.prompt} text={quiz.prompt} delayMs={200} />
+      </h2>
       <ol className="wall__poll-options">
         {quiz.choices.map((choice, index) => {
           const isCorrect = revealed && quiz.correctIndex === index;
@@ -281,7 +288,9 @@ export function WallView({
         >
           <header className="wall__head">
             {logo ? <img className="wall__logo" src={logo} alt="" /> : null}
-            <h1 className="wall__title">{event.name}</h1>
+            <h1 className="wall__title">
+              <KineticText text={event.name} />
+            </h1>
           </header>
 
           {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={hubUrl} /> : null}
@@ -300,7 +309,7 @@ export function WallView({
             <ol className="wall__list">
               {arrivals.map((arrival, index) => (
                 <li key={arrival.key} className={index === 0 ? 'wall__name wall__name--new' : 'wall__name'}>
-                  {arrival.firstName}
+                  {index === 0 ? <KineticText text={arrival.firstName} /> : arrival.firstName}
                 </li>
               ))}
             </ol>
