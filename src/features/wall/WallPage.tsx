@@ -306,7 +306,7 @@ export function WallView({
           {canSelfCheckIn && canShowQr ? (
             <aside className="wall__qr">
               <div className="wall__qr-code">
-                <QrImage value={venueQrUrl} size={168} label="QR code to the check-in page" />
+                <QrImage value={venueQrUrl} size={280} label="QR code to the check-in page" />
               </div>
               <div>
                 <p className="wall__qr-title">Scan to check in</p>

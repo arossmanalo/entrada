@@ -237,7 +237,7 @@ Each event stores five values: primary, accent, background, surface and font. `d
 **Body Font:** Hanken Grotesk for the host; Atkinson Hyperlegible (400 and 700, with italics, self-hosted) for guest reading text
 **Label/Mono Font:** Martian Mono (400 to 600, self-hosted) for serials, counts and codes
 
-**Character:** A sturdy, slightly engraved grotesk for the ink, a typewriter-like mono for the numbering, and a face built for low vision where guests read. Each event's own font (loaded from Google Fonts) carries only that event's name and headings on guest pages, and all text on the main screen.
+**Character:** A sturdy, slightly engraved grotesk for the ink, a typewriter-like mono for the numbering, and a face built for low vision where guests read. Each event's own font (loaded from Google Fonts) carries only that event's name and headings on guest pages and the sign-in display, and the display text of the main screen (title, count, names, headings). Sentences, steps and web addresses on those screens use Atkinson Hyperlegible, because a condensed all-caps display face makes a typed address error-prone. The host sign-in page is the face of the note: navy with the wordmark, rosette and the four zone strips, beside a framed form.
 
 ### Hierarchy
 - **Display** (800, 2.5rem, 1.12): page head titles, the activity now on screen, the big tally count (in mono). Drops to 1.75rem under 640px.

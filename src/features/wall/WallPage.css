@@ -28,7 +28,7 @@
 }
 
 .wall__title {
-  font-size: clamp(2rem, 4.5vw, 4.5rem);
+  font-size: clamp(2.25rem, 5vw, 6rem);
   line-height: 1;
   overflow-wrap: anywhere;
 }
@@ -40,7 +40,7 @@
 }
 
 .wall__number {
-  font-size: clamp(6rem, 20vw, 18rem);
+  font-size: clamp(6rem, 22vw, 26rem);
   font-weight: 700;
   line-height: 1;
   letter-spacing: -0.04em;
@@ -50,7 +50,7 @@
 }
 
 .wall__label {
-  font-size: clamp(1.25rem, 2.6vw, 2.5rem);
+  font-size: clamp(1.25rem, 2.8vw, 3.25rem);
   color: var(--ev-text-muted);
 }
 
@@ -68,11 +68,17 @@
 }
 
 .wall__arrivals-title {
-  font-size: clamp(0.875rem, 1.2vw, 1.25rem);
+  font-size: clamp(1rem, 1.6vw, 1.875rem);
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ev-on-surface-muted);
+}
+
+/* Sentences and addresses on the big screen use the readable face; the event's font is for display. */
+.wall__waiting,
+.wall__qr-url {
+  font-family: var(--font-guest);
 }
 
 .wall__waiting {
@@ -121,23 +127,32 @@
   grid-area: qr;
   display: flex;
   align-items: center;
-  gap: var(--s4);
+  gap: clamp(16px, 2vw, 40px);
 }
 
+/* Big enough to scan from a few rows back; scanners need dark on white. */
 .wall__qr-code {
-  padding: 8px;
-  background: #ffffff;
+  padding: clamp(8px, 0.8vw, 16px);
+  background: var(--print-white);
   border-radius: var(--r-sm);
   line-height: 0;
 }
 
+.wall__qr-code img {
+  display: block;
+  width: clamp(140px, 13vw, 280px);
+  height: auto;
+}
+
 .wall__qr-title {
-  font-size: clamp(1.25rem, 2vw, 2rem);
+  font-size: clamp(1.5rem, 2.8vw, 3.25rem);
+  line-height: 1.05;
   font-weight: 700;
 }
 
 .wall__qr-url {
-  font-size: clamp(0.875rem, 1.2vw, 1.25rem);
+  margin-top: var(--s2);
+  font-size: clamp(1rem, 1.4vw, 1.5rem);
   color: var(--ev-text-muted);
   overflow-wrap: anywhere;
 }

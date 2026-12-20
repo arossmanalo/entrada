@@ -59,10 +59,13 @@ export function EventQrPage() {
           <header className="event-qr__head">
             {logo ? <img src={logo} alt="" className="event-qr__logo" /> : null}
             <p className="event-qr__event">{event.name}</p>
-            <p className="event-qr__date">
-              {formatEventDate(event.startsAt, event.timezone)}
-              {event.venue ? ` · ${event.venue}` : ''}
-            </p>
+            {event.startsAt || event.venue ? (
+              <p className="event-qr__date">
+                {[event.startsAt ? formatEventDate(event.startsAt, event.timezone) : null, event.venue]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </p>
+            ) : null}
           </header>
           <h1 className="event-qr__title">Scan to check in</h1>
           <ol className="event-qr__steps">

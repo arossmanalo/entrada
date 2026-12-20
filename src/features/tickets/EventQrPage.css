@@ -52,6 +52,13 @@
   overflow-wrap: anywhere;
 }
 
+/* What guests read rather than glance at uses the readable face, as on their phones. */
+.event-qr__date,
+.event-qr__steps,
+.event-qr__url {
+  font-family: var(--font-guest);
+}
+
 .event-qr__date {
   font-size: clamp(1rem, 1.6vw, 1.5rem);
   color: var(--ev-text-muted);
