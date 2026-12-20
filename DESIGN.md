@@ -331,7 +331,17 @@ The deeper band of paper with the guilloche rosette at right, a back link, the e
 Counts beside the Main screen controls, in framed panels: "Checked in" as a display-size serial over "of N guests", and "Ready to run" as a list of serial counts. Each state is designed: "Counting…" while loading, and a plain error line if the count fails.
 
 ### Guest surfaces
-Event-themed: buttons are 52px fills in the event's primary with derived readable text, inputs are 52px with 1.125rem text, panels use the event surface colour with 6px corners, and focus is a double ring in the event's background and primary. The QR on a ticket always sits on white.
+Event-themed: buttons are 52px fills in the event's primary with derived readable text, inputs are 52px with 1.125rem text, panels use the event surface colour with 6px corners, and focus is a double ring in the event's background and primary. The QR on a ticket always sits on white. A check-in that goes through settles its card up into place with a slight overshoot, then a disc in the event's primary pops in and a tick in its readable text colour draws itself; phones that support it buzz once.
+
+### Motion details
+Each one explains a change; reduced motion shows the end state at once.
+- **Rolling counts:** the main screen's count and the dashboard figures roll digit by digit, like an odometer, over 600ms.
+- **Kinetic type:** on the main screen, the event name, poll and quiz questions and the newest arrival turn down into place letter by letter; the raffle winner's name springs up letter by letter. The whole line starts within 900ms.
+- **Sliding highlight:** in a button group (the guest filter, the main screen controls, the event status cards) the highlight slides to the new choice over 240ms.
+- **Hold to act:** an action that's easy to hit by mistake (undoing a check-in) fills with the soft danger wash while held and acts after 800ms. Letting go early shows a hint; keyboard and screen-reader presses get a confirm dialog.
+- **Loading:** grey paper-2 shapes in the layout of what's coming, with a slow paper-0 sheen, never a line of "Loading…" text in the admin.
+- **Pop-ups:** a short navy message with a tick slides up in the bottom corner after a save, add, removal or undo, and leaves after 3 seconds.
+- **Lists:** rows of the main lists arrive 25ms apart as they first show, 200ms at most in all.
 
 ## Do's and Don'ts
 
