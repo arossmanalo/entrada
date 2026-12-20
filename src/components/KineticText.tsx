@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import './KineticText.css';
 
 type Effect = 'flip' | 'rise';
@@ -30,17 +31,21 @@ export function KineticText({
     <span className={`kinetic kinetic--${effect}${className ? ` ${className}` : ''}`}>
       <span className="visually-hidden">{text}</span>
       {words.map((word, wordIndex) => (
-        <span key={wordIndex} className="kinetic__word" aria-hidden="true">
-          {[...word].map((letter, letterIndex) => (
-            <span
-              key={letterIndex}
-              className="kinetic__letter"
-              style={{ animationDelay: `${Math.round(delayMs + ((starts[wordIndex] ?? 0) + letterIndex) * step)}ms` }}
-            >
-              {letter}
-            </span>
-          ))}
-        </span>
+        <Fragment key={wordIndex}>
+          {/* A real space between words, so a wrapped line doesn't start indented. */}
+          {wordIndex > 0 ? ' ' : null}
+          <span className="kinetic__word" aria-hidden="true">
+            {[...word].map((letter, letterIndex) => (
+              <span
+                key={letterIndex}
+                className="kinetic__letter"
+                style={{ animationDelay: `${Math.round(delayMs + ((starts[wordIndex] ?? 0) + letterIndex) * step)}ms` }}
+              >
+                {letter}
+              </span>
+            ))}
+          </span>
+        </Fragment>
       ))}
     </span>
   );

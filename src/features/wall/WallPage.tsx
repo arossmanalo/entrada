@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { getWallState, type WallPoll, type WallQuestion, type WallQuiz } from '../../api/hub';
 import { Check } from 'lucide-react';
-import { Countdown } from '../../components/Countdown';
 import { checkInUrl } from '../../lib/checkInLink';
 import { ordinal } from '../../lib/ordinal';
 import { resolveAnimation } from '../../lib/raffle/animationChoice';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
+import { ArrivalSpotlight } from './ArrivalSpotlight';
+import { QuizTimer } from './QuizTimer';
 import { isFullScreenExtra, WallExtraView } from './WallExtras';
 import { wallSceneKey } from './wallScene';
 import { getPublicEvent, getRecentArrivals } from '../../api/public';
@@ -22,6 +23,8 @@ import { percent } from '../../lib/stats';
 import './WallPage.css';
 
 const SHOWN = 10;
+/** Up to this many answers stand as columns; more read better as rows. */
+const MAX_COLUMNS = 5;
 const PINGS = ['check_in', 'poll', 'poll_vote', 'wall_mode', 'qna', 'quiz', 'quiz_answer', 'bingo', 'teams', 'pick', 'timer', 'photos'];
 /** The ping is the fast path; this resync covers missed messages and reconnects. */
 const RESYNC_MS = 30_000;
@@ -84,23 +87,33 @@ function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
       </section>
     );
   }
+  const columns = poll.options.length <= MAX_COLUMNS;
+  const top = Math.max(0, ...poll.options.map((option) => option.votes ?? 0));
   return (
     <section className="wall__poll" aria-live="polite">
       <p className="wall__arrivals-title">{poll.status === 'open' ? 'Live poll' : 'Final results'}</p>
       <h2 className="wall__poll-question">
         <KineticText text={poll.question} delayMs={200} />
       </h2>
-      <ol className="wall__poll-options">
+      <ol className={columns ? 'wall__poll-options wall__poll-options--columns' : 'wall__poll-options'}>
         {poll.options.map((option, index) => {
-          const share = percent(option.votes ?? 0, poll.total);
+          const votes = option.votes ?? 0;
+          const share = percent(votes, poll.total);
+          const leading = poll.total > 0 && votes === top;
           return (
-            <li key={`${index}-${option.label}`} className="wall__poll-option">
+            <li
+              key={`${index}-${option.label}`}
+              className={leading ? 'wall__poll-option wall__poll-option--leading' : 'wall__poll-option'}
+            >
               <div className="wall__poll-row">
                 <span className="wall__poll-label">{option.label}</span>
                 <span className="wall__poll-share">{share}%</span>
               </div>
               <span className="wall__poll-bar" aria-hidden="true">
-                <span className="wall__poll-fill" style={{ transform: `scaleX(${share / 100})` }} />
+                <span
+                  className="wall__poll-fill"
+                  style={{ transform: columns ? `scaleY(${share / 100})` : `scaleX(${share / 100})` }}
+                />
               </span>
             </li>
           );
@@ -167,36 +180,28 @@ function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
         <p className="wall__arrivals-title">
           {quiz.title} · Question {quiz.index + 1} of {quiz.total}
         </p>
-        {!revealed && quiz.secondsLeft !== null ? (
-          <Countdown key={`${quiz.index}-${quiz.secondsLeft}`} seconds={quiz.secondsLeft}>
-            {(left) => <span className="wall__quiz-timer tabular">{Math.ceil(left)}</span>}
-          </Countdown>
-        ) : null}
+        {!revealed && quiz.secondsLeft !== null ? <QuizTimer key={quiz.index} seconds={quiz.secondsLeft} /> : null}
       </div>
       <h2 className="wall__poll-question">
         <KineticText key={quiz.prompt} text={quiz.prompt} delayMs={200} />
       </h2>
-      <ol className="wall__poll-options">
+      <ol className={revealed ? 'wall__quiz-choices wall__quiz-choices--revealed' : 'wall__quiz-choices'}>
         {quiz.choices.map((choice, index) => {
           const isCorrect = revealed && quiz.correctIndex === index;
           const count = quiz.counts?.[index] ?? 0;
           const share = totalAnswers === 0 ? 0 : count / totalAnswers;
           return (
-            <li key={index} className={isCorrect ? 'wall__poll-option wall__quiz-correct' : 'wall__poll-option'}>
-              <div className="wall__poll-row">
-                <span className="wall__poll-label">
-                  <span className="wall__quiz-letter">{LETTERS[index]}</span> {choice}
-                </span>
-                {revealed ? (
-                  <span className="wall__poll-share">
-                    {isCorrect ? <Check size={28} aria-label="Correct answer" /> : null} {count}
-                  </span>
-                ) : null}
-              </div>
+            <li key={index} className={isCorrect ? 'wall__quiz-choice wall__quiz-correct' : 'wall__quiz-choice'}>
+              <span className="wall__quiz-letter">{LETTERS[index]}</span>
+              <span className="wall__quiz-text">{choice}</span>
               {revealed ? (
-                <span className="wall__poll-bar" aria-hidden="true">
-                  <span className="wall__poll-fill" style={{ transform: `scaleX(${share})` }} />
+                <span className="wall__quiz-count tabular">
+                  {isCorrect ? <Check size={32} aria-label="Correct answer" /> : null}
+                  {count}
                 </span>
+              ) : null}
+              {revealed ? (
+                <span className="wall__quiz-fill" aria-hidden="true" style={{ transform: `scaleX(${share})` }} />
               ) : null}
             </li>
           );
@@ -267,6 +272,7 @@ export function WallView({
     key: `${arrival.checkedInAt}-${arrival.firstName}`,
     firstName: arrival.firstName,
   }));
+  const newest = arrivals[0] ?? null;
   const wall = data.data.wall;
   const raffleOnScreen = wall.mode === 'raffle' && raffle !== undefined;
 
@@ -302,6 +308,10 @@ export function WallView({
             <RollingNumber className="wall__number" value={count} />
             <span className="wall__label">{count === 1 ? 'guest has arrived' : 'guests have arrived'}</span>
           </section>
+
+          {wall.mode === 'welcome' || wall.mode === 'raffle' ? (
+            <ArrivalSpotlight newestKey={newest?.key ?? null} firstName={newest?.firstName ?? ''} />
+          ) : null}
 
           <section className="wall__arrivals" aria-label="Latest arrivals">
             <p className="wall__arrivals-title">Just arrived</p>

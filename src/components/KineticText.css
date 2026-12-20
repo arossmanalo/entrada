@@ -3,10 +3,6 @@
   white-space: nowrap;
 }
 
-.kinetic__word + .kinetic__word {
-  margin-left: 0.25em;
-}
-
 .kinetic__letter {
   display: inline-block;
 }
