@@ -36,7 +36,7 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--s4);
-  padding: var(--s7) max(var(--s5), calc((100% - 72rem) / 2 + var(--s5))) var(--s5);
+  padding: var(--s5) max(var(--s5), calc((100% - 72rem) / 2 + var(--s5))) var(--s4);
   background: var(--band);
   border-bottom: 6px solid var(--zone-setup);
   overflow: hidden;
@@ -48,8 +48,8 @@
   z-index: -1;
   right: -60px;
   top: 50%;
-  width: 340px;
-  height: 340px;
+  width: 240px;
+  height: 240px;
   color: var(--zone-activities);
   opacity: 0.35;
   transform: translateY(-50%);

@@ -67,11 +67,6 @@ export function EventsPage() {
                       {event.venue ? ` · ${event.venue}` : ''}
                     </span>
                   </span>
-                  <span className="event-list__colours" aria-hidden="true">
-                    <span style={{ background: event.theme.background }} />
-                    <span style={{ background: event.theme.primary }} />
-                    <span style={{ background: event.theme.accent }} />
-                  </span>
                   <StatusTag status={event.status} />
                   <ChevronRight className="event-list__go" size={20} aria-hidden="true" />
                 </Link>

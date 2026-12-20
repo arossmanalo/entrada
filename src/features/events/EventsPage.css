@@ -8,7 +8,7 @@
 /* Each event is one ruled ledger line, numbered like a note. */
 .event-list__row {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr) auto auto auto;
+  grid-template-columns: 5.5rem minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--s4) var(--s5);
   padding: var(--s5) var(--s3);
@@ -51,23 +51,6 @@
   color: var(--ink-3);
 }
 
-/* The event's own colours, as three small chips. */
-.event-list__colours {
-  display: flex;
-}
-
-.event-list__colours span {
-  width: 22px;
-  height: 22px;
-  border: 1.5px solid var(--paper-0);
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px var(--line-strong);
-}
-
-.event-list__colours span + span {
-  margin-left: -6px;
-}
-
 .event-list__go {
   color: var(--ink-3);
   transition: transform 150ms var(--ease-out), color 150ms var(--ease-out);
@@ -84,7 +67,6 @@
     grid-column: 1 / -1;
   }
 
-  .event-list__colours,
   .event-list__go {
     display: none;
   }
