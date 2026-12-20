@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Check, EyeOff, Monitor, RotateCcw } from 'lucide-react';
+import { Skeleton } from '../../components/Skeleton';
 import { errorMessage } from '../../api/errors';
 import type { QnaStatus } from '../../api/hub';
 import { setWall } from '../../api/polls';
@@ -69,7 +70,7 @@ export function QuestionsTab() {
   }
 
   if (data.data === null) {
-    if (!data.error) return <p className="muted">Loading questions…</p>;
+    if (!data.error) return <Skeleton label="Loading questions…" />;
     return (
       <div className="notice notice--error" role="alert">
         <p>Couldn’t load questions. {data.error}</p>

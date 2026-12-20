@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
+import { Skeleton } from '../../components/Skeleton';
 import { listDraws } from '../../api/draws';
 import { listGuests } from '../../api/guests';
 import { RollingNumber } from '../../components/RollingNumber';
@@ -62,7 +63,7 @@ export function DashboardTab() {
         </button>
       </div>
     ) : (
-      <p className="muted">Loading dashboard…</p>
+      <Skeleton label="Loading dashboard…" shape="figures" />
     );
   }
 

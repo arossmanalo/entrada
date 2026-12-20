@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import { Skeleton } from '../../components/Skeleton';
 import { listGuests } from '../../api/guests';
 import { loadTools } from '../../api/tools';
 import { useResource } from '../../hooks/useResource';
@@ -23,7 +24,7 @@ export function ToolsTab() {
   useWallPing(event.slug, PINGS, () => void reload());
 
   if (data.data === null) {
-    if (!data.error) return <p className="muted">Loading…</p>;
+    if (!data.error) return <Skeleton label="Loading host tools…" />;
     return (
       <div className="notice notice--error" role="alert">
         <p>Couldn’t load the host tools. {data.error}</p>

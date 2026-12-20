@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { Link } from 'react-router';
 import { ChevronRight, Plus } from 'lucide-react';
+import { Skeleton } from '../../components/Skeleton';
 import { listEvents } from '../../api/events';
 import { Guilloche } from '../../components/Guilloche';
 import { useResource } from '../../hooks/useResource';
@@ -42,7 +43,7 @@ export function EventsPage() {
           </div>
         ) : null}
 
-        {events.data === null && events.status === 'loading' ? <p className="muted">Loading events…</p> : null}
+        {events.data === null && events.status === 'loading' ? <Skeleton label="Loading events…" /> : null}
 
         {events.data?.length === 0 ? (
           <div className="empty">

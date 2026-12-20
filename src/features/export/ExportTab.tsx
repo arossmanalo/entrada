@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { FileSpreadsheet, FileText } from 'lucide-react';
+import { Skeleton } from '../../components/Skeleton';
 import { listDraws } from '../../api/draws';
 import { errorMessage } from '../../api/errors';
 import { listGuests } from '../../api/guests';
@@ -114,7 +115,7 @@ export function ExportTab() {
         </button>
       </div>
     ) : (
-      <p className="muted">Loading…</p>
+      <Skeleton label="Loading export…" shape="page" />
     );
   }
 

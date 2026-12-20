@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Monitor } from 'lucide-react';
+import { Skeleton } from '../../components/Skeleton';
 import { errorMessage } from '../../api/errors';
 import { loadScreenData, setMainScreen } from '../../api/screen';
 import { SlideMark } from '../../components/SlideMark';
@@ -96,7 +97,7 @@ export function ScreenControlTab() {
         </button>
       </div>
     ) : (
-      <p className="muted">Loading…</p>
+      <Skeleton label="Loading the main screen controls…" />
     );
   }
 

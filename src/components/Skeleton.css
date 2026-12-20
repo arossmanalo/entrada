@@ -1,0 +1,78 @@
+.skeleton__shapes {
+  display: grid;
+  gap: var(--s3);
+}
+
+.skeleton__block {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: var(--r-sm);
+  background: var(--paper-2);
+}
+
+/* A slow band of lighter paper passes over each shape; reduced motion leaves them still. */
+.skeleton__block::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, var(--paper-0), transparent);
+  opacity: 0.7;
+  transform: translateX(-100%);
+  animation: skeleton-sheen 1.6s var(--ease-out) infinite;
+}
+
+@keyframes skeleton-sheen {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton__block::after {
+    display: none;
+  }
+}
+
+.skeleton__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+  min-height: 44px;
+  padding-bottom: var(--s3);
+  border-bottom: 1px solid var(--line);
+}
+
+.skeleton__line {
+  height: 14px;
+}
+
+.skeleton__chip {
+  flex-shrink: 0;
+  width: 72px;
+  height: 24px;
+}
+
+.skeleton__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  gap: var(--s3);
+}
+
+.skeleton__tile {
+  height: 72px;
+}
+
+.skeleton__chart {
+  height: 220px;
+}
+
+.skeleton__title {
+  width: 55%;
+  height: 28px;
+}
+
+.skeleton__panel {
+  height: 240px;
+}

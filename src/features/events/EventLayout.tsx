@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { Link, Outlet, useLocation, useParams } from 'react-router';
 import { ArrowLeft, FileText, Monitor, Printer, UserCheck } from 'lucide-react';
+import { Skeleton } from '../../components/Skeleton';
 import { getEvent } from '../../api/events';
 import type { EventRow } from '../../api/types';
 import { Guilloche } from '../../components/Guilloche';
@@ -39,7 +40,7 @@ export function EventLayout() {
             <Link to="/admin">Back to all events</Link>
           </div>
         ) : (
-          <p className="muted">Loading event…</p>
+          <Skeleton label="Loading event…" shape="page" />
         )}
       </main>
     );

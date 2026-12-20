@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Pencil, RotateCcw, Search, Trash2, Upload, UserPlus } from 'lucide-react';
+import { Skeleton } from '../../components/Skeleton';
 import { errorMessage } from '../../api/errors';
 import { addGuest, checkInGuest, deleteGuest, listGuests, undoCheckIn, updateGuest } from '../../api/guests';
 import type { GuestRow } from '../../api/types';
@@ -184,7 +185,7 @@ export function GuestsTab() {
         </div>
       ) : null}
 
-      {guests.data === null && guests.status === 'loading' ? <p className="muted">Loading guests…</p> : null}
+      {guests.data === null && guests.status === 'loading' ? <Skeleton label="Loading guests…" /> : null}
 
       {guests.data !== null && all.length === 0 ? (
         <div className="empty">

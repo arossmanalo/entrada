@@ -1,5 +1,6 @@
 import { useCallback, useState, type FormEvent } from 'react';
 import { Award, Trash2 } from 'lucide-react';
+import { Skeleton } from '../../components/Skeleton';
 import { errorMessage } from '../../api/errors';
 import { listGuests } from '../../api/guests';
 import {
@@ -79,7 +80,7 @@ export function SurveyTab() {
   }
 
   if (data.data === null) {
-    if (!data.error) return <p className="muted">Loading the survey…</p>;
+    if (!data.error) return <Skeleton label="Loading the survey…" />;
     return (
       <div className="notice notice--error" role="alert">
         <p>Couldn’t load the survey. {data.error}</p>

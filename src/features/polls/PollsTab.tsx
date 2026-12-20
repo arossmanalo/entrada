@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Monitor, Pencil, Plus, Trophy, Trash2 } from 'lucide-react';
+import { Skeleton } from '../../components/Skeleton';
 import { errorMessage } from '../../api/errors';
 import {
   createPoll,
@@ -98,7 +99,7 @@ export function PollsTab({ kind }: { kind: PollKind }) {
   }
 
   if (data.data === null) {
-    if (!data.error) return <p className="muted">Loading polls…</p>;
+    if (!data.error) return <Skeleton label="Loading polls…" />;
     return (
       <div className="notice notice--error" role="alert">
         <p>

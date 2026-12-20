@@ -9,6 +9,7 @@ import {
   loadBingoGames,
   type BingoGameRow,
 } from '../../api/bingo';
+import { Skeleton } from '../../components/Skeleton';
 import { errorMessage } from '../../api/errors';
 import { setWall } from '../../api/polls';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -85,7 +86,7 @@ function HostPanel({ game, timezone, onChanged }: { game: BingoGameRow; timezone
           Couldn’t load the game. {host.error}
         </p>
       ) : (
-        <p className="muted">Loading…</p>
+        <Skeleton label="Loading the game…" />
       )}
       {error ? (
         <div className="notice notice--error" role="alert">
@@ -145,7 +146,7 @@ export function BingoTab() {
   }
 
   if (data.data === null) {
-    if (!data.error) return <p className="muted">Loading bingo…</p>;
+    if (!data.error) return <Skeleton label="Loading bingo…" />;
     return (
       <div className="notice notice--error" role="alert">
         <p>Couldn’t load bingo. {data.error}</p>

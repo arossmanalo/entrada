@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState, type FormEvent } from 'react';
 import { Trash2 } from 'lucide-react';
+import { Skeleton } from '../../components/Skeleton';
 import { errorMessage } from '../../api/errors';
 import { addSeatTable, deleteSeatTable, loadSeating, setGuestTable, updateSeatTable, type SeatTable } from '../../api/seating';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -111,7 +112,7 @@ export function SeatingTab() {
   }
 
   if (data.data === null) {
-    if (!data.error) return <p className="muted">Loading seating…</p>;
+    if (!data.error) return <Skeleton label="Loading seating…" />;
     return (
       <div className="notice notice--error" role="alert">
         <p>Couldn’t load seating. {data.error}</p>

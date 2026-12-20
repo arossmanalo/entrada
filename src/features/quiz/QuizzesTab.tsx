@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ChevronLeft, Monitor, Pencil, Play, Plus, RotateCcw, Trash2 } from 'lucide-react';
+import { Skeleton } from '../../components/Skeleton';
 import { errorMessage } from '../../api/errors';
 import {
   deleteQuiz,
@@ -201,7 +202,7 @@ export function QuizzesTab() {
   }
 
   if (data.data === null) {
-    if (!data.error) return <p className="muted">Loading quizzes…</p>;
+    if (!data.error) return <Skeleton label="Loading quizzes…" />;
     return (
       <div className="notice notice--error" role="alert">
         <p>Couldn’t load quizzes. {data.error}</p>

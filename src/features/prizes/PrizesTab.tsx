@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowUp, Monitor, Pencil, Play, Plus, Presentation, Shuffle, Trash2 } from 'lucide-react';
+import { Skeleton } from '../../components/Skeleton';
 import { drawWinner, forfeitDraw, listDraws, setDrawClaimed } from '../../api/draws';
 import { errorMessage } from '../../api/errors';
 import { listGuests } from '../../api/guests';
@@ -150,7 +151,7 @@ export function PrizesTab() {
       {screen?.kind === 'unavailable' ? (
         <p className="notice notice--warn">Run migration 0017 in Supabase to run the raffle on the main screen.</p>
       ) : null}
-      {data.data === null && data.status === 'loading' ? <p className="muted">Loading prizes…</p> : null}
+      {data.data === null && data.status === 'loading' ? <Skeleton label="Loading prizes…" /> : null}
 
       {data.data && prizes.length === 0 ? (
         <div className="empty">

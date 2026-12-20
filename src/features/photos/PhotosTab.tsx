@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Check, Monitor, X } from 'lucide-react';
+import { Skeleton } from '../../components/Skeleton';
 import { errorMessage } from '../../api/errors';
 import { photoUrl } from '../../api/extras';
 import { approvePhoto, loadPhotos, rejectPhoto, setPhotosStatus, type PhotoRow } from '../../api/photos';
@@ -36,7 +37,7 @@ export function PhotosTab() {
   }
 
   if (data.data === null) {
-    if (!data.error) return <p className="muted">Loading photos…</p>;
+    if (!data.error) return <Skeleton label="Loading photos…" />;
     return (
       <div className="notice notice--error" role="alert">
         <p>Couldn’t load photos. {data.error}</p>
