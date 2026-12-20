@@ -168,7 +168,7 @@
   padding: 3px var(--s2);
   border-radius: var(--r-sm);
   background: var(--zone-activities);
-  color: #fff;
+  color: var(--on-colour);
   font-size: var(--t-xs);
   font-weight: 700;
   letter-spacing: 0.08em;

@@ -8,19 +8,19 @@
 [data-zone='guests'] {
   --zone: var(--zone-guests);
   --zone-soft: var(--zone-guests-soft);
-  --on-zone: #fff;
+  --on-zone: var(--on-colour);
 }
 
 [data-zone='activities'] {
   --zone: var(--zone-activities);
   --zone-soft: var(--zone-activities-soft);
-  --on-zone: #fff;
+  --on-zone: var(--on-colour);
 }
 
 [data-zone='results'] {
   --zone: var(--zone-results);
   --zone-soft: var(--zone-results-soft);
-  --on-zone: #fff;
+  --on-zone: var(--on-colour);
 }
 
 .event-layout {
@@ -111,7 +111,7 @@
   padding: var(--s2) var(--s3);
   background: var(--ink-1);
   scrollbar-width: thin;
-  scrollbar-color: rgb(255 255 255 / 0.25) transparent;
+  scrollbar-color: var(--rail-scrollbar) transparent;
 }
 
 .event-nav__group {
@@ -142,7 +142,7 @@
   min-height: 44px;
   padding: 0 var(--s3);
   border-radius: var(--r-sm);
-  color: #c9cedb;
+  color: var(--rail-text);
   font-weight: 600;
   font-size: var(--t-sm);
   text-decoration: none;
@@ -150,8 +150,8 @@
 }
 
 .event-nav__tab:hover {
-  color: #fff;
-  background: rgb(255 255 255 / 0.08);
+  color: var(--on-colour);
+  background: var(--rail-wash);
 }
 
 .event-nav__tab--on,
@@ -163,7 +163,7 @@
 
 .event-nav__tab:focus-visible,
 .event-nav__toggle:focus-visible {
-  box-shadow: 0 0 0 3px rgb(201 150 26 / 0.7);
+  box-shadow: var(--focus-ring-on-navy);
 }
 
 @media (min-width: 960px) {
@@ -216,7 +216,7 @@
 
   .event-layout > .event-nav:hover,
   .event-layout > .event-nav:focus-within {
-    scrollbar-color: rgb(255 255 255 / 0.3) transparent;
+    scrollbar-color: var(--rail-scrollbar) transparent;
   }
 
   .event-nav > * {
@@ -227,7 +227,7 @@
     display: grid;
     gap: 2px;
     padding: 0 var(--s3) var(--s4);
-    border-bottom: 1px solid rgb(255 255 255 / 0.12);
+    border-bottom: 1px solid var(--rail-rule);
     color: var(--on-accent);
     font-weight: 700;
     line-height: 1.25;
@@ -252,7 +252,7 @@
     align-items: center;
     gap: var(--s2);
     padding: 0 var(--s3) var(--s2);
-    color: rgb(246 243 234 / 0.72);
+    color: var(--rail-text-muted);
     font-size: var(--t-xs);
     font-weight: 700;
     letter-spacing: 0.08em;
@@ -293,19 +293,19 @@
     margin-top: auto;
     padding: 0 var(--s3);
     border: 0;
-    border-top: 1px solid rgb(255 255 255 / 0.12);
+    border-top: 1px solid var(--rail-rule);
     position: sticky;
     bottom: 0;
     flex-shrink: 0;
     background: var(--ink-1);
-    color: #c9cedb;
+    color: var(--rail-text);
     font: inherit;
     font-size: var(--t-sm);
     cursor: pointer;
   }
 
   .event-nav__toggle:hover {
-    color: #fff;
+    color: var(--on-colour);
   }
 
   .event-layout--collapsed {

@@ -105,7 +105,7 @@
 /* Scanners need dark on light with a quiet margin, whatever the event colours. */
 .event-qr__code {
   padding: clamp(12px, 1.5vw, 24px);
-  background: #ffffff;
+  background: var(--print-white);
   border-radius: var(--r-md);
   line-height: 0;
 }
@@ -152,7 +152,7 @@
   }
 
   body {
-    background: #ffffff;
+    background: var(--print-white);
   }
 
   .event-qr {

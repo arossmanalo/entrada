@@ -22,6 +22,15 @@
   --accent-hover: #2c3655;
   --accent-soft: #e2e5ee;
   --on-accent: #f6f3ea;
+  /* Text on the bright zone colours and on the navy rail when hovered. */
+  --on-colour: #ffffff;
+
+  /* The navy bar and rail: quieter inks, hairlines and washes laid over the navy. */
+  --rail-text: #c9cedb;
+  --rail-text-muted: rgb(246 243 234 / 0.72);
+  --rail-rule: rgb(255 255 255 / 0.12);
+  --rail-wash: rgb(255 255 255 / 0.1);
+  --rail-scrollbar: rgb(255 255 255 / 0.3);
 
   /* Denomination colours: one per zone of an event. */
   --zone-setup: #c9961a;
@@ -68,6 +77,13 @@
 
   --shadow-float: 0 12px 32px rgb(27 35 56 / 0.18), 0 2px 6px rgb(27 35 56 / 0.12);
   --focus-ring: 0 0 0 3px rgb(58 104 173 / 0.45);
+  --focus-ring-on-navy: 0 0 0 3px rgb(201 150 26 / 0.7);
+
+  --row-hover: rgb(255 255 255 / 0.45);
+  --backdrop: rgb(27 35 56 / 0.5);
+  --swatch-edge: rgb(27 35 56 / 0.15);
+  /* Pure white where it is functional: QR codes for scanners, and printed pages. */
+  --print-white: #ffffff;
 
   --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
 }

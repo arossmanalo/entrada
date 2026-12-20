@@ -209,7 +209,7 @@
 }
 
 .table tbody tr:hover td {
-  background: rgb(255 255 255 / 0.45);
+  background: var(--row-hover);
 }
 
 .table td.num,
@@ -251,7 +251,7 @@
 }
 
 .dialog::backdrop {
-  background: rgb(27 35 56 / 0.5);
+  background: var(--backdrop);
 }
 
 .dialog__body {

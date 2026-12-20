@@ -9,7 +9,7 @@
   gap: var(--s4);
   min-height: 61px;
   padding: var(--s2) var(--s5);
-  border-bottom: 1px solid rgb(255 255 255 / 0.1);
+  border-bottom: 1px solid var(--rail-rule);
   background: var(--ink-1);
   color: var(--on-accent);
 }
@@ -19,7 +19,7 @@
 }
 
 .admin__bar .btn--quiet:hover {
-  background: rgb(255 255 255 / 0.1);
+  background: var(--rail-wash);
 }
 
 .admin__home {
@@ -74,7 +74,7 @@
 
 .admin__email {
   font-size: var(--t-sm);
-  color: rgb(246 243 234 / 0.72);
+  color: var(--rail-text-muted);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;

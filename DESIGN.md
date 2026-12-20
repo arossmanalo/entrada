@@ -212,6 +212,12 @@ One per zone of an event, each with a soft wash for selection and tinted fills.
 - **Strong Hairline** (line-strong): input and segmented borders, scrollbars.
 - **Ink 2 / Ink 3** (ink-2, ink-3): secondary text, then hints, meta and placeholders.
 
+### On the navy
+The bar and rail have their own small set, all in `tokens.css`: `rail-text` (tab labels), `rail-text-muted` (group labels, the email), `rail-rule` (hairlines), `rail-wash` (hover), `rail-scrollbar`, and `focus-ring-on-navy` (a gold ring, since the blue one vanishes on navy). `on-colour` (white) is text on a filled zone tab and the "On screen" chip.
+
+### Utility
+`row-hover` (ledger row hover), `backdrop` (behind dialogs), `swatch-edge` (theme preset swatches) and `print-white` (QR codes and printed pages, where pure white is functional). No raw colour values belong in the host app's stylesheets; add a token here first.
+
 ### Status
 - **Danger** (danger, danger-soft), **Warn** (warn, warn-soft), **OK** (ok, ok-soft): notices, tags and the danger button only. Each pairs a dark text colour with its soft fill.
 
