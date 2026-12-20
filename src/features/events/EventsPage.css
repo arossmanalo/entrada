@@ -1,25 +1,22 @@
 .event-list {
+  display: grid;
+  gap: var(--s3);
   list-style: none;
   margin: 0;
   padding: 0;
-  border-top: 1.5px solid var(--ink-1);
 }
 
-/* Each event is one ruled ledger line, numbered like a note. */
+/* Each event hangs as its own white panel: the name large, the date and place under it. */
 .event-list__row {
   display: grid;
-  grid-template-columns: 5.5rem minmax(0, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   align-items: center;
   gap: var(--s4) var(--s5);
-  padding: var(--s5) var(--s3);
-  border-bottom: 1px solid var(--line);
+  padding: var(--s5) var(--s6);
+  border-radius: var(--r-md);
+  background: var(--paper-0);
   color: inherit;
   text-decoration: none;
-  transition: background-color 150ms var(--ease-out);
-}
-
-.event-list__row:hover {
-  background: var(--paper-0);
 }
 
 .event-list__row:hover .event-list__go {
@@ -27,22 +24,17 @@
   color: var(--ink-1);
 }
 
-.event-list__serial {
-  color: var(--serial);
-  font-size: var(--t-xs);
-}
-
 .event-list__main {
   display: grid;
-  gap: 2px;
+  gap: var(--s1);
   min-width: 0;
 }
 
 .event-list__name {
-  font-size: var(--t-xl);
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  line-height: 1.15;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
   overflow-wrap: anywhere;
 }
 
@@ -60,11 +52,7 @@
   .event-list__row {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: var(--s2) var(--s3);
-    padding: var(--s4) var(--s2);
-  }
-
-  .event-list__serial {
-    grid-column: 1 / -1;
+    padding: var(--s4) var(--s5);
   }
 
   .event-list__go {

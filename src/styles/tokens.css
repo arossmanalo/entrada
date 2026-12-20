@@ -1,54 +1,41 @@
 /*
- * Admin console: printed like a peso banknote. Ivory note paper, intaglio-navy ink,
- * one denomination colour per zone of the event, and counts set like serial numbers.
- * Each event's own colours still own the guest pages and the main screen.
+ * Admin console: the daytime side of the gallery. A pale porcelain room, white panels hung on
+ * it, near-black ink, and one blue kept for links, focus and what's selected. Sections are
+ * told apart by their icons and headings, not by colour. Each event's own colours still own
+ * the guest pages and the main screen, which are the gallery after dark.
  */
 :root {
-  /* Note paper: the page ground, a deeper band for page heads, brighter stock for panels. */
-  --ground: #f1eee5;
-  --band: #e8e2d2;
-  --paper-0: #fbf9f3;
-  --paper-1: #efeadd;
-  --paper-2: #e3ddcc;
-  --line: #d6cfbc;
-  --line-strong: #a39a83;
+  /* The room: the page ground, white panels on it, and two quiet greys for wells and fills. */
+  --ground: #f5f5f7;
+  --band: #f5f5f7;
+  --paper-0: #ffffff;
+  --paper-1: #eeeef1;
+  --paper-2: #e4e4e9;
+  --line: #e1e1e6;
+  --line-strong: #b6b6be;
 
-  /* Intaglio ink. */
-  --ink-1: #1b2338;
-  --ink-2: #353c51;
-  --ink-3: #575c6b;
+  /* Ink. */
+  --ink-1: #1d1d1f;
+  --ink-2: #424247;
+  --ink-3: #6b6b72;
 
-  --accent: #1b2338;
-  --accent-hover: #2c3655;
-  --accent-soft: #e2e5ee;
-  --on-accent: #f6f3ea;
-  /* Text on the bright zone colours and on the navy rail when hovered. */
+  /* The main action is a near-black pill; blue marks links, focus and the selected choice. */
+  --accent: #1d1d1f;
+  --accent-hover: #3a3a3e;
+  --accent-soft: #e6eefb;
+  --on-accent: #f5f5f7;
+  --link: #0a5fc8;
   --on-colour: #ffffff;
 
-  /* The navy bar and rail: quieter inks, hairlines and washes laid over the navy. */
-  --rail-text: #c9cedb;
-  --rail-text-muted: rgb(246 243 234 / 0.72);
-  --rail-rule: rgb(255 255 255 / 0.12);
+  /* The near-black bar and rail, and the quieter inks, hairlines and washes laid over it. */
+  --rail-text: #c7c7cc;
+  --rail-text-muted: rgb(245 245 247 / 0.62);
+  --rail-rule: rgb(255 255 255 / 0.1);
   /* Solid, so the sidebar's branch lines don't darken where they cross. */
-  --rail-line: #444b5c;
-  --rail-wash: rgb(255 255 255 / 0.1);
+  --rail-line: #3d3d41;
+  --rail-wash: rgb(255 255 255 / 0.08);
+  --rail-selected: #3a3a3e;
   --rail-scrollbar: rgb(255 255 255 / 0.3);
-
-  /* Denomination colours: one per zone of an event. */
-  --zone-setup: #c9961a;
-  /* Seal gold deepened so white text on it is readable, as on the other zone colours. */
-  --zone-setup-deep: #86620f;
-  --zone-guests: #4f8433;
-  --zone-activities: #3a68ad;
-  /* Mauve, after the 100-peso note: red is kept for errors and danger alone. */
-  --zone-results: #7d4a78;
-  --zone-setup-soft: #f6ecd0;
-  --zone-guests-soft: #e3eed9;
-  --zone-activities-soft: #dfe7f4;
-  --zone-results-soft: #efe2ec;
-
-  /* Counts and codes, set in the mono face; ink rather than red, which means something's wrong. */
-  --serial: var(--ink-2);
 
   --danger: #a8281f;
   --danger-soft: #f6e1dd;
@@ -58,7 +45,6 @@
   --ok-soft: #e1eedb;
 
   --font-ui: 'Hanken Grotesk', 'Segoe UI', sans-serif;
-  --font-mono: 'Martian Mono', ui-monospace, monospace;
   /* Guests' phones: designed for low vision, so every age can read the event's pages. */
   --font-guest: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
   --t-xs: 0.8125rem;
@@ -77,16 +63,16 @@
   --s7: 48px;
   --s8: 64px;
 
-  --r-sm: 3px;
-  --r-md: 6px;
+  --r-sm: 10px;
+  --r-md: 18px;
 
-  --shadow-float: 0 12px 32px rgb(27 35 56 / 0.18), 0 2px 6px rgb(27 35 56 / 0.12);
-  --focus-ring: 0 0 0 3px rgb(58 104 173 / 0.45);
-  --focus-ring-on-navy: 0 0 0 3px rgb(201 150 26 / 0.7);
+  --shadow-float: 0 16px 40px rgb(29 29 31 / 0.14), 0 2px 8px rgb(29 29 31 / 0.08);
+  --focus-ring: 0 0 0 3px rgb(10 95 200 / 0.4);
+  --focus-ring-on-navy: 0 0 0 3px rgb(110 170 255 / 0.7);
 
-  --row-hover: rgb(255 255 255 / 0.45);
-  --backdrop: rgb(27 35 56 / 0.5);
-  --swatch-edge: rgb(27 35 56 / 0.15);
+  --row-hover: var(--ground);
+  --backdrop: rgb(29 29 31 / 0.45);
+  --swatch-edge: rgb(29 29 31 / 0.15);
   /* Pure white where it is functional: QR codes for scanners, and printed pages. */
   --print-white: #ffffff;
 

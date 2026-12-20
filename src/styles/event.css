@@ -94,11 +94,3 @@
     radial-gradient(140% 120% at 50% 50%, transparent 50%, color-mix(in oklab, var(--ev-bg), black 38%) 100%),
     var(--ev-bg);
 }
-
-/* A caption: the small quiet text that names what's on show. */
-.stage-caption {
-  font-family: var(--font-guest);
-  font-size: clamp(1rem, 1.5vw, 1.75rem);
-  line-height: 1.3;
-  color: var(--ev-text-muted);
-}

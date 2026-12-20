@@ -4,7 +4,6 @@ import { ArrowLeft, FileText, Monitor, Printer, UserCheck } from 'lucide-react';
 import { Skeleton } from '../../components/Skeleton';
 import { getEvent } from '../../api/events';
 import type { EventRow } from '../../api/types';
-import { Guilloche } from '../../components/Guilloche';
 import { useResource } from '../../hooks/useResource';
 import { formatEventDate } from '../../lib/time';
 import type { EventContext } from './eventContext';
@@ -52,7 +51,6 @@ export function EventLayout() {
   return (
     <main className={`event-layout${collapsed ? ' event-layout--collapsed' : ''}`} data-zone={zone}>
       <header className="event-layout__head">
-        <Guilloche className="event-layout__rosette" />
         <Link className="back-link" to="/admin">
           <ArrowLeft size={16} aria-hidden="true" />
           All events

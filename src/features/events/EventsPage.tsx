@@ -3,9 +3,7 @@ import { Link } from 'react-router';
 import { ChevronRight, Plus } from 'lucide-react';
 import { Skeleton } from '../../components/Skeleton';
 import { listEvents } from '../../api/events';
-import { Guilloche } from '../../components/Guilloche';
 import { useResource } from '../../hooks/useResource';
-import { eventSerials } from '../../lib/eventSerial';
 import { formatEventDate } from '../../lib/time';
 import { StatusTag } from './StatusTag';
 import './EventsPage.css';
@@ -13,12 +11,10 @@ import './EventsPage.css';
 export function EventsPage() {
   const load = useCallback(() => listEvents(), []);
   const events = useResource(load);
-  const serials = eventSerials(events.data ?? []);
 
   return (
     <>
       <header className="page-band">
-        <Guilloche className="page-band__rosette" />
         <div className="page-band__title">
           <h1>Events</h1>
           {events.data && events.data.length > 0 ? (
@@ -60,7 +56,6 @@ export function EventsPage() {
             {events.data.map((event) => (
               <li key={event.id}>
                 <Link to={`/admin/e/${event.id}`} className="event-list__row">
-                  <span className="event-list__serial serial">No. {serials.get(event.id)}</span>
                   <span className="event-list__main">
                     <span className="event-list__name">{event.name}</span>
                     <span className="event-list__meta">

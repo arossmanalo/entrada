@@ -14,7 +14,7 @@
   width: 28px;
   height: 28px;
   border-radius: var(--r-sm);
-  background: var(--zone-setup);
+  background: var(--on-accent);
   color: var(--ink-1);
   font-size: var(--t-md);
   font-weight: 800;

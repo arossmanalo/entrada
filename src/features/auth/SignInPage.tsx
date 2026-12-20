@@ -2,7 +2,6 @@ import { useState, type FormEvent } from 'react';
 import { Navigate, useSearchParams } from 'react-router';
 import { errorMessage } from '../../api/errors';
 import { supabase } from '../../api/supabase';
-import { Guilloche } from '../../components/Guilloche';
 import { Wordmark } from '../../components/Wordmark';
 import { useSession } from './session';
 import './SignInPage.css';
@@ -43,15 +42,8 @@ export function SignInPage() {
   return (
     <main className="sign-in">
       <section className="sign-in__face">
-        <Guilloche className="sign-in__rosette" />
         <Wordmark size="lg" />
         <p className="sign-in__line">Check-in, the raffle and every activity of the evening, run from one place.</p>
-        <ul className="sign-in__zones" aria-hidden="true">
-          <li data-zone="setup" />
-          <li data-zone="guests" />
-          <li data-zone="activities" />
-          <li data-zone="results" />
-        </ul>
       </section>
       <div className="sign-in__panel">
         <h1>Sign in to run your events</h1>

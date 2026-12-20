@@ -103,7 +103,7 @@
     flex-direction: column;
   }
 
-  /* Each zone's heading opens and folds its pages; the chip is its denomination colour. */
+  /* Each zone's heading opens and folds its pages. */
   .event-nav__head {
     display: flex;
     align-items: center;
@@ -115,10 +115,8 @@
     background: none;
     color: var(--rail-text-muted);
     font: inherit;
-    font-size: var(--t-xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--t-sm);
+    font-weight: 600;
     text-align: left;
     cursor: pointer;
     transition: color 150ms var(--ease-out);
@@ -127,14 +125,6 @@
   .event-nav__head:hover,
   .event-nav__section[data-current] .event-nav__head {
     color: var(--on-accent);
-  }
-
-  .event-nav__chip {
-    flex-shrink: 0;
-    width: 18px;
-    height: 6px;
-    border-radius: 2px;
-    background: var(--zone);
   }
 
   .event-nav__title {

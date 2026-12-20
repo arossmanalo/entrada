@@ -102,7 +102,7 @@
 }
 
 .color-field__hex {
-  font-family: var(--font-mono);
+  font-family: ui-monospace, monospace;
   max-width: 10rem;
 }
 

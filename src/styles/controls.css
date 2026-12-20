@@ -7,13 +7,12 @@
   gap: var(--s2);
   min-height: 44px;
   padding: 0 var(--s4);
-  border: 1.5px solid var(--ink-1);
-  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
   background: var(--paper-0);
   color: var(--ink-1);
   font-size: var(--t-sm);
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
@@ -45,7 +44,7 @@
 
 .btn--danger {
   color: var(--danger);
-  border-color: currentColor;
+  border-color: color-mix(in oklab, var(--danger), transparent 55%);
 }
 
 .btn--danger:hover {
@@ -95,7 +94,7 @@
   width: 100%;
   min-height: 44px;
   padding: var(--s2) var(--s3);
-  border: 1.5px solid var(--line-strong);
+  border: 1px solid var(--line-strong);
   border-radius: var(--r-sm);
   background: var(--paper-0);
   font-size: var(--t-md);
@@ -230,7 +229,6 @@ input[type='checkbox']:checked:disabled {
 
 .notice {
   padding: var(--s3) var(--s4);
-  border: 1.5px solid currentColor;
   border-radius: var(--r-sm);
   font-size: var(--t-sm);
   font-weight: 500;
@@ -281,12 +279,10 @@ input[type='checkbox']:checked:disabled {
 .table th {
   text-align: left;
   font-size: var(--t-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-weight: 600;
   color: var(--ink-3);
   padding: var(--s2) var(--s3);
-  border-bottom: 1.5px solid var(--ink-1);
+  border-bottom: 1px solid var(--line-strong);
   white-space: nowrap;
 }
 
@@ -310,12 +306,11 @@ input[type='checkbox']:checked:disabled {
 .tag {
   display: inline-block;
   padding: 2px var(--s2);
-  border-radius: var(--r-sm);
+  border-radius: 999px;
   background: var(--paper-2);
   color: var(--ink-2);
   font-size: var(--t-xs);
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-weight: 600;
 }
 
 .tag--ok {

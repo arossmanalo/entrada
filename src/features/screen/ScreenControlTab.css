@@ -27,32 +27,19 @@
   gap: var(--s4);
 }
 
-/* Framed like the note's border, the same as the on-screen panel. */
 .screen-tally__panel {
-  position: relative;
   display: grid;
   gap: var(--s2);
-  padding: var(--s4) var(--s5);
-  border: 1.5px solid var(--ink-1);
-  border-radius: var(--r-sm);
+  padding: var(--s5);
+  border-radius: var(--r-md);
   background: var(--paper-0);
 }
 
-.screen-tally__panel::before {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border: 1px solid var(--line);
-  border-radius: 1px;
-  pointer-events: none;
-}
-
 .screen-tally__panel h2 {
-  font-size: var(--t-xs);
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ink-3);
 }
 
 .screen-tally__count {
@@ -62,7 +49,10 @@
 
 .screen-tally__count > .serial {
   font-size: var(--t-2xl);
+  font-weight: 700;
+  letter-spacing: -0.035em;
   line-height: 1;
+  color: var(--ink-1);
 }
 
 .screen-tally__of {
@@ -140,55 +130,48 @@
   font-size: var(--t-xs);
 }
 
-/* What's on screen, framed like the border of a banknote. */
+/* What's on screen, shown as a little piece of the dark stage itself. */
 .screen-control__now {
-  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: var(--s3);
-  padding: var(--s4) var(--s5);
-  border: 1.5px solid var(--ink-1);
-  border-radius: var(--r-sm);
-  background: var(--paper-0);
-}
-
-.screen-control__now::before {
-  content: '';
-  position: absolute;
-  inset: 5px;
-  border: 1px solid var(--line);
-  border-radius: 1px;
-  pointer-events: none;
+  padding: var(--s5) var(--s6);
+  border-radius: var(--r-md);
+  background:
+    radial-gradient(80% 120% at 30% 50%, #2c2c30 0%, transparent 70%),
+    var(--ink-1);
+  color: var(--on-accent);
 }
 
 .screen-control__current {
-  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s2) var(--s3);
   font-size: var(--t-2xl);
-  line-height: 1.1;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -0.035em;
   overflow-wrap: anywhere;
 }
 
 .screen-control__on {
   padding: 3px var(--s2);
-  border-radius: var(--r-sm);
-  background: var(--zone-activities);
+  border-radius: 999px;
+  background: var(--link);
   color: var(--on-colour);
   font-size: var(--t-xs);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
-.screen-control__now .btn {
-  position: relative;
+/* A light pill, so the one action reads on the dark tile. */
+.screen-control__now .btn,
+.screen-control__now .btn:hover {
+  border-color: transparent;
+  background: var(--on-accent);
+  color: var(--ink-1);
 }
 
 .screen-control__group {

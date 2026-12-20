@@ -1,25 +1,7 @@
-/* Each zone of an event takes its denomination colour, here and in the page head. */
-[data-zone='setup'] {
-  --zone: var(--zone-setup-deep);
-  --zone-soft: var(--zone-setup-soft);
-  --on-zone: var(--on-colour);
-}
-
-[data-zone='guests'] {
-  --zone: var(--zone-guests);
-  --zone-soft: var(--zone-guests-soft);
-  --on-zone: var(--on-colour);
-}
-
-[data-zone='activities'] {
-  --zone: var(--zone-activities);
-  --zone-soft: var(--zone-activities-soft);
-  --on-zone: var(--on-colour);
-}
-
-[data-zone='results'] {
-  --zone: var(--zone-results);
-  --zone-soft: var(--zone-results-soft);
+/* Every zone of an event shares one look; its icons and headings tell the zones apart. */
+[data-zone] {
+  --zone: var(--rail-selected);
+  --zone-soft: var(--paper-1);
   --on-zone: var(--on-colour);
 }
 
@@ -30,31 +12,15 @@
   min-height: calc(100dvh - 61px);
 }
 
-/* The page head: a deeper band of note paper, an engraved rosette, the zone colour below. */
+/* The page head: the event's name large and tight on the bare room, a hairline below. */
 .event-layout__head {
-  position: relative;
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
   gap: var(--s2) var(--s5);
-  padding: var(--s2) var(--s5) var(--s4);
-  background: var(--band);
-  border-bottom: 6px solid var(--zone);
-  overflow: hidden;
-  isolation: isolate;
-}
-
-.event-layout__rosette {
-  position: absolute;
-  z-index: -1;
-  right: -40px;
-  top: 50%;
-  width: 220px;
-  height: 220px;
-  color: var(--zone);
-  opacity: 0.4;
-  transform: translateY(-50%);
+  padding: var(--s2) var(--s5) var(--s5);
+  border-bottom: 1px solid var(--line);
 }
 
 .back-link {
@@ -83,8 +49,9 @@
 }
 
 .event-layout__title h1 {
-  font-size: var(--t-xl);
-  font-weight: 800;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: -0.035em;
   overflow-wrap: anywhere;
 }
 
@@ -116,7 +83,7 @@
   }
 
   .event-layout__head {
-    padding: var(--s2) var(--s6) var(--s4);
+    padding: var(--s2) var(--s6) var(--s5);
   }
 
   .event-layout__body {
@@ -150,6 +117,7 @@
 
 .section h2 {
   font-size: var(--t-lg);
+  letter-spacing: -0.02em;
 }
 
 .tab-body {
@@ -159,12 +127,7 @@
 
 @media (max-width: 640px) {
   .event-layout__title h1 {
-    font-size: var(--t-lg);
-  }
-
-  .event-layout__rosette {
-    width: 200px;
-    height: 200px;
+    font-size: var(--t-xl);
   }
 }
 

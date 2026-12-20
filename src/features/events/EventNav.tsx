@@ -11,7 +11,7 @@ import './EventNav.css';
 const ROW = 44;
 const PAD = 6;
 const INDENT = 36;
-/** The trunk drops from the centre of the section's zone chip. */
+/** The trunk drops from under the start of the section's heading. */
 const TRUNK = 9;
 const RADIUS = 10;
 const END_X = INDENT - 6;
@@ -75,7 +75,6 @@ export function EventNav({ activeTab, collapsed, onToggleCollapsed }: Props) {
               aria-controls={bodyId}
               onClick={() => toggle(group.zone)}
             >
-              <span className="event-nav__chip" aria-hidden="true" />
               <span className="event-nav__title">{group.label}</span>
               <ChevronDown className="event-nav__chevron" size={16} aria-hidden="true" />
             </button>
