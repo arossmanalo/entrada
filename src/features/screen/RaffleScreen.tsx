@@ -120,7 +120,11 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
           <h1 className="stage__prize">The raffle is coming up</h1>
         </main>
       ) : (
-        <main className="stage__main">
+        <main
+          className={
+            revealing ? 'stage__main stage__main--hush' : latest ? 'stage__main' : 'stage__main stage__main--waiting'
+          }
+        >
           <div className="stage__prize-row">
             <div className="stage__prize-text">
               <p className="stage__eyebrow">

@@ -82,7 +82,6 @@
   gap: clamp(16px, 2vw, 40px);
   padding-top: clamp(14px, 2.4vh, 32px);
   border-top: 1px solid var(--ev-border);
-  transition: opacity 200ms var(--ease-out);
 }
 
 .stage__winners h2 {
@@ -108,6 +107,37 @@
 .stage__winner--forfeited {
   text-decoration: line-through;
   color: var(--ev-text-muted);
+}
+
+/* Before the draw the prize is the exhibit, alone and huge in the middle of the stage. */
+.stage__main--waiting .stage__prize-row {
+  flex: 1;
+  justify-content: center;
+}
+
+.stage__main--waiting .stage__prize-text {
+  justify-items: center;
+  text-align: center;
+}
+
+.stage__main--waiting .stage__prize {
+  font-size: clamp(3rem, min(9vw, 16vh), 11rem);
+  line-height: 0.92;
+  color: var(--ev-primary);
+}
+
+.stage__main--waiting .stage__center {
+  flex: 0 0 auto;
+}
+
+/* During the reveal the room goes quiet: only the animation stays lit. */
+.stage__prize-row,
+.stage__winners {
+  transition: opacity 400ms var(--ease-out);
+}
+
+.stage__main--hush .stage__prize-row {
+  opacity: 0;
 }
 
 @media (max-width: 640px) {

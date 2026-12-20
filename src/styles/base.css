@@ -95,6 +95,21 @@ img {
   animation: scene-fade 450ms var(--ease-out) backwards;
 }
 
+/* On the stage a new scene builds itself: the room first, then its title, then the rest. */
+.scene-enter--room > :not(.spotlight) {
+  animation: scene-rise 520ms var(--ease-out) 260ms backwards;
+}
+
+.scene-enter--room > :first-child {
+  animation-delay: 140ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-enter--room > * {
+    animation: none;
+  }
+}
+
 @keyframes scene-rise {
   from {
     opacity: 0;
