@@ -8,11 +8,12 @@
   font-family: var(--font-guest);
 }
 
-/* The event's own font carries its name and headings; reading text stays easy for everyone. */
+/*
+ * The event's own font carries its name; section headings and reading text stay in the
+ * readable face, since a display font set small gets cramped.
+ */
 .public__title,
-.public__panel h2,
-.public h1,
-.public h2 {
+.public h1 {
   font-family: var(--ev-font);
 }
 
