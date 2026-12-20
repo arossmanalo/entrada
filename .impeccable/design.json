@@ -1,0 +1,655 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-20T02:03:25.099Z",
+  "title": "Design System: Entrada",
+  "extensions": {
+    "colorMeta": {
+      "ground": {
+        "role": "neutral",
+        "displayName": "Note Paper",
+        "canonical": "oklch(94.9% 0.012 91.5)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262522",
+          "#44423d",
+          "#64615a",
+          "#85827a",
+          "#a7a59f",
+          "#cac9c5",
+          "#efeeed"
+        ]
+      },
+      "band": {
+        "role": "neutral",
+        "displayName": "Deep Band",
+        "canonical": "oklch(91.3% 0.022 89.8)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#272520",
+          "#454239",
+          "#666153",
+          "#878274",
+          "#a9a59a",
+          "#cbc9c3",
+          "#efeeec"
+        ]
+      },
+      "paper-0": {
+        "role": "neutral",
+        "displayName": "Bright Stock",
+        "canonical": "oklch(98.2% 0.008 91.5)",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#262523",
+          "#43423f",
+          "#63615c",
+          "#84827d",
+          "#a6a5a1",
+          "#cac9c7",
+          "#efeeed"
+        ]
+      },
+      "paper-1": {
+        "role": "neutral",
+        "displayName": "Worn Stock",
+        "canonical": "oklch(93.7% 0.018 89.4)",
+        "tonalRamp": [
+          "#0c0b0a",
+          "#262521",
+          "#45423b",
+          "#656156",
+          "#868277",
+          "#a8a59c",
+          "#cbc9c4",
+          "#efeeec"
+        ]
+      },
+      "paper-2": {
+        "role": "neutral",
+        "displayName": "Tag Stock",
+        "canonical": "oklch(89.8% 0.024 90.8)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#272520",
+          "#454238",
+          "#666152",
+          "#878273",
+          "#a9a59a",
+          "#cbc9c2",
+          "#efeeec"
+        ]
+      },
+      "line": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(85.5% 0.027 90.1)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#27251f",
+          "#464237",
+          "#676150",
+          "#888271",
+          "#a9a598",
+          "#ccc9c1",
+          "#efeeeb"
+        ]
+      },
+      "line-strong": {
+        "role": "neutral",
+        "displayName": "Strong Hairline",
+        "canonical": "oklch(68.8% 0.034 89.2)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#28251d",
+          "#474234",
+          "#69614c",
+          "#8a826c",
+          "#aba595",
+          "#cdc9bf",
+          "#f0eeeb"
+        ]
+      },
+      "ink-1": {
+        "role": "primary",
+        "displayName": "Intaglio Navy",
+        "canonical": "oklch(25.9% 0.041 267.6)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#21252e",
+          "#3b4252",
+          "#576179",
+          "#78829b",
+          "#9da5b8",
+          "#c4c9d5",
+          "#eceef3"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "oklch(35.9% 0.038 270.1)",
+        "tonalRamp": [
+          "#0a0b0e",
+          "#22252d",
+          "#3c4250",
+          "#596177",
+          "#7a8299",
+          "#9ea5b6",
+          "#c5c9d4",
+          "#edeef2"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "oklch(47.6% 0.025 270.8)",
+        "tonalRamp": [
+          "#0a0b0d",
+          "#23252a",
+          "#3e424c",
+          "#5c6170",
+          "#7d8292",
+          "#a1a5b0",
+          "#c6c9d0",
+          "#edeef1"
+        ]
+      },
+      "accent-hover": {
+        "role": "primary",
+        "displayName": "Lifted Navy",
+        "canonical": "oklch(33.9% 0.056 269.6)",
+        "tonalRamp": [
+          "#0a0b0f",
+          "#202531",
+          "#3a4157",
+          "#556081",
+          "#7581a4",
+          "#9ba4be",
+          "#c3c9d9",
+          "#eceef4"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Navy Wash",
+        "canonical": "oklch(92.2% 0.013 271.3)",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242528",
+          "#404247",
+          "#5e6168",
+          "#7f828a",
+          "#a3a5ab",
+          "#c8c9cd",
+          "#eeeef0"
+        ]
+      },
+      "on-accent": {
+        "role": "primary",
+        "displayName": "Off-white on Navy",
+        "canonical": "oklch(96.4% 0.012 91.5)",
+        "tonalRamp": [
+          "#0b0b0a",
+          "#262522",
+          "#44423d",
+          "#64615a",
+          "#85827a",
+          "#a7a59f",
+          "#cac9c5",
+          "#efeeed"
+        ]
+      },
+      "zone-setup": {
+        "role": "secondary",
+        "displayName": "Seal Gold",
+        "canonical": "oklch(70.3% 0.139 82.9)",
+        "tonalRamp": [
+          "#0f0a03",
+          "#312201",
+          "#563d02",
+          "#7d5b03",
+          "#a67a03",
+          "#c3a05b",
+          "#dbc69f",
+          "#f5eedf"
+        ]
+      },
+      "zone-guests": {
+        "role": "secondary",
+        "displayName": "Note Green",
+        "canonical": "oklch(55.8% 0.127 136.2)",
+        "tonalRamp": [
+          "#080d06",
+          "#192b10",
+          "#2b4c19",
+          "#3d7020",
+          "#5e9344",
+          "#8cb27b",
+          "#bad1b0",
+          "#e9f2e5"
+        ]
+      },
+      "zone-activities": {
+        "role": "secondary",
+        "displayName": "Intaglio Blue",
+        "canonical": "oklch(51.9% 0.121 258.3)",
+        "tonalRamp": [
+          "#070b13",
+          "#15253d",
+          "#24426e",
+          "#3460a3",
+          "#5483c9",
+          "#85a7da",
+          "#b6cbea",
+          "#e7effb"
+        ]
+      },
+      "zone-results": {
+        "role": "secondary",
+        "displayName": "Peso Red",
+        "canonical": "oklch(53.0% 0.207 22.3)",
+        "tonalRamp": [
+          "#160606",
+          "#460d11",
+          "#7d0b1b",
+          "#b70227",
+          "#e23a46",
+          "#f27d7b",
+          "#fcb4b0",
+          "#fee9e7"
+        ]
+      },
+      "zone-setup-soft": {
+        "role": "secondary",
+        "displayName": "Seal Gold Wash",
+        "canonical": "oklch(94.4% 0.038 90.7)",
+        "tonalRamp": [
+          "#0c0b08",
+          "#28251c",
+          "#474232",
+          "#696149",
+          "#8b8269",
+          "#aba593",
+          "#cdc9be",
+          "#f0eeea"
+        ]
+      },
+      "zone-guests-soft": {
+        "role": "secondary",
+        "displayName": "Note Green Wash",
+        "canonical": "oklch(93.5% 0.030 129.7)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#232620",
+          "#3e4439",
+          "#5c6553",
+          "#7d8674",
+          "#a1a89a",
+          "#c6cbc2",
+          "#edefec"
+        ]
+      },
+      "zone-activities-soft": {
+        "role": "secondary",
+        "displayName": "Intaglio Blue Wash",
+        "canonical": "oklch(92.6% 0.020 260.2)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#232529",
+          "#3e4249",
+          "#5b626c",
+          "#7c838e",
+          "#a0a5ae",
+          "#c6c9ce",
+          "#edeef0"
+        ]
+      },
+      "zone-results-soft": {
+        "role": "secondary",
+        "displayName": "Peso Red Wash",
+        "canonical": "oklch(92.3% 0.026 8.6)",
+        "tonalRamp": [
+          "#0d0a0b",
+          "#2a2324",
+          "#4b3e40",
+          "#6f5c5e",
+          "#917c7f",
+          "#b0a1a3",
+          "#d0c6c8",
+          "#f1edee"
+        ]
+      },
+      "serial": {
+        "role": "tertiary",
+        "displayName": "Serial Red",
+        "canonical": "oklch(49.4% 0.191 22.0)",
+        "tonalRamp": [
+          "#150606",
+          "#441113",
+          "#79161f",
+          "#b3162c",
+          "#dc454c",
+          "#ed817f",
+          "#f8b6b2",
+          "#ffe8e7"
+        ]
+      },
+      "danger": {
+        "role": "status",
+        "displayName": "Danger",
+        "canonical": "oklch(48.3% 0.166 28.9)",
+        "tonalRamp": [
+          "#140706",
+          "#401511",
+          "#73221a",
+          "#aa2e24",
+          "#d25346",
+          "#e4887b",
+          "#f2b9b0",
+          "#ffe9e5"
+        ]
+      },
+      "danger-soft": {
+        "role": "status",
+        "displayName": "Danger Wash",
+        "canonical": "oklch(92.6% 0.024 30.5)",
+        "tonalRamp": [
+          "#0d0b0a",
+          "#2a2322",
+          "#4a3f3d",
+          "#6e5d59",
+          "#907d7a",
+          "#afa19f",
+          "#cfc7c5",
+          "#f1eeed"
+        ]
+      },
+      "warn": {
+        "role": "status",
+        "displayName": "Warn",
+        "canonical": "oklch(47.1% 0.099 76.3)",
+        "tonalRamp": [
+          "#0f0a05",
+          "#30220c",
+          "#573c10",
+          "#805910",
+          "#a37a39",
+          "#bea074",
+          "#d9c6ac",
+          "#f4ede4"
+        ]
+      },
+      "warn-soft": {
+        "role": "status",
+        "displayName": "Warn Wash",
+        "canonical": "oklch(94.4% 0.036 89.4)",
+        "tonalRamp": [
+          "#0c0b09",
+          "#28251d",
+          "#474233",
+          "#69614a",
+          "#8b826b",
+          "#aba594",
+          "#cdc9bf",
+          "#f0eeea"
+        ]
+      },
+      "ok": {
+        "role": "status",
+        "displayName": "OK",
+        "canonical": "oklch(47.2% 0.116 142.1)",
+        "tonalRamp": [
+          "#070d07",
+          "#172b15",
+          "#264d23",
+          "#367131",
+          "#589352",
+          "#88b283",
+          "#b8d2b5",
+          "#e8f2e7"
+        ]
+      },
+      "ok-soft": {
+        "role": "status",
+        "displayName": "OK Wash",
+        "canonical": "oklch(93.4% 0.029 135.6)",
+        "tonalRamp": [
+          "#0a0c0a",
+          "#232621",
+          "#3d453a",
+          "#5a6555",
+          "#7b8676",
+          "#a0a89c",
+          "#c6cbc3",
+          "#edefec"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page head titles, the activity on screen, the big tally count."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Event names in the ledger; page titles on phones."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section and empty-state headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Default host text and input text."
+      },
+      "body-strong": {
+        "displayName": "Body strong",
+        "purpose": "Buttons, field labels, back links."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Uppercase panel headings and the On screen chip."
+      },
+      "serial": {
+        "displayName": "Serial",
+        "purpose": "Every count and code, in serial red."
+      },
+      "guest-body": {
+        "displayName": "Guest body",
+        "purpose": "All reading text on guest phones (low vision)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 12px 32px rgb(27 35 56 / 0.18), 0 2px 6px rgb(27 35 56 / 0.12)",
+        "purpose": "Dialogs only."
+      },
+      {
+        "name": "focus-ring",
+        "value": "0 0 0 3px rgb(58 104 173 / 0.45)",
+        "purpose": "Keyboard focus on paper."
+      },
+      {
+        "name": "focus-ring-on-navy",
+        "value": "0 0 0 3px rgb(201 150 26 / 0.7)",
+        "purpose": "Keyboard focus on the navy rail."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "All state transitions."
+      },
+      {
+        "name": "duration-state",
+        "value": "150ms",
+        "purpose": "Colour, border and transform changes on controls and rows."
+      },
+      {
+        "name": "duration-rail",
+        "value": "220ms",
+        "purpose": "The rail folding between 15rem and 4rem."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "transition and animation durations 0.01ms",
+        "purpose": "prefers-reduced-motion: reduce, applied globally."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "rail",
+        "value": "960px"
+      },
+      {
+        "name": "side-tally",
+        "value": "1200px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default action: inked outline on bright stock.",
+      "html": "<button class=\"ds-btn\">Host check-in</button>",
+      "css": ".ds-btn { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4); border: 1.5px solid var(--ink-1); border-radius: var(--r-sm); background: var(--paper-0); color: var(--ink-1); font-family: var(--font-ui); font-size: var(--t-sm); font-weight: 700; letter-spacing: 0.01em; cursor: pointer; transition: background-color 150ms var(--ease-out); } .ds-btn:hover { background: var(--paper-1); } .ds-btn:active { transform: translateY(1px); } .ds-btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action in a view, solid navy.",
+      "html": "<button class=\"ds-btn-primary\">New event</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; gap: var(--s2); min-height: 44px; padding: 0 var(--s4); border: 1.5px solid var(--accent); border-radius: var(--r-sm); background: var(--accent); color: var(--on-accent); font-family: var(--font-ui); font-size: var(--t-sm); font-weight: 700; letter-spacing: 0.01em; cursor: pointer; transition: background-color 150ms var(--ease-out); } .ds-btn-primary:hover { background: var(--accent-hover); } .ds-btn-primary:active { transform: translateY(1px); } .ds-btn-primary:focus-visible { outline: none; box-shadow: var(--focus-ring); }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Outlined red; only in an isolated delete section or a confirm dialog.",
+      "html": "<button class=\"ds-btn-danger\">Delete this event</button>",
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--s4); border: 1.5px solid currentColor; border-radius: var(--r-sm); background: var(--paper-0); color: var(--danger); font-family: var(--font-ui); font-size: var(--t-sm); font-weight: 700; letter-spacing: 0.01em; cursor: pointer; transition: background-color 150ms var(--ease-out); } .ds-btn-danger:hover { background: var(--danger-soft); } .ds-btn-danger:focus-visible { outline: none; box-shadow: var(--focus-ring); }"
+    },
+    {
+      "name": "Text Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled field on bright stock with a hint below.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-field__label\">Venue</span><input class=\"ds-input\" placeholder=\"Clubhouse, Quezon City\"><span class=\"ds-field__hint\">Shown on the check-in page.</span></label>",
+      "css": ".ds-field { display: grid; gap: var(--s1); font-family: var(--font-ui); } .ds-field__label { font-size: var(--t-sm); font-weight: 700; color: var(--ink-1); } .ds-field__hint { font-size: var(--t-xs); color: var(--ink-3); } .ds-input { min-height: 44px; padding: var(--s2) var(--s3); border: 1.5px solid var(--line-strong); border-radius: var(--r-sm); background: var(--paper-0); color: var(--ink-1); font: inherit; font-size: var(--t-md); transition: border-color 150ms var(--ease-out); } .ds-input::placeholder { color: var(--ink-3); } .ds-input:hover { border-color: var(--ink-3); } .ds-input:focus-visible { outline: none; border-color: var(--accent); box-shadow: var(--focus-ring); }"
+    },
+    {
+      "name": "Status Tag",
+      "kind": "chip",
+      "refersTo": "tag",
+      "description": "Small bold label for event and guest status.",
+      "html": "<span class=\"ds-tag\">Draft</span> <span class=\"ds-tag ds-tag--ok\">Live</span> <span class=\"ds-tag ds-tag--warn\">Ended</span>",
+      "css": ".ds-tag { display: inline-block; padding: 2px var(--s2); border-radius: var(--r-sm); background: var(--paper-2); color: var(--ink-2); font-family: var(--font-ui); font-size: var(--t-xs); font-weight: 700; letter-spacing: 0.02em; } .ds-tag--ok { background: var(--ok-soft); color: var(--ok); } .ds-tag--warn { background: var(--warn-soft); color: var(--warn); }"
+    },
+    {
+      "name": "Event Rail",
+      "kind": "nav",
+      "refersTo": "rail",
+      "description": "Navy directory rail: gold serial, zone groups with strips, current tab filled in its zone colour with a seal edge.",
+      "html": "<nav class=\"ds-rail\"><p class=\"ds-rail__event\"><span class=\"ds-rail__serial\">No. 0003</span>Rosalie’s 50th Birthday</p><div class=\"ds-rail__group\" style=\"--zone: var(--zone-setup)\"><p class=\"ds-rail__label\">Set up</p><a class=\"ds-rail__tab\" href=\"#\">Details</a><a class=\"ds-rail__tab\" href=\"#\">Theme</a></div><div class=\"ds-rail__group\" style=\"--zone: var(--zone-guests)\"><p class=\"ds-rail__label\">Guests</p><a class=\"ds-rail__tab ds-rail__tab--on\" href=\"#\">Guest list</a><a class=\"ds-rail__tab\" href=\"#\">Seating</a></div></nav>",
+      "css": ".ds-rail { display: flex; flex-direction: column; gap: var(--s5); width: 15rem; padding: var(--s5) var(--s3); background: var(--ink-1); font-family: var(--font-ui); } .ds-rail p { margin: 0; } .ds-rail__event { display: grid; gap: 2px; padding: 0 var(--s3) var(--s4); border-bottom: 1px solid rgb(255 255 255 / 0.12); color: var(--on-accent); font-weight: 700; line-height: 1.25; } .ds-rail__serial { font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.04em; color: var(--zone-setup); } .ds-rail__group { display: grid; gap: 2px; } .ds-rail__label { display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s3) var(--s2); color: rgb(246 243 234 / 0.72); font-size: var(--t-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; } .ds-rail__label::before { content: ''; width: 18px; height: 6px; border-radius: 2px; background: var(--zone); } .ds-rail__tab { display: flex; align-items: center; min-height: 44px; padding: 0 var(--s3); border-left: 4px solid transparent; border-radius: var(--r-sm); color: #c9cedb; font-size: var(--t-md); font-weight: 500; text-decoration: none; } .ds-rail__tab:hover { color: #fff; background: rgb(255 255 255 / 0.08); } .ds-rail__tab:focus-visible { outline: none; box-shadow: 0 0 0 3px rgb(201 150 26 / 0.7); } .ds-rail__tab--on, .ds-rail__tab--on:hover { background: var(--zone); color: #fff; font-weight: 700; border-left-color: var(--zone-setup); border-radius: 0 var(--r-sm) var(--r-sm) 0; }"
+    },
+    {
+      "name": "Page Head Band",
+      "kind": "custom",
+      "refersTo": "page-band",
+      "description": "Deeper band of paper with the guilloche rosette, the title, and a 6px rule in the current zone colour.",
+      "html": "<header class=\"ds-band\" style=\"--zone: var(--zone-guests)\"><svg class=\"ds-band__rosette\" viewBox=\"-100 -100 200 200\" aria-hidden=\"true\"><g fill=\"none\" stroke=\"currentColor\" stroke-width=\"0.45\"><circle r=\"22\"/><circle r=\"36\"/><circle r=\"50\"/><circle r=\"64\"/><circle r=\"78\"/><circle r=\"92\"/><ellipse rx=\"92\" ry=\"30\"/><ellipse rx=\"92\" ry=\"30\" transform=\"rotate(30)\"/><ellipse rx=\"92\" ry=\"30\" transform=\"rotate(60)\"/><ellipse rx=\"92\" ry=\"30\" transform=\"rotate(90)\"/><ellipse rx=\"92\" ry=\"30\" transform=\"rotate(120)\"/><ellipse rx=\"92\" ry=\"30\" transform=\"rotate(150)\"/></g></svg><div><h1 class=\"ds-band__title\">Rosalie’s 50th Birthday</h1><p class=\"ds-band__meta\">Sun 27 Dec 2026, 6:00 pm · Clubhouse</p></div><button class=\"ds-btn-primary\">Main screen</button></header>",
+      "css": ".ds-band { position: relative; display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s4); padding: var(--s7) var(--s5) var(--s5); background: var(--band); border-bottom: 6px solid var(--zone); overflow: hidden; isolation: isolate; font-family: var(--font-ui); color: var(--ink-1); } .ds-band__rosette { position: absolute; z-index: -1; right: -40px; top: 50%; width: 300px; height: 300px; color: var(--zone); opacity: 0.4; transform: translateY(-50%); } .ds-band__title { margin: 0; font-size: var(--t-2xl); font-weight: 800; line-height: 1.12; letter-spacing: -0.02em; } .ds-band__meta { margin: var(--s1) 0 0; color: var(--ink-2); } .ds-btn-primary { min-height: 44px; padding: 0 var(--s4); border: 1.5px solid var(--accent); border-radius: var(--r-sm); background: var(--accent); color: var(--on-accent); font: inherit; font-size: var(--t-sm); font-weight: 700; cursor: pointer; } .ds-btn-primary:hover { background: var(--accent-hover); } .ds-btn-primary:focus-visible { outline: none; box-shadow: var(--focus-ring); }"
+    },
+    {
+      "name": "Framed Tally Panel",
+      "kind": "card",
+      "refersTo": "framed-panel",
+      "description": "Double-ruled panel like a note border, holding a count set as a serial.",
+      "html": "<section class=\"ds-panel\"><h2 class=\"ds-panel__head\">Checked in</h2><p class=\"ds-panel__count\"><span class=\"ds-serial ds-serial--big\">42</span><span>of <span class=\"ds-serial\">118</span> guests</span></p></section>",
+      "css": ".ds-panel { position: relative; display: grid; gap: var(--s2); padding: var(--s4) var(--s5); border: 1.5px solid var(--ink-1); border-radius: var(--r-sm); background: var(--paper-0); font-family: var(--font-ui); color: var(--ink-1); } .ds-panel::before { content: ''; position: absolute; inset: 5px; border: 1px solid var(--line); border-radius: 1px; pointer-events: none; } .ds-panel__head { margin: 0; font-size: var(--t-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); } .ds-panel__count { display: grid; gap: var(--s1); margin: 0; color: var(--ink-2); } .ds-serial { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 0.92em; letter-spacing: 0.02em; color: var(--serial); } .ds-serial--big { font-size: var(--t-2xl); line-height: 1; }"
+    },
+    {
+      "name": "Ledger Row",
+      "kind": "custom",
+      "refersTo": "event-list-row",
+      "description": "One event per ruled row: red serial, headline name, meta, status tag, sliding chevron.",
+      "html": "<a class=\"ds-ledger\" href=\"#\"><span class=\"ds-ledger__serial\">No. 0003</span><span class=\"ds-ledger__main\"><span class=\"ds-ledger__name\">Rosalie’s 50th Birthday</span><span class=\"ds-ledger__meta\">Sun 27 Dec 2026 · Clubhouse</span></span><span class=\"ds-ledger__go\" aria-hidden=\"true\">›</span></a>",
+      "css": ".ds-ledger { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr) auto; align-items: center; gap: var(--s4) var(--s5); padding: var(--s5) var(--s3); border-top: 1.5px solid var(--ink-1); border-bottom: 1px solid var(--line); color: var(--ink-1); font-family: var(--font-ui); text-decoration: none; transition: background-color 150ms var(--ease-out); } .ds-ledger:hover { background: var(--paper-0); } .ds-ledger:focus-visible { outline: none; box-shadow: var(--focus-ring); } .ds-ledger__serial { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: var(--t-xs); color: var(--serial); } .ds-ledger__main { display: grid; gap: 2px; } .ds-ledger__name { font-size: var(--t-xl); font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; } .ds-ledger__meta { font-size: var(--t-sm); color: var(--ink-3); } .ds-ledger__go { font-size: var(--t-lg); color: var(--ink-3); transition: transform 150ms var(--ease-out), color 150ms var(--ease-out); } .ds-ledger:hover .ds-ledger__go { transform: translateX(3px); color: var(--ink-1); }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Peso Banknote",
+    "overview": "The host app is printed like money. Ivory note paper is the ground, intaglio navy is the ink, and the event's work is split into four zones that each carry a denomination colour the way a peso note's value is coded by its colour. Counts and codes are set like a note's serial number: red mono figures. A fine engraved rosette (the guilloche) sits behind each page head, drawn as exact SVG geometry, never as an image. The result should read as a product worth paying for, steady and official, not as a grey admin template.\n\nDensity is working-desk dense: ruled ledger rows, hairline tables, framed panels with an inner rule like a note's border. Hierarchy comes from weight and case at a handful of sizes, not from boxes or colour. Surfaces are flat; the only shadow belongs to the dialog that truly floats.\n\nThe banknote belongs to the host only. Guest phones, the printed or displayed sign-in page and the projected main screen take each event's own colours and font. Guest reading text is always Atkinson Hyperlegible, so every age can read it on an older phone at large text sizes.",
+    "keyCharacteristics": [
+      "Ivory paper ground, navy ink, one denomination colour per zone.",
+      "The current zone in full colour: the filled rail tab, the 6px rule under the page head and the engraved rosette.",
+      "Counts and codes in red Martian Mono, tabular.",
+      "Flat, ruled, framed; 3px corners on nearly everything.",
+      "Event-themed guest surfaces with a low-vision reading face."
+    ],
+    "rules": [
+      {
+        "name": "The Current Zone Rule",
+        "body": "The zone you are in is the only one shown in full colour: its filled rail tab, the 6px rule under the page head and the rosette. Other zones appear only as the small 18 by 6px strip beside their rail label.",
+        "section": "colors"
+      },
+      {
+        "name": "The Serial Rule",
+        "body": "A count or code is set as a serial: Martian Mono, tabular figures, serial red on paper. On the navy rail the event serial turns seal gold. Never set a count in the interface face.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Inks Rule",
+        "body": "The banknote palette never reaches a guest or the room. Event-facing screens take the event's own colours, and the host app never takes them, except as the three small theme chips on each event row.",
+        "section": "colors"
+      },
+      {
+        "name": "The Weight and Case Rule",
+        "body": "Rank with weight and case, not with more sizes. The scale is six steps (0.8125, 0.875, 1, 1.25, 1.75, 2.5rem). A new size needs a reason the six can't serve.",
+        "section": "typography"
+      },
+      {
+        "name": "The No Kicker Rule",
+        "body": "No small label above a heading to announce it. Uppercase tracked text is for column headers, rail group names and panel headings, the things that are headings themselves.",
+        "section": "typography"
+      },
+      {
+        "name": "The Isolated Danger Rule",
+        "body": "Destructive actions are separated by space, not colour alone: a \"Delete\" section at the end of its page, under its own hairline, with a plain sentence on what is lost, an outlined danger button and a confirm dialog that asks you to type the event's name.",
+        "section": "layout"
+      },
+      {
+        "name": "The Printed Surface Rule",
+        "body": "Nothing on paper casts a shadow. If a surface needs to stand apart, frame it or change its paper tone.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use exactly one zone colour for the current zone and keep every other zone to its small rail strip.",
+      "Do set every count and code as a serial: Martian Mono, tabular figures, serial red on paper (seal gold on navy).",
+      "Do give every control a target of at least 44px, and 52px on guest phones.",
+      "Do frame a primary panel with the double rule (1.5px navy outside, a 1px hairline 5px inside) instead of a shadow or a card.",
+      "Do put destructive actions in their own section at the end of the page, with an outlined danger button and a confirm dialog.",
+      "Do keep transitions at 150ms ease-out on colour and transform (220ms for the rail folding), and let reduced motion cut them to nothing.",
+      "Do use the event's own colours and font on every guest and room surface, and Atkinson Hyperlegible for guest reading text."
+    ],
+    "donts": [
+      "Don't add side-stripe borders to panels, notices, rows or cards. The current rail tab's 4px seal edge is the only side edge in the system.",
+      "Don't put a kicker or eyebrow label above a heading.",
+      "Don't use gradient text, glows, glass blur or soft shadows under resting surfaces.",
+      "Don't add type sizes beyond the six-step scale, or corner radii beyond 3px and 6px.",
+      "Don't put the banknote palette on a guest phone, the sign-in page display or the main screen.",
+      "Don't use raster images for the rosette or any engraved ornament; draw it as SVG geometry in the zone colour."
+    ]
+  }
+}
