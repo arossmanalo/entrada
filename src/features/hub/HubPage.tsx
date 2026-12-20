@@ -225,7 +225,7 @@ export function HubPage() {
     }
     const wall = screen.data ?? { mode: 'welcome' as const };
     const watch = (title: string, text: string) => (
-      <section className="public__panel" aria-live="polite">
+      <section className="public__panel hub-watch" aria-live="polite">
         <h2>{title}</h2>
         <p>{text}</p>
       </section>
@@ -276,13 +276,14 @@ export function HubPage() {
 
     const scene = onScreen();
     const photosOnScreen = wall.mode === 'extra' && wall.extra.mode === 'photos';
+    // One full-height card per activity, like a story: what's on screen now first.
     return (
-      <>
+      <div className="hub-story">
         {/* The welcome card already greets the guest by name. */}
         {wall.mode !== 'welcome' ? <p className="hub__greeting">You’re checked in, {state.firstName}.</p> : null}
         {/* Follows the main screen: each new activity eases in rather than swapping in place. */}
         {scene ? (
-          <div key={wallSceneKey(wall)} className="scene-enter">
+          <div key={wallSceneKey(wall)} className="hub-story__now scene-enter">
             {scene}
           </div>
         ) : null}
@@ -292,7 +293,7 @@ export function HubPage() {
         ) : null}
         {more?.survey ? <SurveyForm survey={more.survey} slug={slug} token={token} onSaved={() => void reloadExtras()} /> : null}
         {more ? <CertificateDownload extras={more} /> : null}
-      </>
+      </div>
     );
   }
 
