@@ -154,28 +154,29 @@ export function ThemeTab() {
       </div>
 
       <div className="theme-tab__preview" aria-label="Preview">
-        <EventThemeScope theme={draft} className="theme-preview">
-          <div className="theme-preview__head">
-            {logo ? <img src={logo} alt="" className="theme-preview__logo" /> : null}
-            <div>
-              <p className="theme-preview__eyebrow ev-muted">Welcome to</p>
-              <p className="theme-preview__title">{event.name}</p>
+        <EventThemeScope theme={draft} className="theme-preview event-stage">
+          <div className="theme-preview__screen">
+            <p className="theme-preview__title">
+              {logo ? <img src={logo} alt="" className="theme-preview__logo" /> : null}
+              {event.name}
+            </p>
+            <p className="theme-preview__count">
+              <span className="theme-preview__number">128</span>
+              <span className="ev-muted">guests have arrived</span>
+            </p>
+          </div>
+          <div className="theme-preview__row">
+            <div className="theme-preview__form">
+              <span className="ev-label">
+                Your full name
+                <span className="ev-input theme-preview__input">Maria Santos</span>
+              </span>
+              <span className="ev-btn">I’m here</span>
             </div>
-          </div>
-          <div className="theme-preview__form">
-            <span className="ev-label">
-              Your full name
-              <span className="ev-input theme-preview__input">Maria Santos</span>
-            </span>
-            <span className="ev-btn">I’m here</span>
-          </div>
-          <div className="theme-preview__count">
-            <span className="theme-preview__number">128</span>
-            <span className="ev-muted">guests have arrived</span>
-          </div>
-          <div className="theme-preview__winner">
-            <span className="theme-preview__prize">Grand prize</span>
-            <span className="theme-preview__winner-name">Juan Dela Cruz</span>
+            <div className="theme-preview__winner">
+              <span className="theme-preview__prize">Grand prize</span>
+              <span className="theme-preview__winner-name">Juan Dela Cruz</span>
+            </div>
           </div>
         </EventThemeScope>
       </div>

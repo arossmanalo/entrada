@@ -126,37 +126,66 @@
   top: var(--s4);
 }
 
-.theme-preview {
+/*
+ * A small piece of the evening in the draft theme: the main screen's arrivals scene on the
+ * lit stage, then the guest's phone form and a winner beneath it.
+ */
+/* Two classes, to beat the event scope's full-screen height. */
+.event-scope.theme-preview {
   min-height: 0;
   display: grid;
-  gap: var(--s5);
-  padding: var(--s5);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s4);
+  padding: var(--s4);
   border-radius: var(--r-md);
-  border: 1px solid var(--line);
 }
 
-.theme-preview__head {
-  display: flex;
-  align-items: center;
-  gap: var(--s3);
-}
-
-.theme-preview__logo {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-}
-
-.theme-preview__eyebrow {
-  font-size: var(--t-sm);
+.theme-preview__screen {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  aspect-ratio: 16 / 9;
+  padding: var(--s4) var(--s5);
 }
 
 .theme-preview__title {
-  font-size: var(--t-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-family: var(--ev-font);
+  font-size: var(--t-md);
   font-weight: 700;
-  line-height: 1.1;
+  letter-spacing: var(--stage-track);
   color: var(--ev-text);
   overflow-wrap: anywhere;
+}
+
+.theme-preview__logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.theme-preview__count {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--s1);
+}
+
+.theme-preview__number {
+  font-family: var(--ev-font);
+  font-size: clamp(3.5rem, 8vw, 6rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: var(--stage-track);
+  color: var(--ev-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.theme-preview__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: var(--s3);
 }
 
 .theme-preview__form {
@@ -174,43 +203,31 @@
   font-weight: 400;
 }
 
-.theme-preview__count {
-  display: flex;
-  align-items: baseline;
-  gap: var(--s2);
-}
-
-.theme-preview__number {
-  font-size: var(--t-2xl);
-  font-weight: 700;
-  color: var(--ev-primary);
-  font-variant-numeric: tabular-nums;
-}
-
 .theme-preview__winner {
   display: grid;
-  gap: var(--s1);
-  padding: var(--s4) var(--s5);
-  background: var(--ev-primary);
-  color: var(--ev-on-primary);
-  border-radius: var(--r-sm);
+  align-content: center;
+  gap: var(--s2);
+  padding: var(--s4);
 }
 
 .theme-preview__prize {
   justify-self: start;
-  padding: 2px var(--s2);
-  background: var(--ev-accent);
-  color: var(--ev-on-accent);
+  padding: 2px var(--s3);
+  border-radius: 999px;
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
   font-size: var(--t-xs);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  border-radius: var(--r-sm);
+  font-weight: 600;
 }
 
 .theme-preview__winner-name {
-  font-size: var(--t-xl);
+  font-family: var(--ev-font);
+  font-size: var(--t-2xl);
   font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: var(--stage-track);
+  color: var(--ev-primary);
+  overflow-wrap: anywhere;
 }
 
 @media (max-width: 860px) {
