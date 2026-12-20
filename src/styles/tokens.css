@@ -43,6 +43,8 @@
   --warn-soft: #f6ecd2;
   --ok: #2f6b2a;
   --ok-soft: #e1eedb;
+  /* The "on now" dot on dark tiles, where --ok is too dark to read. */
+  --live: #34c759;
 
   --font-ui: 'Hanken Grotesk', 'Segoe UI', sans-serif;
   /* Guests' phones: designed for low vision, so every age can read the event's pages. */

@@ -1,0 +1,203 @@
+/*
+ * The event's home. The main screen gets the big dark tile, since it's what the room sees;
+ * guests sit beside it with the evening's one big number; raffle and results follow, smaller.
+ */
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  grid-template-areas:
+    'screen guests'
+    'screen raffle'
+    'results results';
+  gap: var(--s4);
+}
+
+.overview__tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+  padding: var(--s5) var(--s6);
+  border-radius: var(--r-md);
+  background: var(--paper-0);
+}
+
+.overview__tile--raffle {
+  grid-area: raffle;
+}
+
+.overview__tile--results {
+  grid-area: results;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--s6);
+}
+
+.overview__tile--results .overview__actions {
+  margin: 0 0 0 auto;
+}
+
+.overview__name {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.overview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+  margin-top: auto;
+  padding-top: var(--s3);
+}
+
+.overview__link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: 44px;
+  color: var(--link);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.overview__link:hover {
+  text-decoration: underline;
+}
+
+.overview__error {
+  color: var(--ink-2);
+}
+
+/* The figures: one large number, its unit beside it in body type. */
+.overview__figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--s2) var(--s3);
+}
+
+.overview__number {
+  font-size: clamp(3.5rem, 7vw, 6rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+
+.overview__number--small {
+  font-size: clamp(2.5rem, 4.5vw, 3.75rem);
+}
+
+.overview__unit {
+  color: var(--ink-2);
+  font-size: var(--t-md);
+}
+
+.overview__meter {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--paper-2);
+  overflow: hidden;
+}
+
+.overview__meter span {
+  display: block;
+  height: 100%;
+  background: var(--ink-1);
+  transform-origin: left;
+  transition: transform 600ms var(--ease-out);
+}
+
+/* The main screen tile is a small dark stage: what's showing now, set large. */
+.overview__tile--screen {
+  grid-area: screen;
+  min-height: clamp(280px, 42vh, 420px);
+  background: var(--ink-1);
+  color: var(--on-accent);
+}
+
+.overview__tile--screen .overview__name {
+  color: var(--rail-text);
+}
+
+.overview__showing {
+  display: grid;
+  gap: var(--s2);
+  margin-top: auto;
+}
+
+.overview__live {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  color: var(--rail-text);
+  font-size: var(--t-sm);
+}
+
+/* A steady dot with the words, so "live" never rests on colour alone. */
+.overview__live::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--live);
+}
+
+.overview__showing-text {
+  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.overview__go {
+  border-color: var(--on-accent);
+  background: var(--on-accent);
+  color: var(--ink-1);
+}
+
+.overview__go:hover {
+  background: var(--paper-1);
+}
+
+.overview__go:focus-visible,
+.overview__link--on-dark:focus-visible {
+  box-shadow: var(--focus-ring-on-dark);
+}
+
+.overview__link--on-dark {
+  color: var(--on-accent);
+}
+
+.overview__tile--guests {
+  grid-area: guests;
+}
+
+@media (max-width: 860px) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'screen' 'guests' 'raffle' 'results';
+  }
+
+  .overview__tile {
+    padding: var(--s5);
+  }
+
+  .overview__tile--screen {
+    min-height: 240px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overview__meter span {
+    transition: none;
+  }
+}

@@ -10,6 +10,7 @@ import { SessionProvider } from './features/auth/session';
 import { SignInPage } from './features/auth/SignInPage';
 import { CheckInPage } from './features/checkin/CheckInPage';
 import { DetailsTab } from './features/events/DetailsTab';
+import { OverviewTab } from './features/events/OverviewTab';
 import { EventLayout } from './features/events/EventLayout';
 import { EventsPage } from './features/events/EventsPage';
 import { NewEventPage } from './features/events/NewEventPage';
@@ -66,7 +67,7 @@ const router = createBrowserRouter([
         path: 'e/:eventId',
         element: <EventLayout />,
         children: [
-          { index: true, element: <DetailsTab /> },
+          { index: true, element: <OverviewTab /> },
           { path: 'details', element: <DetailsTab /> },
           { path: 'theme', element: <ThemeTab /> },
           { path: 'guests', element: <GuestsTab /> },
