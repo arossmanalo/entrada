@@ -1,0 +1,336 @@
+/*
+ * The event's sections. On a phone: one navy row of tabs under the head.
+ * From 960px: a rail where each zone folds open into a tree, its pages hanging off
+ * curved branches and a bright line drawn down to the page you're on.
+ */
+.event-nav {
+  /* Must match ROW, PAD and INDENT in EventNav.tsx, which draws the branches. */
+  --branch-row: 44px;
+  --branch-pad: 6px;
+  --branch-indent: 36px;
+
+  display: flex;
+  gap: var(--s1);
+  overflow-x: auto;
+  padding: var(--s2) var(--s3);
+  background: var(--ink-1);
+  scrollbar-width: thin;
+  scrollbar-color: var(--rail-scrollbar) transparent;
+}
+
+.event-nav__section,
+.event-nav__body,
+.event-nav__fold,
+.event-nav__tree {
+  display: contents;
+}
+
+/* The rail's heading, section toggles and branches need the width of the rail. */
+.event-nav__event,
+.event-nav__head,
+.event-nav__lines,
+.event-nav__toggle {
+  display: none;
+}
+
+.event-nav svg {
+  flex-shrink: 0;
+}
+
+.event-nav__tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 44px;
+  padding: 0 var(--s3);
+  border-radius: var(--r-sm);
+  color: var(--rail-text);
+  font-weight: 600;
+  font-size: var(--t-sm);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.event-nav__tab:hover {
+  color: var(--on-colour);
+  background: var(--rail-wash);
+}
+
+.event-nav__tab--on,
+.event-nav__tab--on:hover {
+  background: var(--zone);
+  color: var(--on-zone);
+  font-weight: 700;
+}
+
+.event-nav__tab:focus-visible,
+.event-nav__head:focus-visible,
+.event-nav__toggle:focus-visible {
+  box-shadow: var(--focus-ring-on-navy);
+}
+
+@media (min-width: 960px) {
+  .event-layout > .event-nav {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+    align-self: start;
+    position: sticky;
+    top: 0;
+    max-height: 100dvh;
+    flex-direction: column;
+    gap: var(--s3);
+    padding: var(--s5) var(--s3) 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    /* Right-to-left puts the scrollbar on the outer (left) edge; the children switch back. */
+    direction: rtl;
+    /* The track keeps its space so nothing shifts; only the colour appears on hover. */
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 150ms var(--ease-out);
+  }
+
+  .event-layout > .event-nav:hover,
+  .event-layout > .event-nav:focus-within {
+    scrollbar-color: var(--rail-scrollbar) transparent;
+  }
+
+  .event-nav > * {
+    direction: ltr;
+  }
+
+  .event-nav__event {
+    display: grid;
+    gap: 2px;
+    margin-bottom: var(--s2);
+    padding: 0 var(--s3) var(--s4);
+    border-bottom: 1px solid var(--rail-rule);
+    color: var(--on-accent);
+    font-weight: 700;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .event-nav__serial {
+    font-family: var(--font-mono);
+    font-size: var(--t-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--zone-setup);
+  }
+
+  .event-nav__section {
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Each zone's heading opens and folds its pages; the chip is its denomination colour. */
+  .event-nav__head {
+    display: flex;
+    align-items: center;
+    gap: var(--s2);
+    min-height: 44px;
+    padding: 0 var(--s1) 0 0;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--rail-text-muted);
+    font: inherit;
+    font-size: var(--t-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+    cursor: pointer;
+    transition: color 150ms var(--ease-out);
+  }
+
+  .event-nav__head:hover,
+  .event-nav__section[data-current] .event-nav__head {
+    color: var(--on-accent);
+  }
+
+  .event-nav__chip {
+    flex-shrink: 0;
+    width: 18px;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--zone);
+  }
+
+  .event-nav__title {
+    flex: 1;
+    white-space: nowrap;
+    transition: opacity 150ms var(--ease-out);
+  }
+
+  .event-nav__chevron {
+    opacity: 0.7;
+    transition:
+      transform 200ms var(--ease-out),
+      opacity 150ms var(--ease-out);
+  }
+
+  .event-nav__section[data-open] .event-nav__chevron {
+    transform: rotate(180deg);
+  }
+
+  .event-nav__body {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 220ms var(--ease-out);
+  }
+
+  .event-nav__section[data-open] > .event-nav__body {
+    grid-template-rows: 1fr;
+  }
+
+  /* A folded section's pages are hidden from the keyboard and screen readers once it shuts. */
+  .event-nav__fold {
+    display: block;
+    min-height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    transition: visibility 0s linear 220ms;
+  }
+
+  .event-nav__section[data-open] .event-nav__fold {
+    visibility: visible;
+    transition: none;
+  }
+
+  .event-nav__tree {
+    display: block;
+    position: relative;
+    padding: var(--branch-pad) 0;
+  }
+
+  .event-nav__lines {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 0;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  .event-nav__base,
+  .event-nav__reach {
+    fill: none;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .event-nav__base {
+    stroke: var(--rail-line);
+  }
+
+  .event-nav__reach {
+    stroke: var(--on-accent);
+    transition: stroke-dashoffset 300ms var(--ease-out);
+  }
+
+  /* The row's fill starts where the branch ends, so the line points into it. */
+  .event-nav__tab,
+  .event-nav__tab:hover,
+  .event-nav__tab--on,
+  .event-nav__tab--on:hover {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    height: var(--branch-row);
+    min-height: 0;
+    padding: 0 var(--s2) 0 calc(var(--branch-indent) + var(--s3));
+    border-radius: 0;
+    background: none;
+    font-size: var(--t-md);
+  }
+
+  .event-nav__tab {
+    font-weight: 500;
+  }
+
+  .event-nav__tab::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 2px 0 2px var(--branch-indent);
+    border-radius: var(--r-sm);
+    transition: background-color 150ms var(--ease-out);
+  }
+
+  .event-nav__tab:hover::before {
+    background: var(--rail-wash);
+  }
+
+  .event-nav__tab--on::before,
+  .event-nav__tab--on:hover::before {
+    background: var(--zone);
+  }
+
+  .event-nav__tab:focus-visible {
+    box-shadow: none;
+  }
+
+  .event-nav__tab:focus-visible::before {
+    box-shadow: var(--focus-ring-on-navy);
+  }
+
+  .event-nav__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    min-height: 44px;
+    margin-top: auto;
+    padding: 0 var(--s3);
+    border: 0;
+    border-top: 1px solid var(--rail-rule);
+    position: sticky;
+    bottom: 0;
+    flex-shrink: 0;
+    background: var(--ink-1);
+    color: var(--rail-text);
+    font: inherit;
+    font-size: var(--t-sm);
+    cursor: pointer;
+  }
+
+  .event-nav__toggle:hover {
+    color: var(--on-colour);
+  }
+
+  /*
+   * Folded to icons: no room for headings or branches, so every section shows its pages.
+   * The words fade rather than vanish, so screen readers still read them.
+   */
+  .event-nav__text {
+    white-space: nowrap;
+    transition: opacity 150ms var(--ease-out);
+  }
+
+  .event-layout--collapsed .event-nav__text,
+  .event-layout--collapsed .event-nav__serial {
+    opacity: 0;
+  }
+
+  .event-layout--collapsed .event-nav__head,
+  .event-layout--collapsed .event-nav__lines {
+    display: none;
+  }
+
+  .event-layout--collapsed .event-nav__body {
+    grid-template-rows: 1fr;
+  }
+
+  .event-layout--collapsed .event-nav__fold {
+    visibility: visible;
+  }
+
+  .event-layout--collapsed .event-nav__tab {
+    padding-left: var(--s3);
+  }
+
+  .event-layout--collapsed .event-nav__tab::before {
+    left: 0;
+  }
+}

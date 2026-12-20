@@ -29,6 +29,8 @@
   --rail-text: #c9cedb;
   --rail-text-muted: rgb(246 243 234 / 0.72);
   --rail-rule: rgb(255 255 255 / 0.12);
+  /* Solid, so the sidebar's branch lines don't darken where they cross. */
+  --rail-line: #444b5c;
   --rail-wash: rgb(255 255 255 / 0.1);
   --rail-scrollbar: rgb(255 255 255 / 0.3);
 

@@ -103,69 +103,6 @@
   padding: var(--s5) var(--s5) var(--s8);
 }
 
-/* Narrow screens: the zones become one navy row of tabs under the head. */
-.event-nav {
-  display: flex;
-  gap: var(--s1);
-  overflow-x: auto;
-  padding: var(--s2) var(--s3);
-  background: var(--ink-1);
-  scrollbar-width: thin;
-  scrollbar-color: var(--rail-scrollbar) transparent;
-}
-
-.event-nav__group {
-  display: contents;
-}
-
-/* The event's serial and name head the rail; on a phone the tabs row has no room for it. */
-.event-nav__event {
-  display: none;
-}
-
-.event-nav__label {
-  display: none;
-}
-
-.event-nav__toggle {
-  display: none;
-}
-
-.event-nav svg {
-  flex-shrink: 0;
-}
-
-.event-nav__tab {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  min-height: 44px;
-  padding: 0 var(--s3);
-  border-radius: var(--r-sm);
-  color: var(--rail-text);
-  font-weight: 600;
-  font-size: var(--t-sm);
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.event-nav__tab:hover {
-  color: var(--on-colour);
-  background: var(--rail-wash);
-}
-
-.event-nav__tab--on,
-.event-nav__tab--on:hover {
-  background: var(--zone);
-  color: var(--on-zone);
-  font-weight: 700;
-}
-
-.event-nav__tab:focus-visible,
-.event-nav__toggle:focus-visible {
-  box-shadow: var(--focus-ring-on-navy);
-}
-
 @media (min-width: 960px) {
   .event-layout {
     grid-template-columns: 15rem minmax(0, 1fr);
@@ -186,7 +123,6 @@
     padding: var(--s6) var(--s6) var(--s8);
   }
 
-  /* The directory rail: navy, full height, one coloured zone per group. */
   /* The rail's navy runs the full height of the page, behind the sticky directory. */
   .event-layout::before {
     content: '';
@@ -195,137 +131,8 @@
     background: var(--ink-1);
   }
 
-  .event-layout > .event-nav {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-    align-self: start;
-    position: sticky;
-    top: 0;
-    max-height: 100dvh;
-    flex-direction: column;
-    gap: var(--s5);
-    padding: var(--s5) var(--s3) 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    /* Right-to-left puts the scrollbar on the outer (left) edge; the children switch back. */
-    direction: rtl;
-    /* The track keeps its space so nothing shifts; only the colour appears on hover. */
-    scrollbar-color: transparent transparent;
-    transition: scrollbar-color 150ms var(--ease-out);
-  }
-
-  .event-layout > .event-nav:hover,
-  .event-layout > .event-nav:focus-within {
-    scrollbar-color: var(--rail-scrollbar) transparent;
-  }
-
-  .event-nav > * {
-    direction: ltr;
-  }
-
-  .event-nav__event {
-    display: grid;
-    gap: 2px;
-    padding: 0 var(--s3) var(--s4);
-    border-bottom: 1px solid var(--rail-rule);
-    color: var(--on-accent);
-    font-weight: 700;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-  }
-
-  .event-nav__serial {
-    font-family: var(--font-mono);
-    font-size: var(--t-xs);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    color: var(--zone-setup);
-  }
-
-  .event-nav__group {
-    display: grid;
-    gap: 2px;
-  }
-
-  .event-nav__label {
-    display: flex;
-    align-items: center;
-    gap: var(--s2);
-    padding: 0 var(--s3) var(--s2);
-    color: var(--rail-text-muted);
-    font-size: var(--t-xs);
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-  }
-
-  .event-nav__label::before {
-    content: '';
-    flex-shrink: 0;
-    width: 18px;
-    height: 6px;
-    border-radius: 2px;
-    background: var(--zone);
-  }
-
-  .event-nav__tab {
-    font-size: var(--t-md);
-    font-weight: 500;
-    border-left: 4px solid transparent;
-  }
-
-  /* The page you're on: filled in its zone colour, with a gold edge like a note's seal. */
-  .event-nav__tab--on,
-  .event-nav__tab--on:hover {
-    border-left-color: var(--tab-edge, var(--zone-setup));
-    border-radius: 0 var(--r-sm) var(--r-sm) 0;
-  }
-
-  [data-zone='setup'] .event-nav__tab--on {
-    --tab-edge: var(--on-accent);
-  }
-
-  .event-nav__toggle {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--s2);
-    min-height: 44px;
-    margin-top: auto;
-    padding: 0 var(--s3);
-    border: 0;
-    border-top: 1px solid var(--rail-rule);
-    position: sticky;
-    bottom: 0;
-    flex-shrink: 0;
-    background: var(--ink-1);
-    color: var(--rail-text);
-    font: inherit;
-    font-size: var(--t-sm);
-    cursor: pointer;
-  }
-
-  .event-nav__toggle:hover {
-    color: var(--on-colour);
-  }
-
   .event-layout--collapsed {
     grid-template-columns: 4rem minmax(0, 1fr);
-  }
-
-  /*
-   * Folding keeps every icon where it is and fades the words out, so the column can
-   * slide narrower without anything jumping. Faded names are still read by screen readers.
-   */
-  .event-nav__text,
-  .event-nav__label {
-    white-space: nowrap;
-    transition: opacity 150ms var(--ease-out);
-  }
-
-  .event-layout--collapsed .event-nav__text,
-  .event-layout--collapsed .event-nav__label,
-  .event-layout--collapsed .event-nav__serial {
-    opacity: 0;
   }
 }
 
