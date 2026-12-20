@@ -1,0 +1,27 @@
+.rolling {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+.rolling__digits {
+  display: inline-flex;
+}
+
+/* One digit's window: the strip behind it slides so the right figure shows through. */
+.rolling__column {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+  line-height: 1;
+}
+
+.rolling__strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rolling__strip > span,
+.rolling__static {
+  height: 1em;
+  line-height: 1;
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { listDraws } from '../../api/draws';
 import { listGuests } from '../../api/guests';
+import { RollingNumber } from '../../components/RollingNumber';
 import { useCheckInFeed } from '../../hooks/useCheckInFeed';
 import { useResource } from '../../hooks/useResource';
 import { bucketArrivals, bucketMinutesFor, countByGroup, percent } from '../../lib/stats';
@@ -71,7 +72,7 @@ export function DashboardTab() {
         <div className="figure figure--lead">
           <dt>Checked in</dt>
           <dd>
-            <span className="figure__value">{stats.checkedIn}</span>
+            <RollingNumber className="figure__value" value={stats.checkedIn} />
             <span className="figure__of">
               of {stats.total} · {percent(stats.checkedIn, stats.total)}%
             </span>
@@ -80,20 +81,20 @@ export function DashboardTab() {
         <div className="figure">
           <dt>Still expected</dt>
           <dd>
-            <span className="figure__value">{stats.total - stats.checkedIn}</span>
+            <RollingNumber className="figure__value" value={stats.total - stats.checkedIn} />
           </dd>
         </div>
         <div className="figure">
           <dt>Not on the list</dt>
           <dd>
-            <span className="figure__value">{stats.walkIns}</span>
+            <RollingNumber className="figure__value" value={stats.walkIns} />
             <span className="figure__of">{stats.onList === 0 ? 'no list imported' : 'added at the door'}</span>
           </dd>
         </div>
         <div className="figure">
           <dt>Prizes won</dt>
           <dd>
-            <span className="figure__value">{stats.winners}</span>
+            <RollingNumber className="figure__value" value={stats.winners} />
           </dd>
         </div>
       </dl>

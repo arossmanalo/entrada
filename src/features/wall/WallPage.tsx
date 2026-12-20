@@ -15,6 +15,7 @@ import { EventThemeScope } from '../../components/EventThemeScope';
 import { QrImage } from '../../components/QrImage';
 import { useResource } from '../../hooks/useResource';
 import { PublicMessage } from '../checkin/PublicShell';
+import { RollingNumber } from '../../components/RollingNumber';
 import { useWallPing } from '../../hooks/useWallPing';
 import { percent } from '../../lib/stats';
 import './WallPage.css';
@@ -289,7 +290,7 @@ export function WallView({
           {wall.mode === 'extra' ? <WallExtraView extra={wall.extra} eventId={eventId} slug={slug} hubUrl={hubUrl} /> : null}
 
           <section className="wall__count" aria-live="polite">
-            <span className="wall__number">{count.toLocaleString('en-PH')}</span>
+            <RollingNumber className="wall__number" value={count} />
             <span className="wall__label">{count === 1 ? 'guest has arrived' : 'guests have arrived'}</span>
           </section>
 
