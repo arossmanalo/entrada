@@ -36,16 +36,19 @@
 
   /* Denomination colours: one per zone of an event. */
   --zone-setup: #c9961a;
+  /* Seal gold deepened so white text on it is readable, as on the other zone colours. */
+  --zone-setup-deep: #86620f;
   --zone-guests: #4f8433;
   --zone-activities: #3a68ad;
-  --zone-results: #c8102e;
+  /* Mauve, after the 100-peso note: red is kept for errors and danger alone. */
+  --zone-results: #7d4a78;
   --zone-setup-soft: #f6ecd0;
   --zone-guests-soft: #e3eed9;
   --zone-activities-soft: #dfe7f4;
-  --zone-results-soft: #f6dfe2;
+  --zone-results-soft: #efe2ec;
 
-  /* Serial-number red, for counts and codes. */
-  --serial: #b5122b;
+  /* Counts and codes, set in the mono face; ink rather than red, which means something's wrong. */
+  --serial: var(--ink-2);
 
   --danger: #a8281f;
   --danger-soft: #f6e1dd;

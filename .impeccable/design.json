@@ -214,6 +214,23 @@
           "#f5eedf"
         ]
       },
+      "zone-setup-deep": {
+        "role": "secondary",
+        "displayName": "Seal Gold Deep",
+        "canonical": "oklch(52.0% 0.102 81.9)",
+        "tonalRamp": [
+          "#120a00",
+          "#2d1f01",
+          "#4d3601",
+          "#6f4f01",
+          "#8f6b1d",
+          "#ae893f",
+          "#cea85f",
+          "#efc87e",
+          "#fee0ac",
+          "#fff4e0"
+        ]
+      },
       "zone-guests": {
         "role": "secondary",
         "displayName": "Note Green",
@@ -246,17 +263,19 @@
       },
       "zone-results": {
         "role": "secondary",
-        "displayName": "Peso Red",
-        "canonical": "oklch(53.0% 0.207 22.3)",
+        "displayName": "Peso Mauve",
+        "canonical": "oklch(48.5% 0.095 330.5)",
         "tonalRamp": [
-          "#160606",
-          "#460d11",
-          "#7d0b1b",
-          "#b70227",
-          "#e23a46",
-          "#f27d7b",
-          "#fcb4b0",
-          "#fee9e7"
+          "#1a0018",
+          "#390936",
+          "#552551",
+          "#72406e",
+          "#915c8b",
+          "#b07aaa",
+          "#d198ca",
+          "#f2b8eb",
+          "#fed6f9",
+          "#fff0fc"
         ]
       },
       "zone-setup-soft": {
@@ -306,32 +325,34 @@
       },
       "zone-results-soft": {
         "role": "secondary",
-        "displayName": "Peso Red Wash",
-        "canonical": "oklch(92.3% 0.026 8.6)",
+        "displayName": "Peso Mauve Wash",
+        "canonical": "oklch(92.6% 0.019 333.5)",
         "tonalRamp": [
-          "#0d0a0b",
-          "#2a2324",
-          "#4b3e40",
-          "#6f5c5e",
-          "#917c7f",
-          "#b0a1a3",
-          "#d0c6c8",
-          "#f1edee"
+          "#10080f",
+          "#271e26",
+          "#41373f",
+          "#5c515a",
+          "#796e76",
+          "#978b94",
+          "#b6aab3",
+          "#d6c9d3",
+          "#ede0ea",
+          "#fef1fb"
         ]
       },
       "serial": {
         "role": "tertiary",
-        "displayName": "Serial Red",
-        "canonical": "oklch(49.4% 0.191 22.0)",
+        "displayName": "Serial Ink",
+        "canonical": "oklch(35.9% 0.038 270.1)",
         "tonalRamp": [
-          "#150606",
-          "#441113",
-          "#79161f",
-          "#b3162c",
-          "#dc454c",
-          "#ed817f",
-          "#f8b6b2",
-          "#ffe8e7"
+          "#0a0b0e",
+          "#22252d",
+          "#3c4250",
+          "#596177",
+          "#7a8299",
+          "#9ea5b6",
+          "#c5c9d4",
+          "#edeef2"
         ]
       },
       "danger": {
@@ -452,7 +473,7 @@
       },
       "serial": {
         "displayName": "Serial",
-        "purpose": "Every count and code, in serial red."
+        "purpose": "Every count and code, in serial ink."
       },
       "guest-body": {
         "displayName": "Guest body",
@@ -566,8 +587,8 @@
       "name": "Event Rail",
       "kind": "nav",
       "refersTo": "rail",
-      "description": "Navy directory rail: gold serial, then zones that fold open into a branched tree; the current tab is filled in its zone colour with an off-white line drawn down its branch.",
-      "html": "<nav class=\"ds-rail\"><p class=\"ds-rail__event\"><span class=\"ds-rail__serial\">No. 0003</span>Rosalie’s 50th Birthday</p><div class=\"ds-rail__group\" style=\"--zone: var(--zone-setup)\"><p class=\"ds-rail__label\">Set up</p><a class=\"ds-rail__tab\" href=\"#\">Details</a><a class=\"ds-rail__tab\" href=\"#\">Theme</a></div><div class=\"ds-rail__group\" style=\"--zone: var(--zone-guests)\"><p class=\"ds-rail__label\">Guests</p><a class=\"ds-rail__tab ds-rail__tab--on\" href=\"#\">Guest list</a><a class=\"ds-rail__tab\" href=\"#\">Seating</a></div></nav>",
+      "description": "Navy directory rail: zones that fold open into a branched tree; the current tab is filled in its zone colour with an off-white line drawn down its branch.",
+      "html": "<nav class=\"ds-rail\"><div class=\"ds-rail__group\" style=\"--zone: var(--zone-setup)\"><p class=\"ds-rail__label\">Set up</p><a class=\"ds-rail__tab\" href=\"#\">Details</a><a class=\"ds-rail__tab\" href=\"#\">Theme</a></div><div class=\"ds-rail__group\" style=\"--zone: var(--zone-guests)\"><p class=\"ds-rail__label\">Guests</p><a class=\"ds-rail__tab ds-rail__tab--on\" href=\"#\">Guest list</a><a class=\"ds-rail__tab\" href=\"#\">Seating</a></div></nav>",
       "css": ".ds-rail { display: flex; flex-direction: column; gap: var(--s5); width: 15rem; padding: var(--s5) var(--s3); background: var(--ink-1); font-family: var(--font-ui); } .ds-rail p { margin: 0; } .ds-rail__event { display: grid; gap: 2px; padding: 0 var(--s3) var(--s4); border-bottom: 1px solid var(--rail-rule, rgb(255 255 255 / 0.12)); color: var(--on-accent); font-weight: 700; line-height: 1.25; } .ds-rail__serial { font-family: var(--font-mono); font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.04em; color: var(--zone-setup); } .ds-rail__group { display: grid; gap: 2px; } .ds-rail__label { display: flex; align-items: center; gap: var(--s2); padding: 0 var(--s3) var(--s2); color: var(--rail-text-muted, rgb(246 243 234 / 0.72)); font-size: var(--t-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; } .ds-rail__label::before { content: ''; width: 18px; height: 6px; border-radius: 2px; background: var(--zone); } .ds-rail__tab { display: flex; align-items: center; min-height: 44px; padding: 0 var(--s3); border-left: 4px solid transparent; border-radius: var(--r-sm); color: var(--rail-text, #c9cedb); font-size: var(--t-md); font-weight: 500; text-decoration: none; } .ds-rail__tab:hover { color: #fff; background: var(--rail-wash, rgb(255 255 255 / 0.1)); } .ds-rail__tab:focus-visible { outline: none; box-shadow: var(--focus-ring-on-navy, 0 0 0 3px rgb(201 150 26 / 0.7)); } .ds-rail__tab--on, .ds-rail__tab--on:hover { background: var(--zone); color: #fff; font-weight: 700; border-left-color: var(--zone-setup); border-radius: 0 var(--r-sm) var(--r-sm) 0; }"
     },
     {
@@ -613,12 +634,12 @@
       },
       {
         "name": "The Serial Rule",
-        "body": "A count or code is set as a serial: Martian Mono, tabular figures, serial red on paper. On the navy rail the event serial turns seal gold. Never set a count in the interface face.",
+        "body": "A count or code is set as a serial: Martian Mono, tabular figures, in ink on paper. Never set a count in the interface face.",
         "section": "colors"
       },
       {
         "name": "The Two Inks Rule",
-        "body": "The banknote palette never reaches a guest or the room. Event-facing screens take the event's own colours, and the host app never takes them, except as the three small theme chips on each event row.",
+        "body": "The banknote palette never reaches a guest or the room. Event-facing screens take the event's own colours, and the host app never takes them.",
         "section": "colors"
       },
       {
@@ -644,7 +665,7 @@
     ],
     "dos": [
       "Do use exactly one zone colour for the current zone and keep every other zone to its small rail strip.",
-      "Do set every count and code as a serial: Martian Mono, tabular figures, serial red on paper (seal gold on navy).",
+      "Do set every count and code as a serial: Martian Mono, tabular figures, in ink on paper.",
       "Do give every control a target of at least 44px, and 52px on guest phones.",
       "Do frame a primary panel with the double rule (1.5px navy outside, a 1px hairline 5px inside) instead of a shadow or a card.",
       "Do put destructive actions in their own section at the end of the page, with an outlined danger button and a confirm dialog.",

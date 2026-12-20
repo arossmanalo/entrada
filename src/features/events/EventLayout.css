@@ -1,8 +1,8 @@
 /* Each zone of an event takes its denomination colour, here and in the page head. */
 [data-zone='setup'] {
-  --zone: var(--zone-setup);
+  --zone: var(--zone-setup-deep);
   --zone-soft: var(--zone-setup-soft);
-  --on-zone: var(--ink-1);
+  --on-zone: var(--on-colour);
 }
 
 [data-zone='guests'] {
