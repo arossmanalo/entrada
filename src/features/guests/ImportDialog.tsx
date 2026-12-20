@@ -14,6 +14,7 @@ import {
 } from '../../lib/import/mapColumns';
 import { readSpreadsheet, type Sheet } from '../../lib/import/readSpreadsheet';
 import { normalizeName } from '../../lib/names/normalize';
+import { Select } from '../../components/Select';
 import './ImportDialog.css';
 
 const FIELD_LABELS: Record<GuestField, string> = {
@@ -161,18 +162,14 @@ export function ImportDialog({ open, eventId, existing, onImported, onClose }: P
             {(Object.keys(FIELD_LABELS) as GuestField[]).map((field) => (
               <label key={field} className="field">
                 <span className="field__label">{FIELD_LABELS[field]}</span>
-                <select
-                  className="select"
+                <Select
                   value={mapping[field] ?? ''}
-                  onChange={(event) => setMapping((current) => ({ ...current, [field]: event.target.value || undefined }))}
-                >
-                  <option value="">Not in file</option>
-                  {sheet.headers.map((header) => (
-                    <option key={header} value={header}>
-                      {header}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(header) => setMapping((current) => ({ ...current, [field]: header || undefined }))}
+                  options={[
+                    { value: '', label: 'Not in file' },
+                    ...sheet.headers.map((header) => ({ value: header, label: header })),
+                  ]}
+                />
               </label>
             ))}
           </div>

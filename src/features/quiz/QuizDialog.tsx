@@ -3,6 +3,7 @@ import { ArrowDown, ArrowUp, Plus, Trash2, X } from 'lucide-react';
 import { errorMessage } from '../../api/errors';
 import type { QuizQuestionInput } from '../../api/quiz';
 import { quizProblem, MAX_QUIZ_CHOICES, MAX_QUIZ_QUESTIONS } from '../../lib/quiz';
+import { Select } from '../../components/Select';
 
 interface Props {
   title: string;
@@ -183,19 +184,14 @@ export function QuizDialog({ title, submitLabel, initialTitle, initialQuestions,
                   </button>
                   <label className="quiz-dialog__seconds">
                     Time
-                    <select
-                      className="select"
-                      value={question.seconds}
-                      onChange={(changeEvent) =>
-                        update(index, (q) => ({ ...q, seconds: Number(changeEvent.target.value) }))
-                      }
-                    >
-                      {[10, 15, 20, 30, 45, 60].map((seconds) => (
-                        <option key={seconds} value={seconds}>
-                          {seconds} seconds
-                        </option>
-                      ))}
-                    </select>
+                    <Select
+                      value={String(question.seconds)}
+                      onChange={(seconds) => update(index, (q) => ({ ...q, seconds: Number(seconds) }))}
+                      options={[10, 15, 20, 30, 45, 60].map((seconds) => ({
+                        value: String(seconds),
+                        label: `${seconds} seconds`,
+                      }))}
+                    />
                   </label>
                 </div>
               </fieldset>

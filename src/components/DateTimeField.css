@@ -1,0 +1,149 @@
+/* The date takes the room it needs; the time sits beside it, the clear button after. */
+.date-time {
+  display: flex;
+  gap: var(--s2);
+}
+
+.date-time__date {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.date-time__time {
+  flex: 0 0 8.5rem;
+  width: 8.5rem;
+}
+
+.date-time__clear {
+  flex-shrink: 0;
+  width: 44px;
+  padding: 0;
+}
+
+/* The calendar: one month on bright note stock, the chosen day inked in navy. */
+.date-menu {
+  width: 19rem;
+  max-width: calc(100vw - 2 * var(--s2));
+  padding: var(--s3);
+}
+
+.date-menu__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  margin-bottom: var(--s2);
+}
+
+.date-menu__title {
+  font-weight: 700;
+}
+
+.date-menu__nav {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-1);
+  cursor: pointer;
+}
+
+.date-menu__nav:hover {
+  background: var(--paper-1);
+}
+
+.date-menu__grid {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.date-menu__grid th {
+  padding: 0 0 var(--s1);
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+.date-menu__grid td {
+  padding: 1px;
+  text-align: center;
+}
+
+.date-menu__day {
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 40px;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--ink-1);
+  font: inherit;
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.date-menu__day:hover {
+  background: var(--paper-2);
+}
+
+.date-menu__day--outside {
+  color: var(--ink-3);
+}
+
+/* Today keeps an underline in serial red, so it reads without colour alone. */
+.date-menu__day[aria-current='date'] {
+  font-weight: 700;
+  text-decoration: underline 2px var(--serial);
+  text-underline-offset: 4px;
+}
+
+.date-menu__day--chosen,
+.date-menu__day--chosen:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.date-menu__day--chosen[aria-current='date'] {
+  text-decoration-color: var(--on-accent);
+}
+
+.date-menu__foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--s2);
+  padding-top: var(--s2);
+  border-top: 1px solid var(--line);
+}
+
+@media (pointer: coarse) {
+  .date-menu__day {
+    max-height: 44px;
+  }
+
+  .date-menu__nav {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 420px) {
+  .date-time {
+    flex-wrap: wrap;
+  }
+
+  .date-time__date {
+    flex-basis: 100%;
+  }
+
+  .date-time__time {
+    flex: 1 1 auto;
+  }
+}

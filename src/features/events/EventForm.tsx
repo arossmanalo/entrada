@@ -4,6 +4,8 @@ import { errorMessage } from '../../api/errors';
 import { EVENT_STATUSES, type EventStatus } from '../../api/types';
 import { isValidSlug, slugify } from '../../lib/slug';
 import { isValidTimeZone, utcIsoToZonedLocal, zonedLocalToUtcIso } from '../../lib/time';
+import { DateTimeField } from '../../components/DateTimeField';
+import { Select } from '../../components/Select';
 import './EventForm.css';
 
 export type EventDetails = Pick<
@@ -122,25 +124,15 @@ export function EventForm({ initial, isNew, submitLabel, onSubmit }: Props) {
         </span>
       </label>
 
-      <label className="field">
-        <span className="field__label">Starts</span>
-        <input
-          className="input"
-          type="datetime-local"
-          value={startsLocal}
-          onChange={(event) => setStartsLocal(event.target.value)}
-        />
-      </label>
+      <DateTimeField label="Starts" value={startsLocal} onChange={setStartsLocal} />
 
       <label className="field">
         <span className="field__label">Time zone</span>
-        <select className="select" value={timezone} onChange={(event) => setTimezone(event.target.value)}>
-          {zones.map((zone) => (
-            <option key={zone} value={zone}>
-              {zone.replace(/_/g, ' ')}
-            </option>
-          ))}
-        </select>
+        <Select
+          value={timezone}
+          onChange={setTimezone}
+          options={zones.map((zone) => ({ value: zone, label: zone.replace(/_/g, ' ') }))}
+        />
       </label>
 
       <label className="field event-form__wide">

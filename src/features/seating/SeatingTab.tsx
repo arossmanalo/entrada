@@ -5,6 +5,7 @@ import { addSeatTable, deleteSeatTable, loadSeating, setGuestTable, updateSeatTa
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useResource } from '../../hooks/useResource';
 import { normalizeName } from '../../lib/names/normalize';
+import { Select } from '../../components/Select';
 import { useEventContext } from '../events/eventContext';
 import './SeatingTab.css';
 
@@ -213,20 +214,16 @@ export function SeatingTab() {
                   <td>{guest.fullName}</td>
                   <td>{guest.groupLabel ?? '—'}</td>
                   <td>
-                    <select
-                      className="select"
-                      aria-label={`Table for ${guest.fullName}`}
+                    <Select
+                      label={`Table for ${guest.fullName}`}
                       value={guest.tableId ?? ''}
                       disabled={busy || loaded.tables.length === 0}
-                      onChange={(changeEvent) => void act(() => setGuestTable(guest.id, changeEvent.target.value || null))}
-                    >
-                      <option value="">No table</option>
-                      {loaded.tables.map((table) => (
-                        <option key={table.id} value={table.id}>
-                          {table.name}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(tableId) => void act(() => setGuestTable(guest.id, tableId || null))}
+                      options={[
+                        { value: '', label: 'No table' },
+                        ...loaded.tables.map((table) => ({ value: table.id, label: table.name })),
+                      ]}
+                    />
                   </td>
                 </tr>
               ))}

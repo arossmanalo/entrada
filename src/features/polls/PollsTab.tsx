@@ -22,6 +22,7 @@ import { tallyVotes } from '../../lib/polls';
 import { percent } from '../../lib/stats';
 import { useEventContext } from '../events/eventContext';
 import { ANIMATION_IDS, SHUFFLE } from '../../lib/raffle/animationChoice';
+import { Select } from '../../components/Select';
 import { ANIMATIONS } from '../raffle/animations/registry';
 import { PollDialog } from './PollDialog';
 import './PollsTab.css';
@@ -217,22 +218,16 @@ export function PollsTab({ kind }: { kind: PollKind }) {
                   )}
                   {poll.kind === 'award' && poll.status !== 'draft' && !poll.revealedAt ? (
                     <>
-                      <select
-                        className="select poll__reveal-select"
-                        aria-label={`Reveal animation for ${poll.question}`}
+                      <Select
+                        className="poll__reveal-select"
+                        label={`Reveal animation for ${poll.question}`}
                         value={revealWith[poll.id] ?? SHUFFLE}
-                        onChange={(changeEvent) => {
-                          const value = changeEvent.target.value;
-                          setRevealWith((current) => ({ ...current, [poll.id]: value }));
-                        }}
-                      >
-                        <option value={SHUFFLE}>Any animation</option>
-                        {ANIMATION_IDS.map((id) => (
-                          <option key={id} value={id}>
-                            {ANIMATIONS[id].name}
-                          </option>
-                        ))}
-                      </select>
+                        onChange={(value) => setRevealWith((current) => ({ ...current, [poll.id]: value }))}
+                        options={[
+                          { value: SHUFFLE, label: 'Any animation' },
+                          ...ANIMATION_IDS.map((id) => ({ value: id, label: ANIMATIONS[id].name })),
+                        ]}
+                      />
                       <button
                         className="btn btn--small btn--primary"
                         type="button"

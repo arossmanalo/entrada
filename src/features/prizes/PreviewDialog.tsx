@@ -3,6 +3,7 @@ import { RotateCcw } from 'lucide-react';
 import { EventThemeScope } from '../../components/EventThemeScope';
 import { ANIMATION_IDS, type AnimationId } from '../../lib/raffle/animationChoice';
 import type { EventTheme } from '../../lib/theme/eventTheme';
+import { Select } from '../../components/Select';
 import { ANIMATIONS } from '../raffle/animations/registry';
 import { shuffle } from '../raffle/animations/shared';
 import { RevealPlayer } from '../raffle/RevealPlayer';
@@ -41,20 +42,14 @@ export function PreviewDialog({ theme, names, onClose }: Props) {
       <div className="preview-dialog__bar">
         <label className="field">
           <span className="visually-hidden">Animation</span>
-          <select
-            className="select"
+          <Select
             value={animation}
-            onChange={(event) => {
-              const id = ANIMATION_IDS.find((value) => value === event.target.value);
+            onChange={(chosen) => {
+              const id = ANIMATION_IDS.find((value) => value === chosen);
               if (id) replay(id);
             }}
-          >
-            {ANIMATION_IDS.map((id) => (
-              <option key={id} value={id}>
-                {ANIMATIONS[id].name}
-              </option>
-            ))}
-          </select>
+            options={ANIMATION_IDS.map((id) => ({ value: id, label: ANIMATIONS[id].name }))}
+          />
         </label>
         <button className="btn" type="button" onClick={() => replay(animation)}>
           <RotateCcw size={16} aria-hidden="true" />

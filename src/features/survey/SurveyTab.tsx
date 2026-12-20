@@ -13,6 +13,7 @@ import {
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useResource } from '../../hooks/useResource';
 import { percent } from '../../lib/stats';
+import { Select } from '../../components/Select';
 import { downloadCertificates } from '../certificates/certificateFiles';
 import { useEventContext } from '../events/eventContext';
 import './SurveyTab.css';
@@ -216,10 +217,14 @@ export function SurveyTab() {
           </label>
           <label className="field survey__kind">
             <span className="field__label">Answer</span>
-            <select className="select" value={kind} onChange={(changeEvent) => setKind(changeEvent.target.value === 'text' ? 'text' : 'rating')}>
-              <option value="rating">Rating 1 to 5</option>
-              <option value="text">Written answer</option>
-            </select>
+            <Select
+              value={kind}
+              onChange={(chosen) => setKind(chosen === 'text' ? 'text' : 'rating')}
+              options={[
+                { value: 'rating', label: 'Rating 1 to 5' },
+                { value: 'text', label: 'Written answer' },
+              ]}
+            />
           </label>
           <button className="btn" type="submit" disabled={busy}>
             Add question

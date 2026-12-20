@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { errorMessage } from '../../api/errors';
 import type { PrizeInput } from '../../api/prizes';
 import { ANIMATION_IDS, SHUFFLE } from '../../lib/raffle/animationChoice';
+import { Select } from '../../components/Select';
 import { ANIMATIONS } from '../raffle/animations/registry';
 
 interface Props {
@@ -112,27 +113,27 @@ export function PrizeDialog({ title, submitLabel, initial, groups, quizzes, onSu
         </label>
         <label className="field">
           <span className="field__label">Who can win</span>
-          <select className="select" value={group} onChange={(event) => setGroup(event.target.value)}>
-            <option value="">Everyone checked in</option>
-            {groupOptions.map((option) => (
-              <option key={option} value={option}>
-                Only {option}
-              </option>
-            ))}
-          </select>
+          <Select
+            value={group}
+            onChange={setGroup}
+            options={[
+              { value: '', label: 'Everyone checked in' },
+              ...groupOptions.map((option) => ({ value: option, label: `Only ${option}` })),
+            ]}
+          />
         </label>
         {quizzes.length > 0 ? (
           <div className="prize-dialog__quiz">
             <label className="field">
               <span className="field__label">Quiz players only (optional)</span>
-              <select className="select" value={quizId} onChange={(event) => setQuizId(event.target.value)}>
-                <option value="">No quiz limit</option>
-                {quizzes.map((quiz) => (
-                  <option key={quiz.id} value={quiz.id}>
-                    Top players of {quiz.title}
-                  </option>
-                ))}
-              </select>
+              <Select
+                value={quizId}
+                onChange={setQuizId}
+                options={[
+                  { value: '', label: 'No quiz limit' },
+                  ...quizzes.map((quiz) => ({ value: quiz.id, label: `Top players of ${quiz.title}` })),
+                ]}
+              />
             </label>
             {quizId ? (
               <label className="field prize-dialog__top">
@@ -153,14 +154,14 @@ export function PrizeDialog({ title, submitLabel, initial, groups, quizzes, onSu
         ) : null}
         <label className="field">
           <span className="field__label">Reveal animation</span>
-          <select className="select" value={animation} onChange={(event) => setAnimation(event.target.value)}>
-            <option value={SHUFFLE}>Shuffle (a different one each draw)</option>
-            {ANIMATION_IDS.map((id) => (
-              <option key={id} value={id}>
-                {ANIMATIONS[id].name}: {ANIMATIONS[id].description}
-              </option>
-            ))}
-          </select>
+          <Select
+            value={animation}
+            onChange={setAnimation}
+            options={[
+              { value: SHUFFLE, label: 'Shuffle', hint: 'A different one each draw' },
+              ...ANIMATION_IDS.map((id) => ({ value: id, label: ANIMATIONS[id].name, hint: ANIMATIONS[id].description })),
+            ]}
+          />
         </label>
         {error ? (
           <div className="notice notice--error" role="alert">

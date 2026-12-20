@@ -8,6 +8,7 @@ import { isHexColor } from '../../lib/theme/color';
 import { deriveTheme } from '../../lib/theme/deriveTheme';
 import { THEME_PRESETS, type EventTheme } from '../../lib/theme/eventTheme';
 import { EVENT_FONTS } from '../../lib/theme/fonts';
+import { Select } from '../../components/Select';
 import { useEventContext } from './eventContext';
 import './ThemeTab.css';
 
@@ -113,17 +114,11 @@ export function ThemeTab() {
         <section className="theme-tab__group">
           <label className="field">
             <span className="field__label">Font</span>
-            <select
-              className="select"
+            <Select
               value={draft.font}
-              onChange={(changeEvent) => setDraft((current) => ({ ...current, font: changeEvent.target.value }))}
-            >
-              {EVENT_FONTS.map((font) => (
-                <option key={font.family} value={font.family}>
-                  {font.family}
-                </option>
-              ))}
-            </select>
+              onChange={(font) => setDraft((current) => ({ ...current, font }))}
+              options={EVENT_FONTS.map((font) => ({ value: font.family, label: font.family }))}
+            />
           </label>
         </section>
 

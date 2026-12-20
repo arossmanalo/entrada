@@ -1,0 +1,115 @@
+/* The closed control: the same field as a text input, with the choice and a chevron. */
+.select-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  color: var(--ink-1);
+  font: inherit;
+  font-size: var(--t-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.select-button__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-button__chevron {
+  flex-shrink: 0;
+  color: var(--ink-3);
+  transition: transform 200ms var(--ease-out);
+}
+
+.select-button[aria-expanded='true'] {
+  border-color: var(--accent);
+}
+
+.select-button[aria-expanded='true'] .select-button__chevron {
+  transform: rotate(180deg);
+}
+
+.select-button:disabled {
+  color: var(--ink-3);
+  background: var(--paper-1);
+  border-color: var(--line);
+  cursor: not-allowed;
+}
+
+/* The open list floats over everything, on bright note stock. */
+.select-menu,
+.date-menu {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: var(--s1);
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--paper-0);
+  color: var(--ink-1);
+  box-shadow: var(--shadow-float);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.select-menu {
+  max-width: min(32rem, calc(100vw - 2 * var(--s2)));
+}
+
+.select-menu:popover-open,
+.date-menu:popover-open {
+  animation: menu-in 160ms var(--ease-out);
+}
+
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.select-menu__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  min-height: 40px;
+  padding: var(--s2) var(--s3);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+}
+
+.select-menu__option--active {
+  background: var(--paper-2);
+}
+
+.select-menu__option[aria-selected='true'] {
+  font-weight: 700;
+}
+
+.select-menu__text {
+  display: grid;
+  min-width: 0;
+}
+
+.select-menu__hint {
+  color: var(--ink-3);
+  font-size: var(--t-sm);
+  font-weight: 400;
+}
+
+.select-menu__check {
+  flex-shrink: 0;
+  color: var(--serial);
+}
+
+@media (pointer: coarse) {
+  .select-menu__option {
+    min-height: 44px;
+  }
+}
