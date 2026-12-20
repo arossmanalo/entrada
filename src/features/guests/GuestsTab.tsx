@@ -4,6 +4,7 @@ import { errorMessage } from '../../api/errors';
 import { addGuest, checkInGuest, deleteGuest, listGuests, undoCheckIn, updateGuest } from '../../api/guests';
 import type { GuestRow } from '../../api/types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
+import { HoldButton } from '../../components/HoldButton';
 import { useCheckInFeed } from '../../hooks/useCheckInFeed';
 import { useResource } from '../../hooks/useResource';
 import { normalizeName } from '../../lib/names/normalize';
@@ -14,7 +15,12 @@ import { ImportDialog } from './ImportDialog';
 import './GuestsTab.css';
 
 type Filter = 'all' | 'in' | 'out';
-type Dialog = { kind: 'add' } | { kind: 'edit'; guest: GuestRow } | { kind: 'delete'; guest: GuestRow } | { kind: 'import' };
+type Dialog =
+  | { kind: 'add' }
+  | { kind: 'edit'; guest: GuestRow }
+  | { kind: 'delete'; guest: GuestRow }
+  | { kind: 'undo'; guest: GuestRow }
+  | { kind: 'import' };
 
 const PAGE = 200;
 
@@ -229,18 +235,18 @@ export function GuestsTab() {
                     </td>
                     <td className="guests__row-actions">
                       {guest.checkedInAt ? (
-                        // Undoing is rare and easy to hit by mistake at a busy door, so it sits
-                        // with the other quiet row actions rather than as a button of its own.
-                        <button
+                        // Undoing is rare and easy to hit by mistake at a busy door: it's a quiet
+                        // row action that has to be held down, or confirmed from the keyboard.
+                        <HoldButton
                           className="btn btn--small btn--quiet"
-                          type="button"
                           disabled={busy}
-                          aria-label={`Undo check-in for ${guest.fullName}`}
-                          title="Undo check-in"
-                          onClick={() => toggleCheckIn(guest)}
+                          label={`Undo check-in for ${guest.fullName}`}
+                          hint="Hold to undo check-in"
+                          onHold={() => toggleCheckIn(guest)}
+                          onPressWithoutHold={() => setDialog({ kind: 'undo', guest })}
                         >
                           <RotateCcw size={16} aria-hidden="true" />
-                        </button>
+                        </HoldButton>
                       ) : (
                         <button
                           className="btn btn--small btn--primary"
@@ -336,6 +342,23 @@ export function GuestsTab() {
         <p>
           {dialog?.kind === 'delete' ? <strong>{dialog.guest.fullName}</strong> : null} will be removed with their
           check-in and any raffle wins. Their phone loses access to polls and activities.
+        </p>
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        open={dialog?.kind === 'undo'}
+        title="Undo this check-in?"
+        confirmLabel="Undo check-in"
+        onClose={() => setDialog(null)}
+        onConfirm={async () => {
+          if (dialog?.kind !== 'undo') return;
+          await undoCheckIn(dialog.guest.id);
+          await reload();
+        }}
+      >
+        <p>
+          {dialog?.kind === 'undo' ? <strong>{dialog.guest.fullName}</strong> : null} goes back to not yet checked in
+          and leaves the raffle until they check in again.
         </p>
       </ConfirmDialog>
 

@@ -1,0 +1,59 @@
+.hold-button {
+  position: relative;
+  display: inline-flex;
+}
+
+/* Holding fills the button from the left; letting go drains it quickly. */
+.hold-button__control {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.hold-button__control::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--danger-soft);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 150ms var(--ease-out);
+}
+
+.hold-button__control[data-holding]::after {
+  transform: scaleX(1);
+  /* Must match HOLD_MS in HoldButton.tsx. */
+  transition: transform 800ms linear;
+}
+
+.hold-button__control[data-holding] {
+  color: var(--danger);
+}
+
+.hold-button__hint {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: calc(100% + var(--s1));
+  padding: var(--s1) var(--s2);
+  border-radius: var(--r-sm);
+  background: var(--ink-1);
+  color: var(--on-accent);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: var(--shadow-float);
+  pointer-events: none;
+  animation: hint-in 150ms var(--ease-out);
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
