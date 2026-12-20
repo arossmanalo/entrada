@@ -1,15 +1,15 @@
+/*
+ * The winner is the exhibit: the name set huge in the event's colour straight on the stage,
+ * with a caption above and the prize as its label below.
+ */
 .winner-card {
   position: relative;
   display: grid;
   justify-items: center;
-  gap: clamp(8px, 1.6vh, 18px);
-  max-width: min(1200px, 92vw);
-  padding: clamp(28px, 5vh, 64px) clamp(28px, 6vw, 96px);
-  border-radius: var(--r-md);
-  background: var(--ev-primary);
-  color: var(--ev-on-primary);
+  gap: clamp(10px, 2vh, 24px);
+  max-width: min(1600px, 92vw);
+  color: var(--ev-text);
   text-align: center;
-  box-shadow: 0 24px 80px rgb(0 0 0 / 0.35);
 }
 
 /* A fresh winner bursts in: over-scaled, a beat of overshoot, then settles. */
@@ -35,35 +35,38 @@
 }
 
 .winner-card__eyebrow {
-  font-size: clamp(1rem, 1.8vw, 2rem);
-  font-weight: 700;
-  letter-spacing: 0.4em;
-  text-transform: uppercase;
-  opacity: 0.8;
+  font-family: var(--font-guest);
+  font-size: clamp(1.125rem, 1.8vw, 2.25rem);
+  font-weight: 600;
+  color: var(--ev-text-muted);
 }
 
 .winner-card__name {
-  font-size: clamp(2.75rem, 8.5vw, 8rem);
+  font-size: clamp(3.5rem, min(12vw, 22vh), 14rem);
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+  color: var(--ev-primary);
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .winner-card__group {
-  font-size: clamp(1.1rem, 2.2vw, 2rem);
-  opacity: 0.85;
+  font-family: var(--font-guest);
+  font-size: clamp(1.125rem, 2vw, 2.25rem);
+  color: var(--ev-text-muted);
 }
 
+/* The prize hangs under the name like a gallery label: a plinth tile in the room's surface. */
 .winner-card__prize {
-  padding: 6px var(--s4);
-  border-radius: var(--r-sm);
-  background: var(--ev-accent);
-  color: var(--ev-on-accent);
-  font-size: clamp(1rem, 1.8vw, 1.5rem);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  margin-top: clamp(4px, 1vh, 12px);
+  padding: clamp(8px, 1.2vh, 14px) clamp(16px, 1.8vw, 32px);
+  border-radius: 999px;
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
+  font-size: clamp(1.125rem, 2vw, 2.25rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .winner-card--new .winner-card__prize {
@@ -78,16 +81,14 @@
 }
 
 .winner-card__note {
-  font-size: clamp(1rem, 1.6vw, 1.4rem);
+  font-family: var(--font-guest);
+  font-size: clamp(1rem, 1.6vw, 1.75rem);
   font-weight: 600;
-}
-
-.winner-card--forfeited {
-  background: var(--ev-surface);
-  color: var(--ev-on-surface-muted);
-  box-shadow: none;
+  color: var(--ev-text-muted);
 }
 
 .winner-card--forfeited .winner-card__name {
+  color: var(--ev-text-muted);
   text-decoration: line-through;
+  text-decoration-thickness: 0.06em;
 }

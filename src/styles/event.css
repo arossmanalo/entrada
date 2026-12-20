@@ -25,6 +25,10 @@
   transition: background-color 150ms var(--ease-out);
 }
 
+.event-stage .ev-btn {
+  border-radius: 999px;
+}
+
 .ev-btn:hover {
   background: var(--ev-primary-hover);
 }
@@ -71,4 +75,30 @@
   border-radius: var(--r-sm);
   background: var(--ev-surface);
   color: var(--ev-on-surface);
+}
+
+/*
+ * The gallery stage for the main screen, the raffle and the entrance sign: the event's
+ * background, a touch brighter where the exhibit stands and falling darker toward the edges,
+ * like a room lit for one object.
+ */
+.event-scope.event-stage {
+  --stage-pad: clamp(28px, 4.5vw, 96px);
+  --stage-radius: clamp(20px, 1.6vw, 28px);
+  --stage-track: -0.022em;
+  /* On the stage, shapes are soft and generous; the admin keeps its tight corners. */
+  --r-sm: 12px;
+  --r-md: var(--stage-radius);
+  background:
+    radial-gradient(90% 75% at 42% 45%, color-mix(in oklab, var(--ev-bg), white 9%) 0%, transparent 70%),
+    radial-gradient(140% 120% at 50% 50%, transparent 50%, color-mix(in oklab, var(--ev-bg), black 38%) 100%),
+    var(--ev-bg);
+}
+
+/* A caption: the small quiet text that names what's on show. */
+.stage-caption {
+  font-family: var(--font-guest);
+  font-size: clamp(1rem, 1.5vw, 1.75rem);
+  line-height: 1.3;
+  color: var(--ev-text-muted);
 }

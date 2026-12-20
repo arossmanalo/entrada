@@ -277,7 +277,7 @@ export function WallView({
         <EventThemeScope
           key={wallSceneKey(wall)}
           theme={event.theme}
-          className={`scene-enter scene-enter--room ${
+          className={`event-stage scene-enter scene-enter--room ${
             wall.mode === 'welcome' || wall.mode === 'raffle'
               ? 'wall wall--arrivals'
               : (wall.mode === 'poll' && wall.poll.kind === 'award' && wall.poll.revealedAt) ||

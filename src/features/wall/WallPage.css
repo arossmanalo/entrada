@@ -1,78 +1,73 @@
-/* Projector screen: readable from the back of the room, no scrolling. */
+/*
+ * The main screen is a gallery stage: one exhibit at a time, lit and large, with everything
+ * else set as small captions around it. Readable from the back of the room, never scrolling.
+ */
 .wall {
   height: 100dvh;
   overflow: hidden;
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
-  grid-template-rows: auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    'head arrivals'
-    'count arrivals'
-    'qr arrivals';
-  gap: clamp(16px, 3vw, 48px);
-  padding: clamp(24px, 4vw, 72px);
+    'head head'
+    'poll poll'
+    'count qr';
+  column-gap: clamp(24px, 4vw, 80px);
+  row-gap: clamp(16px, 3vh, 48px);
+  padding: var(--stage-pad);
 }
 
 .wall__head {
   grid-area: head;
   display: flex;
   align-items: center;
-  gap: clamp(12px, 1.5vw, 24px);
+  gap: clamp(12px, 1.4vw, 24px);
   min-width: 0;
 }
 
 .wall__logo {
-  width: clamp(48px, 6vw, 96px);
-  height: clamp(48px, 6vw, 96px);
+  width: clamp(44px, 4.5vw, 84px);
+  height: clamp(44px, 4.5vw, 84px);
   object-fit: contain;
 }
 
 .wall__title {
-  font-size: clamp(2.25rem, 5vw, 6rem);
+  font-size: clamp(1.75rem, 3.2vw, 4rem);
+  font-weight: 600;
   line-height: 1;
+  letter-spacing: var(--stage-track);
   overflow-wrap: anywhere;
 }
 
 .wall__count {
   grid-area: count;
-  align-self: center;
+  align-self: end;
   display: grid;
+  min-width: 0;
 }
 
 .wall__number {
-  font-size: clamp(6rem, 22vw, 26rem);
+  font-size: clamp(3rem, 6vw, 6rem);
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.04em;
+  line-height: 0.9;
+  letter-spacing: var(--stage-track);
   color: var(--ev-primary);
   /* Some event fonts default to old-style figures that drop below the line. */
   font-variant-numeric: tabular-nums lining-nums;
 }
 
 .wall__label {
-  font-size: clamp(1.25rem, 2.8vw, 3.25rem);
+  font-family: var(--font-guest);
+  font-size: clamp(1rem, 1.5vw, 1.75rem);
   color: var(--ev-text-muted);
 }
 
-.wall__arrivals {
-  grid-area: arrivals;
-  display: flex;
-  flex-direction: column;
-  gap: var(--s3);
-  min-height: 0;
-  padding: clamp(20px, 2.5vw, 40px);
-  background: var(--ev-surface);
-  color: var(--ev-on-surface);
-  border-radius: var(--r-md);
-  overflow: hidden;
-}
-
+/* Section names on the stage: quiet captions in the reading face, never shouting caps. */
 .wall__arrivals-title {
-  font-size: clamp(1rem, 1.6vw, 1.875rem);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--ev-on-surface-muted);
+  font-family: var(--font-guest);
+  font-size: clamp(1rem, 1.5vw, 1.75rem);
+  font-weight: 600;
+  color: var(--ev-text-muted);
 }
 
 /* Sentences and addresses on the big screen use the readable face; the event's font is for display. */
@@ -83,179 +78,219 @@
 }
 
 .wall__waiting {
-  font-size: clamp(1rem, 1.6vw, 1.5rem);
-  color: var(--ev-on-surface-muted);
+  font-size: clamp(1rem, 1.6vw, 1.75rem);
+  color: var(--ev-text-muted);
+}
+
+.wall__arrivals {
+  grid-area: arrivals;
+  display: none;
 }
 
 .wall__list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: clamp(4px, 0.8vh, 12px);
-}
-
-.wall__name {
-  font-size: clamp(1.5rem, 3.2vw, 3.25rem);
-  font-weight: 600;
-  line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.wall__name:nth-child(n + 4) {
-  opacity: 0.7;
-}
-
-.wall__name:nth-child(n + 7) {
-  opacity: 0.45;
 }
 
 .wall__name--new {
   color: var(--ev-primary);
 }
 
+/* The check-in code on its own plinth: a raised tile, the code on white for the scanners. */
 .wall__qr {
   grid-area: qr;
+  align-self: end;
   display: flex;
   align-items: center;
-  gap: clamp(16px, 2vw, 40px);
+  gap: clamp(14px, 1.6vw, 32px);
+  padding: clamp(12px, 1.2vw, 24px);
+  border-radius: var(--stage-radius);
+  background: var(--ev-surface);
+  color: var(--ev-on-surface);
 }
 
-/* Big enough to scan from a few rows back; scanners need dark on white. */
 .wall__qr-code {
-  padding: clamp(8px, 0.8vw, 16px);
+  padding: clamp(8px, 0.7vw, 14px);
   background: var(--print-white);
-  border-radius: var(--r-sm);
+  border-radius: calc(var(--stage-radius) * 0.55);
   line-height: 0;
 }
 
 .wall__qr-code img {
   display: block;
-  width: clamp(140px, 13vw, 280px);
+  width: clamp(96px, 8vw, 160px);
   height: auto;
 }
 
 .wall__qr-title {
-  font-size: clamp(1.5rem, 2.8vw, 3.25rem);
+  font-size: clamp(1.25rem, 2vw, 2.5rem);
   line-height: 1.05;
-  font-weight: 700;
+  font-weight: 600;
+  letter-spacing: var(--stage-track);
   text-wrap: balance;
 }
 
 .wall__qr-url {
   margin-top: var(--s2);
-  font-size: clamp(1rem, 1.4vw, 1.5rem);
-  color: var(--ev-text-muted);
+  font-size: clamp(0.9rem, 1.1vw, 1.25rem);
+  color: var(--ev-on-surface-muted);
   overflow-wrap: anywhere;
 }
 
 /*
- * Arrivals: the event and its count on the left; on the right, the check-in QR first, since
- * it's the one thing the room has to use, then the latest arrivals under it.
+ * Arrivals: the count is the exhibit, set huge in the middle of the stage under the event's
+ * name; the check-in code stands on its plinth beside it, and the latest names run along the
+ * foot of the stage.
  */
 .wall--arrivals {
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
   grid-template-areas:
-    'head qr'
-    'count arrivals';
+    'head head'
+    'count qr'
+    'arrivals arrivals';
 }
 
-/* Without a QR to show, the arrivals take the whole right-hand column. */
-.wall--arrivals:not(:has(.wall__qr)) {
-  grid-template-areas:
-    'head arrivals'
-    'count arrivals';
+.wall--arrivals .wall__title {
+  font-size: clamp(2.25rem, 4.6vw, 6rem);
 }
 
-.wall--arrivals .wall__head {
-  align-self: start;
-}
-
+/* The number and its caption share a baseline, like a work and the card beside it. */
 .wall--arrivals .wall__count {
-  align-self: end;
+  --count-size: clamp(7rem, min(34vw, 58vh), 40rem);
+  align-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  column-gap: clamp(16px, 2vw, 40px);
 }
 
 .wall--arrivals .wall__number {
-  font-size: clamp(6rem, min(26vw, 60vh), 36rem);
+  font-size: var(--count-size);
 }
 
-/* Older names fade out at the foot of the panel instead of being cut off mid-word. */
-.wall--arrivals .wall__list {
-  flex: 1;
-  min-height: 0;
-  grid-auto-rows: max-content;
-  align-content: start;
-  overflow: hidden;
-  mask-image: linear-gradient(to bottom, #000 70%, transparent);
+.wall--arrivals .wall__label {
+  max-width: 11ch;
+  /* Lift the caption from the foot of the digits' window onto their baseline. */
+  margin-bottom: calc(var(--count-size) * 0.16);
+  font-size: clamp(1.25rem, 2.2vw, 2.75rem);
+  line-height: 1.15;
 }
 
 .wall--arrivals .wall__qr {
-  padding: clamp(16px, 2vw, 32px);
-  background: var(--ev-surface);
-  color: var(--ev-on-surface);
-  border-radius: var(--r-md);
+  align-self: center;
+  flex-direction: column;
+  align-items: stretch;
+  gap: clamp(12px, 1.6vh, 24px);
+  padding: clamp(16px, 1.6vw, 32px);
 }
 
 .wall--arrivals .wall__qr-code img {
-  width: clamp(180px, min(19vw, 34vh), 380px);
+  width: clamp(180px, min(20vw, 36vh), 400px);
 }
 
-.wall--arrivals .wall__qr-url {
-  color: var(--ev-on-surface-muted);
+.wall--arrivals .wall__qr-title {
+  font-size: clamp(1.5rem, 2.4vw, 3rem);
+}
+
+/* The latest names in one line along the foot, newest first, the oldest fading off the edge. */
+.wall--arrivals .wall__arrivals {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(16px, 2vw, 40px);
+  min-width: 0;
+  padding-top: clamp(14px, 2.4vh, 32px);
+  border-top: 1px solid var(--ev-border);
+}
+
+.wall--arrivals .wall__arrivals-title {
+  flex-shrink: 0;
+}
+
+.wall--arrivals .wall__list {
+  display: flex;
+  align-items: baseline;
+  gap: clamp(20px, 2.6vw, 56px);
+  min-width: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, #000 75%, transparent);
+}
+
+.wall--arrivals .wall__name {
+  flex-shrink: 0;
+  font-size: clamp(1.5rem, 2.8vw, 3.5rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: var(--stage-track);
+  white-space: nowrap;
+}
+
+.wall--arrivals .wall__name:nth-child(n + 2) {
+  opacity: 0.72;
+}
+
+.wall--arrivals .wall__name:nth-child(n + 5) {
+  opacity: 0.45;
+}
+
+/* Without a QR to show, the count has the stage to itself. */
+.wall--arrivals:not(:has(.wall__qr)) {
+  grid-template-areas:
+    'head head'
+    'count count'
+    'arrivals arrivals';
 }
 
 @media (max-width: 720px) {
-  .wall {
+  .wall,
+  .wall--arrivals,
+  .wall--arrivals:not(:has(.wall__qr)) {
     height: auto;
     min-height: 100dvh;
     overflow: visible;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
     grid-template-areas: 'head' 'count' 'qr' 'arrivals';
   }
 
-  .wall--arrivals:not(:has(.wall__qr)) {
-    grid-template-areas: 'head' 'count' 'arrivals';
+  .wall--arrivals .wall__arrivals {
+    flex-direction: column;
+  }
+
+  .wall--arrivals .wall__list {
+    flex-wrap: wrap;
+    mask-image: none;
   }
 }
 
-/* Poll mode: results take the arrivals column; the count stays, smaller. */
-.wall--poll {
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr);
-  grid-template-areas:
-    'head poll'
-    'count poll'
-    'qr poll';
-}
-
-.wall--poll .wall__arrivals {
-  display: none;
-}
-
-.wall--poll .wall__number {
-  font-size: clamp(4rem, 11vw, 10rem);
+/*
+ * Poll, Q&A and quiz: the question is the exhibit across the stage, its answers set large
+ * beneath it on the bare stage; the count and the code sit small along the foot.
+ */
+.wall--poll .wall__count {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s3);
 }
 
 .wall__poll {
   grid-area: poll;
   display: flex;
   flex-direction: column;
-  gap: clamp(12px, 2vh, 28px);
+  gap: clamp(16px, 3vh, 40px);
   min-height: 0;
-  padding: clamp(20px, 2.5vw, 48px);
-  background: var(--ev-surface);
-  color: var(--ev-on-surface);
-  border-radius: var(--r-md);
   overflow: hidden;
 }
 
 .wall__poll-question {
-  font-size: clamp(1.75rem, 3.4vw, 3.5rem);
-  line-height: 1.1;
+  max-width: 28ch;
+  font-size: clamp(2.5rem, 6vw, 7.5rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: var(--stage-track);
   overflow-wrap: anywhere;
+  text-wrap: balance;
 }
 
 .wall__poll-options {
@@ -263,20 +298,23 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: clamp(10px, 2vh, 24px);
+  gap: clamp(14px, 2.6vh, 32px);
+  max-width: 90rem;
 }
 
 .wall__poll-option {
   display: grid;
-  gap: 6px;
+  gap: clamp(6px, 1vh, 12px);
 }
 
 .wall__poll-row {
   display: flex;
   justify-content: space-between;
+  align-items: baseline;
   gap: var(--s4);
-  font-size: clamp(1.25rem, 2.2vw, 2.25rem);
+  font-size: clamp(1.5rem, 2.8vw, 3.25rem);
   font-weight: 600;
+  letter-spacing: var(--stage-track);
 }
 
 .wall__poll-label {
@@ -285,28 +323,30 @@
 }
 
 .wall__poll-share {
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
+/* A fine rule that fills with the event's colour. */
 .wall__poll-bar {
-  height: clamp(12px, 1.6vh, 22px);
-  border-radius: var(--r-sm);
-  background: var(--ev-bg);
+  height: clamp(6px, 0.9vh, 12px);
+  border-radius: 999px;
+  background: var(--ev-border);
   overflow: hidden;
 }
 
 .wall__poll-fill {
   display: block;
   height: 100%;
+  border-radius: inherit;
   background: var(--ev-primary);
   transform-origin: left center;
-  transition: transform 250ms var(--ease-out);
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .wall__poll-foot {
   margin-top: auto;
-  font-size: clamp(1.125rem, 1.8vw, 2rem);
-  color: var(--ev-on-surface-muted);
+  font-size: clamp(1rem, 1.5vw, 1.75rem);
+  color: var(--ev-text-muted);
   overflow-wrap: anywhere;
 }
 
@@ -318,7 +358,6 @@
 
 @media (max-width: 720px) {
   .wall--poll {
-    grid-template-columns: 1fr;
     grid-template-areas: 'head' 'poll' 'count' 'qr';
   }
 }
@@ -357,7 +396,7 @@
 .wall__question-votes {
   min-width: 2ch;
   text-align: right;
-  color: var(--ev-on-surface-muted);
+  color: var(--ev-text-muted);
 }
 
 .wall__quiz-top {
@@ -376,7 +415,7 @@
 .wall__quiz-letter {
   display: inline-block;
   min-width: 1.4em;
-  color: var(--ev-on-surface-muted);
+  color: var(--ev-text-muted);
 }
 
 .wall__quiz-correct .wall__poll-row {
@@ -415,7 +454,7 @@
 }
 
 .wall__board-rank {
-  color: var(--ev-on-surface-muted);
+  color: var(--ev-text-muted);
 }
 
 .wall__board-name {
@@ -484,7 +523,7 @@
 
 .wall__team {
   padding: clamp(14px, 1.6vw, 28px);
-  border-radius: var(--r-md);
+  border-radius: var(--stage-radius);
   background: var(--ev-surface);
   color: var(--ev-on-surface);
   animation: wall-team-in 250ms var(--ease-out) both;
@@ -563,7 +602,7 @@
 .wall__drift {
   flex: 1;
   min-height: 0;
-  margin: 0 calc(-1 * clamp(24px, 4vw, 72px));
+  margin: 0 calc(-1 * var(--stage-pad));
 }
 
 /* --- Bingo ---------------------------------------------------------------- */
@@ -572,8 +611,9 @@
   font-variant-numeric: lining-nums;
   font-size: clamp(4rem, 10vw, 10rem);
   font-weight: 700;
-  line-height: 1;
-  color: var(--ev-on-surface);
+  line-height: 0.9;
+  letter-spacing: var(--stage-track);
+  color: var(--ev-primary);
 }
 
 .wall__bingo-board {
@@ -592,10 +632,10 @@
 
 .wall__bingo-cell {
   padding: clamp(2px, 0.5vh, 8px) 0;
-  border-radius: var(--r-sm);
+  border-radius: 999px;
   text-align: center;
   font-size: clamp(0.75rem, 1.1vw, 1.25rem);
-  color: var(--ev-on-surface-muted);
+  color: var(--ev-text-muted);
   opacity: 0.75;
 }
 
