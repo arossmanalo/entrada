@@ -70,14 +70,35 @@
 }
 
 .color-field input[type='color'] {
+  appearance: none;
   width: 52px;
   height: 52px;
   margin-top: 22px;
-  padding: 2px;
-  border: 1px solid var(--line-strong);
+  padding: 4px;
+  border: 1.5px solid var(--line-strong);
   border-radius: var(--r-sm);
   background: var(--paper-0);
   cursor: pointer;
+  transition: border-color 150ms var(--ease-out);
+}
+
+.color-field input[type='color']:hover {
+  border-color: var(--ink-3);
+}
+
+/* The swatch fills the frame as a flat chip of the colour, without the browser's inner bevel. */
+.color-field input[type='color']::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.color-field input[type='color']::-webkit-color-swatch {
+  border: 1px solid var(--swatch-edge);
+  border-radius: 2px;
+}
+
+.color-field input[type='color']::-moz-color-swatch {
+  border: 1px solid var(--swatch-edge);
+  border-radius: 2px;
 }
 
 .color-field__hex {

@@ -191,13 +191,6 @@
   gap: var(--s2);
 }
 
-.quiz-dialog__choice input[type='radio'] {
-  flex: none;
-  width: 20px;
-  height: 20px;
-  accent-color: var(--accent);
-}
-
 .quiz-dialog__row {
   display: flex;
   flex-wrap: wrap;

@@ -305,6 +305,10 @@ The note's border: the "On screen" panel and the tally panels.
 - **Style:** bright stock, 1.5px strong-hairline border, 3px corners, 44px tall, 1rem text. Hover darkens the border to ink-3.
 - **Focus:** border turns navy and the blue focus ring appears.
 - **Labels:** 0.875rem bold above the field, hints in 0.8125rem ink-3 below.
+- **Dropdowns:** never the browser's own list. The closed control is a field with the choice and a chevron. The open list floats on bright stock with the float shadow and 6px corners; the hovered or keyed row is a paper-2 wash, and the current choice is bold with a serial-red check. Options may carry a quieter second line (an animation's description). The list opens downwards, or upwards when there's no room, and is never clipped by a dialog or a table.
+- **Dates:** a month calendar, Sunday first, in the same floating panel. Today is bold with a serial-red underline, the chosen day is inked navy, days of the next and previous months are ink-3. The time is a dropdown of quarter hours beside the date, on a 12-hour clock.
+- **Checkboxes and radios:** 20px, drawn in ink: a strong-hairline frame that fills navy with an off-white tick (checkbox) or takes a navy dot (radio).
+- **Colour pickers:** the browser's picker behind a framed flat swatch of the colour. Number fields have no spinners; the arrow keys still step them.
 
 ### Notices
 Error, warn and OK: a 1.5px border in the status colour on its soft fill, 3px corners, 0.875rem medium text. Errors say what failed and offer a "Try again" button.
@@ -314,9 +318,10 @@ Hairline-ruled. Headers are 0.8125rem uppercase ink-3, tracked 0.08em, over a 1.
 
 ### Navigation
 - **Top bar:** navy, 61px, brand at left, account and sign-out at right; the email hides under 640px.
-- **Rail (960px and up):** navy, full height, sticky. It opens with the event serial ("No. 0003") in seal gold mono over the event name, then four groups: Set up, Guests, Activities, Results. Each group label is uppercase with its zone's 18 by 6px strip. Tabs are 44px, an icon (Lucide, 18px) plus 1rem medium text in pale blue-grey; hover brightens to white on a faint white wash.
-- **Current tab:** filled in its zone colour with bold text, and a 4px edge on its left like a note's seal: gold, or off-white in the gold Set up zone.
-- **Phones:** the same tabs in one scrolling navy row under the head, filled the same way without the edge.
+- **Rail (960px and up):** navy, full height, sticky. It opens with the event serial ("No. 0003") in seal gold mono over the event name, then four zones: Set up, Guests, Activities, Results. Each zone heading is uppercase with its zone's 18 by 6px strip and a chevron, and folds its pages open and shut; the zone you're in starts open. The pages hang off a branched tree: a trunk drops from the strip and a curved branch reaches each row, in a solid rail-line grey. Tabs are 44px, an icon (Lucide, 18px) plus 1rem medium text in pale blue-grey; hover brightens to white on a faint white wash.
+- **Current tab:** filled in its zone colour with bold text, and an off-white line drawn down the trunk and along its branch to it.
+- **Folded rail:** icons only, no headings or branches, every page shown.
+- **Phones:** the same tabs in one scrolling navy row under the head, filled the same way.
 
 ### Page head band
 The deeper band of paper with the guilloche rosette at right, a back link, the event name at display size, date, venue and status, and the event's action buttons. The 6px rule along its bottom takes the current zone colour.

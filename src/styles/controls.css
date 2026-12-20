@@ -133,10 +133,99 @@
 }
 
 .check input {
+  margin: 2px 0 0;
+}
+
+/*
+ * Checkboxes and radios drawn in the note's ink. They stay the real inputs, so labels,
+ * the keyboard and screen readers work as before; only the drawing is ours.
+ */
+input[type='checkbox'],
+input[type='radio'] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
   width: 20px;
   height: 20px;
-  margin: 2px 0 0;
-  accent-color: var(--accent);
+  margin: 0;
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper-0);
+  cursor: pointer;
+  transition:
+    background-color 150ms var(--ease-out),
+    border-color 150ms var(--ease-out);
+}
+
+input[type='checkbox'] {
+  border-radius: var(--r-sm);
+}
+
+input[type='radio'] {
+  border-radius: 50%;
+}
+
+input[type='checkbox']::before,
+input[type='radio']::before {
+  content: '';
+  transform: scale(0);
+  transition: transform 150ms var(--ease-out);
+}
+
+input[type='checkbox']::before {
+  width: 12px;
+  height: 12px;
+  background: var(--on-accent);
+  clip-path: polygon(12% 48%, 0 62%, 40% 100%, 100% 18%, 86% 4%, 40% 72%);
+}
+
+input[type='radio']::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+input[type='checkbox']:hover,
+input[type='radio']:hover {
+  border-color: var(--ink-3);
+}
+
+input[type='checkbox']:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+input[type='radio']:checked {
+  border-color: var(--accent);
+}
+
+input[type='checkbox']:checked::before,
+input[type='radio']:checked::before {
+  transform: scale(1);
+}
+
+input[type='checkbox']:disabled,
+input[type='radio']:disabled {
+  border-color: var(--line);
+  background: var(--paper-1);
+  cursor: not-allowed;
+}
+
+input[type='checkbox']:checked:disabled {
+  background: var(--line-strong);
+}
+
+/* Numbers are typed, or stepped with the arrow keys; the browser's tiny spinners go. */
+.input[type='number'] {
+  font-variant-numeric: tabular-nums;
+  appearance: textfield;
+}
+
+.input[type='number']::-webkit-inner-spin-button,
+.input[type='number']::-webkit-outer-spin-button {
+  appearance: none;
+  margin: 0;
 }
 
 .notice {
