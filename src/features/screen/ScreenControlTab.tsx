@@ -22,6 +22,7 @@ import { PrizesTab } from '../prizes/PrizesTab';
 import { QuestionsTab } from '../questions/QuestionsTab';
 import { QuizzesTab } from '../quiz/QuizzesTab';
 import { ToolsTab } from '../tools/ToolsTab';
+import { ScreenPreview } from './ScreenPreview';
 import { ScreenTally } from './ScreenTally';
 import './ScreenControlTab.css';
 
@@ -111,15 +112,18 @@ export function ScreenControlTab() {
   return (
     <div className="screen-control">
       <div className="screen-control__main">
-        <div className="screen-control__now">
-          <p className="screen-control__current">
-            <span className="screen-control__on">On screen</span>
-            {current ? current.label : 'Arrivals'}
-          </p>
-          <a className="btn btn--primary" href={`/admin/e/${event.id}/screen`} target="_blank" rel="noreferrer">
-            <Monitor size={18} aria-hidden="true" />
-            Open main screen
-          </a>
+        <div className="screen-control__desk">
+          <ScreenPreview eventId={event.id} />
+          <div className="screen-control__now">
+            <p className="screen-control__on">On screen now</p>
+            <p key={current?.key ?? 'welcome'} className="screen-control__current scene-enter">
+              {current ? current.label : 'Arrivals'}
+            </p>
+            <a className="btn" href={`/admin/e/${event.id}/screen`} target="_blank" rel="noreferrer">
+              <Monitor size={18} aria-hidden="true" />
+              Open main screen
+            </a>
+          </div>
         </div>
         <div className="screen-control__activities" role="group" aria-label="Controls">
           <SlideMark className="screen-control__mark" selector=".screen-control__activity--on" activeKey={activity} />
