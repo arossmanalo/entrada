@@ -4,6 +4,7 @@ import { errorMessage } from '../../api/errors';
 import { selfCheckIn, type SelfCheckInResult } from '../../api/public';
 import { cleanName } from '../../lib/names/normalize';
 import { useSession } from '../auth/session';
+import { ArrivedMark } from './ArrivedMark';
 import { PublicMessage, PublicShell } from './PublicShell';
 import { rememberedTicket, rememberTicket } from './rememberedTicket';
 import { usePublicEvent } from './usePublicEvent';
@@ -62,9 +63,10 @@ export function CheckInPage() {
   if (result) {
     return (
       <PublicShell event={current}>
-        <section className="public__panel" aria-live="polite">
+        <section className={`public__panel${result.ticketToken ? ' public__panel--arrived' : ''}`} aria-live="polite">
           {result.ticketToken ? (
             <>
+              <ArrivedMark />
               <h2>Welcome, {result.firstName}!</h2>
               <p>You’re checked in and entered in the raffle. Keep an eye on the big screen.</p>
               <Link className="ev-btn" to={`/e/${slug}/me`}>
@@ -138,7 +140,11 @@ function HostCheckIn({ slug }: { slug: string }) {
   if (result) {
     const { name, checkIn } = result;
     return (
-      <section className="public__panel" aria-live="polite">
+      <section
+        className={`public__panel${checkIn.alreadyCheckedIn ? '' : ' public__panel--arrived'}`}
+        aria-live="polite"
+      >
+        {checkIn.alreadyCheckedIn ? null : <ArrivedMark />}
         <h2>{checkIn.alreadyCheckedIn ? `${name} was already checked in` : `${name} is checked in`}</h2>
         <p>{checkIn.alreadyCheckedIn ? 'Nothing changed.' : 'They’re on the attendance list and in the raffle.'}</p>
         <button className="ev-btn" type="button" onClick={() => setResult(null)}>
