@@ -1705,6 +1705,7 @@ end $$;
 reset role;
 
 do $$ begin perform set_config('request.jwt.claim.sub', '', false); end $$;
+delete from realtime.sent;
 set role anon;
 do $$
 declare
@@ -1760,6 +1761,12 @@ begin
   end;
 end $$;
 reset role;
+
+do $$ begin
+  if not exists (select 1 from realtime.sent where topic = 'wall:trivia-night' and event = 'trivia') then
+    raise exception 'FAIL: a press did not reach the main screen';
+  end if;
+end $$;
 
 -- Opened again for the others; the host then changes a verdict and moves on.
 set role authenticated;
