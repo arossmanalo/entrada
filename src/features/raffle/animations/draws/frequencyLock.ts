@@ -2,7 +2,7 @@ import { CylinderGeometry, InstancedMesh, Matrix4, Quaternion, Vector3 } from 't
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { castOf } from '../room/cast';
 import { at, beats, easeInOut, lerp, overshoot, range, shuffled, smooth, span } from '../room/motion';
-import type { DrawBuilder } from '../room/room';
+import { resultHeight, type DrawBuilder } from '../room/room';
 
 const STATIONS = 8;
 const BARS = 79;
@@ -10,6 +10,8 @@ const WIDE = 9;
 const FINALE = 2.4;
 const TRAVEL = 0.7;
 const LOW = 0.05;
+const SIGN = { width: 4.7, height: 1.62, depth: 0.1, round: 0.035 };
+const FORWARD = 2.8;
 
 /** A needle tunes along a row of gold bars; names it leaves fall silent, until one resonates. */
 export const frequencyLock: DrawBuilder = (room, draw) => {
@@ -36,6 +38,16 @@ export const frequencyLock: DrawBuilder = (room, draw) => {
       front: surfaces.face(name, size.width, size.height, { finish: 'ivory', margin: 0.075, detail: index === cast.winner ? 900 : 500 }),
     }),
   );
+  // The winner's plate turns over into a black one, wide enough to fill the stage.
+  const sign = room.slab(SIGN, {
+    edge: surfaces.gold,
+    front: surfaces.face(draw.winner, SIGN.width, SIGN.height, {
+      finish: 'lacquer',
+      margin: 0.24,
+      keyline: 0.08,
+      detail: 400,
+    }),
+  });
   const needle = room.group();
   const blade = room.slab({ width: 0.05, height: 3.7, depth: 0.05, round: 0.02 }, { edge: surfaces.ivory, front: surfaces.ivory, parent: needle });
   blade.position.y = 1.85;
@@ -73,8 +85,10 @@ export const frequencyLock: DrawBuilder = (room, draw) => {
     const tuned = smooth(span(time, arrive(hop) - 0.15, arrive(hop) + 0.25));
     const alone = easeInOut(span(time, end + 0.1, end + 1.15), 2.5);
     const swell = smooth(span(time, end - 1, end + 0.3));
+    const chime = overshoot(span(time, end + 0.45, end + 1.35), 0.8);
     needle.position.x = x;
     needle.position.y = -alone * 5;
+    needle.visible = alone < 1;
     needle.rotation.z = (to - from) * -0.035 * Math.sin(move * Math.PI);
 
     const loud = cast.names.map((_, station) => 1 - easeInOut(span(time, at(quietAt, station), at(quietAt, station) + 0.55), 2));
@@ -91,7 +105,10 @@ export const frequencyLock: DrawBuilder = (room, draw) => {
     range(BARS).forEach((index) => {
       const across = (index / (BARS - 1) - 0.5) * WIDE;
       const rise = smooth(span(time, -0.3 + Math.abs(across) * 0.05, 0.6 + Math.abs(across) * 0.05));
-      const height = Math.max(0.02, heightAt(across) * rise * (1 - 0.75 * alone));
+      // At the end the whole row strikes up behind the name, tallest in the middle.
+      const beat = 0.5 + 0.32 * Math.sin(across * 3.1 + time * 5.3) + 0.18 * Math.sin(across * 7.3 - time * 8.1);
+      const chorus = (1.15 + 1.75 * Math.cos((across / WIDE) * Math.PI * 0.8)) * (0.72 + 0.42 * beat);
+      const height = Math.max(0.02, lerp(heightAt(across) * rise, chorus, chime));
       bars.setMatrixAt(index, matrix.compose(place.set(across, 0.12 + height / 2, 0), upright, stretch.set(1, height, 1)));
     });
     bars.instanceMatrix.needsUpdate = true;
@@ -108,8 +125,17 @@ export const frequencyLock: DrawBuilder = (room, draw) => {
       if (level < 1) plate.position.y -= (1 - level) * 1.4;
       plate.visible = level > 0.02;
       if (station !== cast.winner) return;
-      plate.position.set(lerp(plate.position.x, 0, alone), lerp(plate.position.y, 1.45, alone), lerp(plate.position.z, 3, alone));
-      plate.scale.setScalar(lerp(plate.scale.x, Math.min(5.9 / size.width, 2.3 / size.height), alone));
+      const y = lerp(plate.position.y, resultHeight(FORWARD) - 0.1, alone);
+      const large = SIGN.height / size.height;
+      const turn = alone * Math.PI;
+      plate.position.set(lerp(plate.position.x, 0, alone), y, lerp(plate.position.z, FORWARD, alone));
+      plate.scale.setScalar(lerp(plate.scale.x, large, alone));
+      plate.rotation.y = turn;
+      plate.visible = alone < 0.5;
+      sign.visible = alone >= 0.5;
+      sign.position.copy(plate.position);
+      sign.scale.setScalar(plate.scale.x / large);
+      sign.rotation.y = turn - Math.PI;
     });
   };
 };

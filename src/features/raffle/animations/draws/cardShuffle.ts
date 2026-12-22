@@ -6,6 +6,8 @@ import { drawSunburst } from '../room/artwork';
 const FINALE = 2.4;
 const CARD = { width: 1.62, height: 2.3 };
 const TURN = 0.6;
+const FAN = 8;
+const LARGE = 1.25;
 
 /** Cards show their names, turn over, change places faster and faster, then turn back one by one. */
 export const cardShuffle: DrawBuilder = (room, draw) => {
@@ -39,6 +41,14 @@ export const cardShuffle: DrawBuilder = (room, draw) => {
     return holder;
   });
 
+  // At the end the rest of the pack opens out behind the winner's card like a hand of cards.
+  const hand = range(FAN).map((index) => {
+    const pivot = room.group(table);
+    const card = room.slab({ ...CARD, depth: 0.02, round: 0.009 }, { edge: surfaces.gold, front: back, parent: pivot });
+    card.position.y = CARD.height * 0.62;
+    return { pivot, share: (index / (FAN - 1)) * 2 - 1 };
+  });
+
   const end = seconds - FINALE;
   const shown = Math.min(1.5, seconds * 0.12);
   const start = shown + TURN + 0.15;
@@ -67,6 +77,15 @@ export const cardShuffle: DrawBuilder = (room, draw) => {
     const share = shuffling < 0 || step === -1 ? 0 : easeInOut(span(shuffling, opens, at(ends, step)), 1.9);
     const alone = easeInOut(span(time, end, end + 1), 2.5);
 
+    const open = overshoot(span(time, end + 0.8, end + 1.6), 0.7);
+    hand.forEach(({ pivot, share: side }, index) => {
+      pivot.visible = open > 0.001;
+      // Both halves pass behind the winner, the outermost cards furthest back.
+      pivot.position.set(0, 0.29 - CARD.height * 0.62 * LARGE, 4.2 - Math.abs(side) * 0.3 - index * 0.004);
+      pivot.rotation.z = -side * 1.12 * open;
+      pivot.scale.setScalar(LARGE * 0.98);
+    });
+
     cards.forEach((card, index) => {
       const slot = at(order ? order.slots : settled, index);
       const enter = overshoot(span(time, -0.4 + index * 0.05, 0.4 + index * 0.05), 0.9);
@@ -89,7 +108,8 @@ export const cardShuffle: DrawBuilder = (room, draw) => {
       card.position.set(x, y, z + Math.sin(up * Math.PI) * 0.9);
       if (index === cast.winner) {
         // Until it's the only one left, nothing here may set it apart from the others.
-        card.position.set(lerp(x, 0, alone), lerp(y, 0.02, alone) + Math.sin(alone * Math.PI) * 0.15, lerp(z, 4.3, alone));
+        card.position.set(lerp(x, 0, alone), lerp(y, 0.29, alone) + Math.sin(alone * Math.PI) * 0.15, lerp(z, 4.3, alone));
+        card.scale.setScalar(lerp(scale, LARGE, alone));
         // While the others turn over, the one left trembles a little.
         const wait = smooth(span(time, end - 1.6, end)) * (1 - alone);
         card.rotation.z += Math.sin(time * 26) * 0.012 * wait;
@@ -99,7 +119,7 @@ export const cardShuffle: DrawBuilder = (room, draw) => {
       const leave = easeOut(span(time, turnsAt + TURN + 0.25, turnsAt + TURN + 1), 2);
       card.position.y -= leave * 0.35;
       card.position.z -= leave * 1.4 + alone * 1.5;
-      card.position.y -= easeInOut(alone, 2) * 4;
+      card.position.y -= easeInOut(alone, 2) * 7;
     });
   };
 };

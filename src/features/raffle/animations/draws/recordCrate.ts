@@ -164,9 +164,9 @@ export const recordCrate: DrawBuilder = (room, draw) => {
     record.scale.setScalar(SCALE);
     record.position.set(lerp(-0.9, 1.05, slide), (0.15 + SLEEVE / 2) * SCALE, 0.4 + 1.6 * SCALE);
     for (const part of box) part.position.z = at(homes, box.indexOf(part)) - rise * AWAY;
-    record.rotation.z = -slide * 2.4;
+    record.rotation.z = -time * 1.6;
     const closer = easeInOut(span(time, end * 0.5, end), 2) * (1 - rise);
-    room.camera.position.set(0, lerp(2.5, lerp(2.15, 1.7, rise), Math.max(closer, rise)), lerp(8.6, 8.2, closer) + rise * 0.8);
-    room.camera.lookAt(0, lerp(1.5, 1.6, rise), 0);
+    room.camera.position.set(0, lerp(2.5, lerp(2.15, 1.7, rise), Math.max(closer, rise)), lerp(8.6, 8.2, closer));
+    room.camera.lookAt(0, lerp(1.5, 1.38, rise), 0);
   };
 };

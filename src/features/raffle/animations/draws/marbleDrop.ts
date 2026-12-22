@@ -1,6 +1,6 @@
 import { CylinderGeometry, InstancedMesh, Matrix4, Quaternion, SphereGeometry, Vector3 } from 'three';
 import { castOf } from '../room/cast';
-import { at, beats, easeInOut, easeOut, lerp, overshoot, range, span } from '../room/motion';
+import { at, beats, easeIn, easeInOut, lerp, overshoot, range, span } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
 
 const SLOTS = 7;
@@ -8,7 +8,8 @@ const ACROSS = 1.24;
 const DOWN = 0.98;
 const BALL = 0.23;
 const PEG = 0.075;
-const FINALE = 2.3;
+const FINALE = 2.4;
+const LARGE = 2.25;
 /** The room reads the names first, then the camera climbs to the marble. */
 const LOOK = 1.1;
 const CLIMB = 1;
@@ -42,11 +43,11 @@ export const marbleDrop: DrawBuilder = (room, draw) => {
   }
 
   const slotX = (index: number) => (index - (slots - 1) / 2) * ACROSS;
+  const size = { width: ACROSS - 0.14, height: 0.86, depth: 0.1, round: 0.03 };
   const plates = cast.names.map((name, index) => {
-    const size = { width: ACROSS - 0.14, height: 0.86, depth: 0.1, round: 0.03 };
     const plate = room.slab(size, {
       edge: surfaces.gold,
-      front: surfaces.face(name, size.width, size.height, { finish: 'ivory', margin: 0.07, maxLines: 3, detail: 520 }),
+      front: surfaces.face(name, size.width, size.height, { finish: 'ivory', margin: 0.07, maxLines: 3, detail: index === cast.winner ? 1100 : 520 }),
       parent: board,
     });
     plate.position.set(slotX(index), -0.62, 0.02);
@@ -148,18 +149,29 @@ export const marbleDrop: DrawBuilder = (room, draw) => {
     const climb = easeInOut(span(time, LOOK, start), 3);
     const watched = falls < 0 ? lerp(lowest, follow, climb) : follow;
     const end = easeInOut(span(time, start + falling - 0.2, start + falling + 0.9), 2.6);
-    board.position.y = 0.95 - lerp(watched, 0.55, end);
-    board.position.x = lerp(0, -slotX(cast.winner) * 0.5, end);
+    board.position.y = 0.95 - lerp(watched, 0.1, end);
     board.position.z = lerp(0, 0.6, end);
     board.rotation.x = lerp(-0.08, 0, end);
 
     const won = span(time, start + falling + 0.35, start + falling + 1.15);
-    const rise = easeOut(won, 3);
+    const rise = easeInOut(won, 2.2);
+    const large = lerp(1, LARGE, overshoot(won, 0.7));
+    // The winning slot's name comes up under the marble and carries it to the front.
     winner.position.set(
-      lerp(slotX(cast.winner), -board.position.x, rise),
-      lerp(-0.62, 0.9 - board.position.y, rise),
+      lerp(slotX(cast.winner), 0, rise),
+      lerp(-0.62, 1.36 - board.position.y, rise),
       lerp(0.02, 2.4, rise),
     );
-    winner.scale.setScalar(won > 0 ? lerp(1, 3.5, overshoot(won, 0.7)) : 1);
+    winner.scale.setScalar(large);
+    if (won > 0) {
+      const top = winner.position.y + (size.height / 2) * large + BALL * lerp(1, 1.25, rise);
+      ball.position.set(winner.position.x, Math.max(ball.position.y, top), winner.position.z);
+      ball.scale.setScalar(lerp(1, 1.25, rise));
+    } else ball.scale.setScalar(1);
+    plates.forEach((plate, slot) => {
+      if (slot === cast.winner) return;
+      plate.position.y = -0.62 - 3 * easeIn(won, 2);
+      plate.visible = won < 1;
+    });
   };
 };

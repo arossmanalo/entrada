@@ -12,7 +12,6 @@ import { teamNameSize } from '../../lib/teamNameSize';
 import { formatDuration } from '../../lib/time';
 import { resolveAnimation, SHUFFLE } from '../../lib/raffle/animationChoice';
 import { RevealPlayer } from '../raffle/RevealPlayer';
-import { WinnerCard } from '../raffle/WinnerCard';
 import { createStageSound, type StageSound } from '../raffle/sound';
 import { FitText } from '../stage/FitText';
 import { useRayCountdown, useStageLight } from '../stage/stageLight';
@@ -101,22 +100,17 @@ function TeamsWall({ extra }: { extra: Extract<WallExtra, { mode: 'teams' }> }) 
   );
 }
 
-/** Plays once per pick (the parent keys it by the pick time), then shows the name. */
+/** Plays once per pick (the parent keys it by the pick time) and stays up with the name. */
 function PickReveal({ extra }: { extra: Extract<WallExtra, { mode: 'pick' }> }) {
   const [animation] = useState(() => resolveAnimation(SHUFFLE, null, Math.random));
-  const [done, setDone] = useState(false);
   return (
     <section className="scene scene--centre" aria-live="polite">
-      {done ? (
-        <WinnerCard name={extra.fullName} groupLabel={null} prizeName={extra.label ?? 'You’re up'} status="won" celebrate />
-      ) : (
-        <RevealPlayer
-          animation={animation}
-          winner={extra.fullName}
-          names={extra.sampleNames}
-          onDone={() => setDone(true)}
-        />
-      )}
+      <RevealPlayer
+        animation={animation}
+        winner={extra.fullName}
+        names={extra.sampleNames}
+        prizeName={extra.label ?? 'You’re up'}
+      />
     </section>
   );
 }

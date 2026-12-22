@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { beats, coast, easeInOut, easeOut, seededRandom, shuffled, span, stepper } from './motion';
+import {
+  REST_SECONDS,
+  beats,
+  coast,
+  easeInOut,
+  easeOut,
+  seededRandom,
+  settled,
+  shuffled,
+  span,
+  stepper,
+} from './motion';
 
 describe('beats', () => {
   it('fills the whole time and slows down by the ratio asked for', () => {
@@ -78,5 +89,15 @@ describe('coast', () => {
       return atSpeed * (1 - share(length - 5));
     };
     expect(wayLeft(57)).toBeCloseTo(wayLeft(12));
+  });
+});
+
+describe('settled', () => {
+  it('keeps time until the end, then slows to a stop without a jump', () => {
+    expect(settled(4, 12)).toBe(4);
+    expect(settled(12.01, 12)).toBeCloseTo(12.01, 4);
+    const nearRest = 12 + REST_SECONDS - 0.01;
+    expect(settled(nearRest + 0.01, 12) - settled(nearRest, 12)).toBeLessThan(0.001);
+    expect(settled(500, 12)).toBe(settled(12 + REST_SECONDS, 12));
   });
 });

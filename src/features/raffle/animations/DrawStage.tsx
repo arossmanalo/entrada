@@ -3,6 +3,7 @@ import { useLatest } from '../../../hooks/useLatest';
 import type { AnimationId } from '../../../lib/raffle/animationChoice';
 import type { LinearRgb } from '../../../lib/theme/metal';
 import { StageMetalContext } from '../../stage/stageLight';
+import { REST_SECONDS, settled } from './room/motion';
 
 /** Waiting longer than this for a font would hold up the show; the fallback letters do. */
 const FONT_WAIT_MS = 1500;
@@ -32,7 +33,10 @@ async function lettering(): Promise<void> {
   await Promise.race([font, new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS))]);
 }
 
-/** Plays one 3D draw over the stage. It gets everything ready first, then waits for its cue. */
+/**
+ * Plays one 3D draw over the stage. It gets everything ready first, then waits for its cue. The
+ * last picture comes to rest and stays up for as long as this is mounted.
+ */
 export function DrawStage(props: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const latest = useLatest(props);
@@ -57,7 +61,12 @@ export function DrawStage(props: Props) {
       let sharpness = 0;
       let judged = 0;
       let judgedFrom = 0;
-      const fit = () => theatre.resize(host.clientWidth, host.clientHeight, SHARPNESS_STEPS[sharpness] ?? 1);
+      // At rest nothing moves again, so the picture only needs painting anew when it is resized.
+      let atRest = false;
+      const fit = () => {
+        theatre.resize(host.clientWidth, host.clientHeight, SHARPNESS_STEPS[sharpness] ?? 1);
+        if (atRest) theatre.at(settled(Infinity, seconds));
+      };
       const observer = new ResizeObserver(fit);
       const lost = () => latest.current.onFail();
       canvas.addEventListener('webglcontextlost', lost);
@@ -74,11 +83,13 @@ export function DrawStage(props: Props) {
       latest.current.onReady();
 
       const step = (now: number) => {
-        frame = requestAnimationFrame(step);
         const { startedAt } = latest.current;
+        const time = startedAt === null ? 0 : Math.max(0, (now - startedAt) / 1000);
+        atRest = time >= seconds + REST_SECONDS;
+        if (!atRest) frame = requestAnimationFrame(step);
         if (startedAt === null) return;
         host.dataset.playing = '';
-        theatre.at(Math.min(Math.max(0, (now - startedAt) / 1000), seconds));
+        theatre.at(settled(time, seconds));
         judged += 1;
         if (judged === 1) judgedFrom = now;
         if (judged <= FRAMES_TO_JUDGE) return;

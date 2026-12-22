@@ -14,6 +14,7 @@ import {
 } from 'three';
 import { easeInOut, easeOut, lerp, overshoot, range, smooth, span, stepper } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
+import { writeWords } from '../room/surfaces';
 
 const DRUM = 1.36;
 const LONG = 4.4;
@@ -169,8 +170,25 @@ export const raffleDrum: DrawBuilder = (room, draw) => {
     }
   });
 
+  // One golden ticket among all the paper ones.
   const size = { width: 4.6, height: 2.1 };
-  const face = surfaces.face(draw.winner, size.width, size.height, { finish: 'ivory', margin: 0.42, keyline: 0.16, detail: 340 });
+  const face = surfaces.face('', size.width, size.height, {
+    finish: 'gold',
+    detail: 340,
+    decorate: (pen) => {
+      // A stub at each end, along a line of perforations.
+      pen.lineWidth = 0.028;
+      pen.setLineDash([0.07, 0.07]);
+      for (const side of [-1, 1]) {
+        pen.beginPath();
+        pen.moveTo(side * (size.width / 2 - 0.52), -size.height / 2 + 0.1);
+        pen.lineTo(side * (size.width / 2 - 0.52), size.height / 2 - 0.1);
+        pen.stroke();
+      }
+      pen.setLineDash([]);
+      writeWords(pen, draw.winner, size.width - 1.36, size.height - 0.8);
+    },
+  });
   const winner = room.add(ticketGeometry(size.width, size.height), [face, surfaces.brushed]);
   const matrix = new Matrix4();
   const place = new Vector3();
@@ -197,10 +215,10 @@ export const raffleDrum: DrawBuilder = (room, draw) => {
     const out = easeOut(flight, 2.6);
     winner.position.set(
       0.5 * Math.sin(flight * Math.PI),
-      lerp(HEIGHT - 0.7, 1.22, out) + 1.25 * Math.sin(flight * Math.PI) * (1 - flight * 0.4),
+      lerp(HEIGHT - 0.7, 1.86, out) + 1.25 * Math.sin(flight * Math.PI) * (1 - flight * 0.4),
       lerp(0.6, 4.2, out),
     );
-    winner.scale.setScalar(lerp(0.12, 1, overshoot(flight, 0.6)));
+    winner.scale.setScalar(lerp(0.12, 0.82, overshoot(flight, 0.6)));
     winner.rotation.set((1 - out) * 7.5, (1 - out) * -5, (1 - out) * 1.2);
     const closer = easeInOut(span(time, end - 1, end + 1.2), 2.2);
     room.dim(lerp(1, 0.92, closer));

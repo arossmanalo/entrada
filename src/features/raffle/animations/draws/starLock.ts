@@ -1,10 +1,12 @@
 import { CylinderGeometry, ExtrudeGeometry, Quaternion, Shape, TorusGeometry, Vector3 } from 'three';
 import { castOf } from '../room/cast';
 import { at, beats, easeInOut, easeOut, lerp, overshoot, range, shuffled, span } from '../room/motion';
-import type { DrawBuilder } from '../room/room';
+import { resultHeight, type DrawBuilder } from '../room/room';
 
 const FINALE = 2.4;
 const TRAVEL = 0.62;
+/** The winner's star at the end, from its middle to a long point. */
+const GREAT_STAR = 1.95;
 
 /** A star with four long points and four short ones. */
 function starShape(size: number): Shape {
@@ -65,7 +67,8 @@ export const starLock: DrawBuilder = (room, draw) => {
     room.slab(size, {
       edge: surfaces.gold,
       front: surfaces.face(name, size.width, size.height, {
-        finish: 'ivory',
+        finish: order === stops ? 'lacquer' : 'ivory',
+        keyline: order === stops ? 0.05 : undefined,
         margin: 0.13,
         detail: order === stops ? 560 : 330,
       }),
@@ -110,8 +113,8 @@ export const starLock: DrawBuilder = (room, draw) => {
     sight.position.z = 0.75 + Math.sin(move * Math.PI) * 0.6;
     const settle = order === stops ? easeOut(span(time, at(arrivals, order), end)) : 0;
     const hold = overshoot(span(time, at(arrivals, order) - 0.1, at(arrivals, order) + 0.35), 2);
-    sight.position.lerp(along.set(0, 1, 0.9), alone);
-    sight.scale.setScalar(lerp(1.35, 1, hold) * lerp(1, 0.72, settle) * (1 + 7 * alone));
+    sight.position.lerp(along.set(0, resultHeight(0), -0.3), alone);
+    sight.scale.setScalar(lerp(1.35, 1, hold) * lerp(1, 0.72, settle) * (1 + 2.9 * alone));
     sight.rotation.z = time * 0.35;
     inner.rotation.z = -time * (1.3 + settle * 5);
 
@@ -128,13 +131,14 @@ export const starLock: DrawBuilder = (room, draw) => {
       if (index === cast.winner) {
         const flash = Math.sin(span(time, end, end + 0.8) * Math.PI);
         scale *= 1 + flash * 0.9;
-        holder.position.lerp(spot.set(0, 1.0, 0.4), alone);
-        scale *= 1 - alone * 0.98;
+        holder.position.lerp(spot.set(0, resultHeight(0.4), 0.4), alone);
+        scale = lerp(scale, GREAT_STAR, alone);
+        star.rotation.z = lerp(star.rotation.z, Math.PI, alone);
+        star.rotation.y *= 1 - alone * 0.8;
       } else {
-        const push = alone * 1.4;
+        const push = alone * 0.35;
         holder.position.x *= 1 + push;
         holder.position.y = 0.95 + (holder.position.y - 0.95) * (1 + push);
-        scale *= 1 - alone * 0.5;
       }
       holder.scale.setScalar(Math.max(0.0001, scale));
     });
@@ -149,8 +153,8 @@ export const starLock: DrawBuilder = (room, draw) => {
       const x = Math.min(3.7, Math.max(-3.7, home.x));
       plate.visible = show > 0 && hide < 1;
       plate.position.set(x, holder.position.y + below * lerp(0.7, 1, show), 1.1);
-      if (isLast) plate.position.set(lerp(x, 0, alone), lerp(home.y + below, 0.92, alone), lerp(1.1, 3, alone));
-      plate.scale.setScalar(Math.max(0.001, show * (1 - hide)) * (isLast ? lerp(1, 2.25, alone) : 1));
+      if (isLast) plate.position.set(lerp(x, 0, alone), lerp(home.y + below, resultHeight(3), alone), lerp(1.1, 3, alone));
+      plate.scale.setScalar(Math.max(0.001, show * (1 - hide)) * (isLast ? lerp(1, 1.7, alone) : 1));
       plate.rotation.set((1 - show) * 1.2 + hide * -0.9, 0, 0);
     });
 

@@ -159,8 +159,8 @@ export const lottoBalls: DrawBuilder = (room, draw) => {
       const x = lerp(left.x, 0, Math.min(1, rise * 1.4));
       const y = lerp(HEIGHT + left.y, top + 0.35, rise);
       const z = lerp(left.z, 0, Math.min(1, rise * 1.4));
-      winner.body.position.set(x, lerp(y, 1.06, fly) + Math.sin(fly * Math.PI) * 0.35, lerp(z, 4.3, fly));
-      winner.body.scale.setScalar(lerp(1, 4.35, fly));
+      winner.body.position.set(x, lerp(y, 1.6, fly) + Math.sin(fly * Math.PI) * 0.35, lerp(z, 4.3, fly));
+      winner.body.scale.setScalar(lerp(1, 3.75, fly));
       // It lands showing its number, then rolls round to the name.
       const roll = easeInOut(span(time, end + 1.75, end + 2.45), 2.4);
       const spin = 1 - easeOut(span(time, end, end + 1.7), 2);

@@ -9,6 +9,7 @@ const GRAVITY = 9;
 const THICK = 0.09;
 const GAP = 0.1;
 const FINAL_FEW = 4;
+const HALO = 46;
 
 interface Break {
   heart: Vector2;
@@ -129,12 +130,33 @@ export const glassWall: DrawBuilder = (room, draw) => {
     return { holder, home, face, pane, pattern, cracks, seed: index, shards };
   });
 
+  // At the end what broke hangs in the air round the pane still standing.
+  const pieces = breaks.flatMap(({ shards }) => shards);
+  const halo = range(HALO).map((index) => {
+    const shard = room.add(at(pieces, (index * 7) % pieces.length).geometry, [surfaces.lacquer, surfaces.gold], wall);
+    const around = ((index + random() * 0.7) / HALO) * Math.PI * 2;
+    return { shard, around, out: 1.06 + random() * 0.42, size: 0.7 + random() * 0.9, turn: random() * 6 };
+  });
+
   const placeInFew = new Map(few.map((pane, order) => [pane, order]));
+  const largest = Math.min(6.3 / width, 2.5 / height);
   const large = 2.05 / Math.max(1, Math.max(width / 2.1, height / 1.1));
 
   return (time) => {
     const gather = easeInOut(span(time, fewAt + 0.5, fewAt + 1.5), 2.6);
     const alone = easeInOut(span(time, end + 0.1, end + 1.1), 2.6);
+    const hang = easeOut(span(time, end + 0.7, end + 1.7), 3);
+    halo.forEach(({ shard, around, out, size, turn }) => {
+      shard.visible = hang > 0;
+      const reach = lerp(0.3, 1, hang) * out;
+      shard.position.set(
+        Math.cos(around) * reach * ((width * largest) / 2 + 0.75),
+        0.85 + Math.sin(around) * reach * ((height * largest) / 2 + 0.7),
+        0.6 + Math.sin(turn) * 0.5,
+      );
+      shard.scale.setScalar(size * hang);
+      shard.rotation.set(Math.sin(time * 0.5 + turn) * 0.6, Math.cos(time * 0.4 + turn) * 0.7, turn + time * 0.1);
+    });
     panes.forEach((pane, index) => {
       const goes = exitOf.get(index) ?? Infinity;
       const { holder, home } = pane;
@@ -151,8 +173,8 @@ export const glassWall: DrawBuilder = (room, draw) => {
         holder.scale.setScalar(lerp(1, large, gather));
       }
       if (index === cast.winner) {
-        holder.position.lerp({ x: 0, y: 0.05, z: 1.2 }, alone);
-        holder.scale.setScalar(lerp(holder.scale.x, 7.2 / width, alone * 0.86));
+        holder.position.lerp({ x: 0, y: 0.85, z: 1.2 }, alone);
+        holder.scale.setScalar(lerp(holder.scale.x, largest, alone));
         pane.face.opacity = lerp(0.86, 1, alone);
       }
 

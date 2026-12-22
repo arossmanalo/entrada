@@ -2,6 +2,7 @@ import { CylinderGeometry, ExtrudeGeometry, Path, Shape, Vector3 } from 'three';
 import { exitTimes } from '../room/cast';
 import { at, easeIn, easeInOut, lerp, overshoot, range, seededRandom, span } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
+import { writeWords } from '../room/surfaces';
 
 const PUCK = 0.52;
 const STEP = 1 / 120;
@@ -9,6 +10,12 @@ const FINALE = 2.4;
 const RINGS = [3.75, 3.15, 2.55, 1.95, 1.4];
 const DEPTH = 0.26;
 const FULL = 14;
+/** The rings that open round the winner at the end, each from its inner edge to its outer. */
+const TARGET = [
+  { inner: 0.98, outer: 1.32 },
+  { inner: 1.4, outer: 1.74 },
+  { inner: 1.82, outer: 2.16 },
+];
 
 interface Puck {
   x: number;
@@ -162,15 +169,23 @@ export const shrinkingRing: DrawBuilder = (room, draw) => {
   const discs = names.map((name, index) => {
     const puck = room.group(arena);
     room.add(body, surfaces.gold, puck);
-    const top = surfaces.face(name, PUCK * 1.8, PUCK * 1.8, {
-      finish: index % 2 === 0 ? 'ivory' : 'lacquer',
-      margin: 0.13,
-      maxLines: 3,
+    const top = surfaces.face('', PUCK * 1.8, PUCK * 1.8, {
+      finish: (index + survivor) % 2 === 0 ? 'ivory' : 'lacquer',
+      decorate: (pen) => writeWords(pen, name, 0.8, 0.5, { maxLines: 3 }),
       detail: index === survivor ? 900 : 480,
     });
     const lid = room.add(cap, [surfaces.gold, top, surfaces.gold], puck);
     lid.position.y = 0.105;
     return puck;
+  });
+  // The floor's rings come back, standing, as the target the winner is the middle of.
+  const target = room.group();
+  target.position.set(0, 1.62, 4);
+  target.scale.setScalar(1.13);
+  const rings = TARGET.map(({ inner, outer }, index) => {
+    const ring = room.add(ringGeometry(outer, inner), index % 2 === 0 ? surfaces.lacquer : surfaces.brushed, target);
+    ring.rotation.x = Math.PI / 2;
+    return ring;
   });
   const middle = new Vector3();
 
@@ -185,6 +200,14 @@ export const shrinkingRing: DrawBuilder = (room, draw) => {
       floor.visible = since < 1.6;
     });
     const alone = easeInOut(span(time, end + 0.1, end + 1.25), 2.5);
+    rings.forEach((ring, index) => {
+      const opens = end + 0.75 + index * 0.16;
+      const open = overshoot(span(time, opens, opens + 0.6), 1);
+      ring.visible = open > 0;
+      ring.scale.setScalar(Math.max(0.001, open));
+      ring.position.z = -index * 0.16;
+      ring.rotation.z = (1 - open) * (index % 2 === 0 ? 1.5 : -1.5);
+    });
     discs.forEach((disc, index) => {
       const puck = at(bout.pucks, index);
       const enter = overshoot(span(time, -0.4 + index * 0.04, 0.4 + index * 0.04), 1.2);
@@ -193,10 +216,10 @@ export const shrinkingRing: DrawBuilder = (room, draw) => {
       disc.rotation.set(tumbling * 7 * Math.sign(puck.vz || 1), 0, -tumbling * 7 * Math.sign(puck.vx || 1));
       disc.visible = puck.y > -9;
       if (index !== survivor) return;
-      disc.position.lerp(middle.set(0, 1.12, 4.7), alone);
+      disc.position.lerp(middle.set(0, 1.77, 4.9), alone);
       disc.position.y += Math.sin(alone * Math.PI) * 0.4;
-      disc.rotation.set(alone * (Math.PI / 2 - 0.08), 0, 0);
-      disc.scale.setScalar(lerp(1, 2.35, alone));
+      disc.rotation.set(alone * (Math.PI / 2 - 0.03), 0, 0);
+      disc.scale.setScalar(lerp(1, 1.95, alone));
     });
     const near = easeInOut(span(time, end * 0.45, end), 2) * (1 - alone);
     room.camera.position.set(0, lerp(lerp(6.2, 5.2, near), 1.6, alone), lerp(lerp(7.4, 5.7, near), 9.6, alone));

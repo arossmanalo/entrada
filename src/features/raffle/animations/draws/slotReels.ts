@@ -1,11 +1,16 @@
 import {
   CylinderGeometry,
+  Euler,
   ExtrudeGeometry,
   Float32BufferAttribute,
+  InstancedMesh,
+  Matrix4,
   Path,
   PlaneGeometry,
+  Quaternion,
   Shape,
   SphereGeometry,
+  Vector3,
   type Material,
 } from 'three';
 import { at, coast, easeInOut, lerp, overshoot, range, span } from '../room/motion';
@@ -18,7 +23,10 @@ const ROUND = Math.PI * 2;
 const WORDS = 10;
 const ROW = (ROUND * REEL) / WORDS;
 const WINDOW = 2.3;
-const FINALE = 1.7;
+const FINALE = 2.2;
+const COINS = 90;
+const COIN_FROM = 1.6;
+const GRAVITY = 9;
 /** Turning faster than this, the words smear as they would to the eye. */
 const BLUR_SPEED = 3.4;
 
@@ -164,6 +172,41 @@ export const slotReels: DrawBuilder = (room, draw) => {
   room.add(new CylinderGeometry(0.055, 0.07, 1.5, 24), surfaces.gold, arm).position.set(0.16, 0.75, 0);
   room.add(new SphereGeometry(0.21, 40, 30), surfaces.ivory, arm).position.set(0.16, 1.6, 0);
 
+  // At the end two shutters leave only the winning line in the window, and the machine pays out.
+  const shutter = WINDOW / 2 - ROW * 0.54;
+  const shutters = [-1, 1].map((side) => {
+    const blind = room.group(machine);
+    blind.position.set(0, (side * WINDOW) / 2, 0.08);
+    const leaf = room.slab(
+      { width: width + 0.1, height: shutter, depth: 0.06, round: 0.02 },
+      { edge: surfaces.gold, front: surfaces.lacquer, parent: blind },
+    );
+    leaf.position.y = (-side * shutter) / 2;
+    return blind;
+  });
+  const coins = new InstancedMesh(new CylinderGeometry(0.15, 0.15, 0.035, 32), surfaces.gold, COINS);
+  coins.castShadow = true;
+  coins.frustumCulled = false;
+  room.scene.add(coins);
+  const tossed = range(COINS).map(() => {
+    const side = random() < 0.5 ? -1 : 1;
+    return {
+      wait: random() * 0.9,
+      x: side * random() * 1.4,
+      z: -1.9 - random() * 0.5,
+      across: side * (0.5 + random() * 3.2),
+      up: 4.4 + random() * 3,
+      towards: random() * 1.6,
+      spin: 5 + random() * 9,
+    };
+  });
+  const matrix = new Matrix4();
+  const place = new Vector3();
+  const turned = new Quaternion();
+  const lean = new Euler();
+  const whole = new Vector3(1, 1, 1);
+  const gone = new Vector3(0, 0, 0);
+
   const start = 0.75;
   const end = seconds - FINALE;
   const stops = reels.map((_, order) =>
@@ -198,9 +241,30 @@ export const slotReels: DrawBuilder = (room, draw) => {
     arm.rotation.x = pull * 1.5;
     const jolt = Math.max(0, ...stops.map((stop) => (time > stop ? Math.exp(-(time - stop) * 10) : 0)));
     machine.position.y = 1.62 - jolt * 0.03;
+    const paid = end + 0.35;
+    const close = easeInOut(span(time, paid, paid + 0.6), 2);
+    for (const blind of shutters) blind.scale.y = Math.max(0.001, close);
+    tossed.forEach((coin, index) => {
+      const since = Math.max(0, time - paid - coin.wait);
+      // Up from behind the machine, down to the floor, and flat once it lands.
+      const lands = (coin.up + Math.sqrt(coin.up ** 2 + 2 * GRAVITY * COIN_FROM)) / GRAVITY;
+      const flying = Math.min(since, lands);
+      place.set(
+        coin.x + coin.across * flying,
+        COIN_FROM + coin.up * flying - (GRAVITY / 2) * flying ** 2 + 0.03,
+        coin.z + coin.towards * flying,
+      );
+      const tumble = coin.spin * (lands - flying);
+      turned.setFromEuler(lean.set(tumble, 0, tumble * 0.6));
+      coins.setMatrixAt(index, matrix.compose(place, turned, since > 0 ? whole : gone));
+    });
+    coins.instanceMatrix.needsUpdate = true;
+
     const closer = easeInOut(span(time, end - Math.min(4, end * 0.35), end + 0.4), 2.2);
+    const result = easeInOut(span(time, end + 0.2, end + 1.3), 2.2);
     room.camera.position.set(0, lerp(1.35, 1.5, closer), lerp(9.6, width > 7 ? 9 : 7.8, closer));
-    room.camera.lookAt(0, lerp(0.95, 1.55, closer), 0);
+    // Looking lower lifts the machine clear of the prize's name.
+    room.camera.lookAt(0, lerp(lerp(0.95, 1.55, closer), 0.78, result), 0);
     const cheer = span(time, end, end + 0.9);
     room.dim(1 + 0.35 * Math.sin(cheer * Math.PI));
   };

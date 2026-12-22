@@ -1,5 +1,5 @@
 import { CatmullRomCurve3, CylinderGeometry, SphereGeometry, TorusGeometry, TubeGeometry, Vector3 } from 'three';
-import { at, clamp01, easeIn, easeInOut, easeOut, lerp, overshoot, range, seededRandom, smooth, span } from '../room/motion';
+import { at, clamp01, easeIn, easeInOut, lerp, overshoot, range, seededRandom, smooth, span } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
 
 const CAPSULE = 0.43;
@@ -9,6 +9,9 @@ const RAIL = 3.5;
 const HALF_WIDTH = 3.5;
 const HALF_DEPTH = 0.95;
 const CLAW_DROP = 0.62;
+/** Where the claw holds the winner's sign, and how far below it the sign hangs. */
+const SHOWN = { y: 3.02, z: 2.5 };
+const SIGN = { width: 4.4, height: 1.5, drop: 0.98, chain: 0.2 };
 
 /** Capsules dropped into the tray and left to settle, before anyone sees them. */
 function settledPile(seed: number): Vector3[] {
@@ -141,11 +144,31 @@ export const clawMachine: DrawBuilder = (room, draw) => {
     return joint;
   });
 
-  const size = { width: 4.3, height: 2, depth: 0.05, round: 0.02 };
-  const slip = room.slab(size, {
-    edge: surfaces.gold,
-    front: surfaces.face(draw.winner, size.width, size.height, { finish: 'ivory', margin: 0.26, keyline: 0.1, detail: 380 }),
-  });
+  // The capsule holds a sign that drops open on two chains from the claw.
+  const hanger = room.group(claw);
+  const hoop = room.add(new TorusGeometry(0.16, 0.035, 16, 48), surfaces.gold, hanger);
+  hoop.position.y = -SIGN.drop;
+  for (const side of [-1, 1]) {
+    const from = new Vector3(0, -SIGN.drop - 0.12, 0);
+    const to = new Vector3(side * SIGN.width * 0.36, -SIGN.drop - 0.12 - SIGN.chain, 0);
+    const chain = room.add(new CylinderGeometry(0.022, 0.022, from.distanceTo(to), 12), surfaces.gold, hanger);
+    chain.position.lerpVectors(from, to, 0.5);
+    chain.rotation.z = Math.atan2(to.x - from.x, from.y - to.y);
+  }
+  const sign = room.slab(
+    { width: SIGN.width, height: SIGN.height, depth: 0.08, round: 0.03 },
+    {
+      edge: surfaces.gold,
+      front: surfaces.face(draw.winner, SIGN.width, SIGN.height, {
+        finish: 'ivory',
+        margin: 0.24,
+        keyline: 0.09,
+        detail: 400,
+      }),
+      parent: hanger,
+    },
+  );
+  sign.position.y = -SIGN.drop - 0.12 - SIGN.chain - SIGN.height / 2;
   const chance = random() * 10;
 
   return (time) => {
@@ -170,13 +193,21 @@ export const clawMachine: DrawBuilder = (room, draw) => {
     const slipAt = turn.holds ? Infinity : Math.min(0.9, 0.64 + 0.3 * (turn.height / (rest - low + 0.4)) ** 0.6);
     const lost = !turn.holds && share > slipAt;
     const sway = Math.sin(time * 5.2 + chance) * (0.05 + 0.1 * (up > 0 && up < 1 ? 1 : 0)) + (go > 0 && go < 1 ? (home.x > before.x ? -0.16 : 0.16) * Math.sin(go * Math.PI) : 0);
-    trolley.position.set(x, 0, z);
-    claw.position.y = y;
-    claw.rotation.z = sway * 0.5;
-    cable.position.y = (RAIL + y) / 2;
-    cable.scale.y = Math.max(0.01, RAIL - y);
     const bring = easeInOut(span(time, end, end + 1.05), 2.3);
-    const open = time > end ? smooth(span(time, end, end + 0.3)) : lost ? smooth(span(share, slipAt, slipAt + 0.03)) * (1 - span(share, 0.96, 1) * 0.2) : 1 - grip;
+    const opened = end + 1.15;
+    const unfold = overshoot(span(time, opened, opened + 0.7), 0.7);
+    trolley.position.set(lerp(x, 0, bring), 0, lerp(z, SHOWN.z, bring));
+    const held = lerp(y, SHOWN.y, bring);
+    claw.position.y = held;
+    // The sign swings as it drops, then ever more gently.
+    const swing = Math.sin((time - opened) * 2.1) * (0.035 + 0.07 * Math.exp(-(time - opened) * 0.9));
+    claw.rotation.z = lerp(sway * 0.5, time > opened ? swing : 0, bring);
+    const reach = RAIL + 1.5 * bring;
+    cable.position.y = (reach + held) / 2;
+    cable.scale.y = Math.max(0.01, reach - held);
+    hanger.visible = unfold > 0.001;
+    hanger.scale.set(lerp(0.2, 1, unfold), Math.max(0.001, unfold), 1);
+    const open = lost ? smooth(span(share, slipAt, slipAt + 0.03)) * (1 - span(share, 0.96, 1) * 0.2) : 1 - grip;
     fingers.forEach((joint) => {
       joint.rotation.z = lerp(-0.1, 0.62, open);
     });
@@ -185,8 +216,9 @@ export const clawMachine: DrawBuilder = (room, draw) => {
       body.position.copy(spot);
       body.rotation.set(turned.x, turned.y, turned.z);
       body.scale.setScalar(1);
-      top.position.y = 0;
-      bottom.position.y = 0;
+      body.visible = true;
+      top.position.set(0, 0, 0);
+      bottom.position.set(0, 0, 0);
       if (index === turn.target && grip > 0.5 && time <= end + 0.001) {
         const held = { x: x + sway * 0.3, y: y - 0.62, z };
         if (!lost) body.position.set(held.x, held.y, held.z);
@@ -202,21 +234,17 @@ export const clawMachine: DrawBuilder = (room, draw) => {
       if (index !== prize || time <= end) return;
       // Out it comes to the front, and the halves part.
       const start = { x: at(pile, prize).x, y: rest - 0.62, z: at(pile, prize).z * 0.9 };
-      body.position.set(lerp(start.x, 0, bring), lerp(start.y, 1, bring) + Math.sin(bring * Math.PI) * 0.25, lerp(start.z, 3.5, bring));
+      body.position.set(lerp(start.x, 0, bring), lerp(start.y, SHOWN.y - 0.62, bring), lerp(start.z, SHOWN.z, bring));
       body.rotation.set(turned.x * (1 - bring), turned.y * (1 - bring) + bring * 0.5, turned.z * (1 - bring) - bring * 0.12);
-      const part = overshoot(span(time, end + 1.15, end + 1.6), 0.6);
-      const away = easeIn(span(time, end + 1.3, end + 2.1), 1.5);
-      body.scale.setScalar(lerp(1, 2.3, bring));
-      top.position.y = part * 0.55 + away * 2.2;
-      bottom.position.y = -part * 0.55 - away * 2.2;
-      body.position.x += Math.sin(time * 60) * 0.03 * span(time, end + 0.85, end + 1.1) * Number(part === 0);
+      const part = overshoot(span(time, opened, opened + 0.3), 0.6);
+      const away = easeIn(span(time, opened + 0.1, opened + 0.9), 1.7);
+      top.position.set(-part * 0.4 - away * 2.6, part * 0.2 - away * 3.4, -part * 0.6 - away);
+      bottom.position.set(part * 0.4 + away * 2.6, -part * 0.2 - away * 3.6, -part * 0.6 - away);
+      body.visible = away < 1;
+      body.position.x += Math.sin(time * 60) * 0.03 * span(time, end + 0.85, opened) * Number(part === 0);
     });
-    const unfold = overshoot(span(time, end + 1.2, end + 1.95), 0.7);
-    slip.visible = unfold > 0.001;
-    slip.position.set(0, 1, 3.6);
-    slip.scale.set(lerp(0.12, 1, unfold), lerp(0.2, 1, easeOut(span(time, end + 1.3, end + 2), 2)), 1);
     const closer = easeInOut(span(time, end - 0.3, end + 1), 2);
     room.camera.position.set(0, lerp(1.95, 1.5, closer), lerp(9.7, 9.4, closer));
-    room.camera.lookAt(0, lerp(1.55, 1, closer), 0);
+    room.camera.lookAt(0, lerp(1.55, 0.42, closer), 0);
   };
 };

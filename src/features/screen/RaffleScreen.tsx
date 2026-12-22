@@ -9,7 +9,7 @@ import { useResource } from '../../hooks/useResource';
 import { useWallPing } from '../../hooks/useWallPing';
 import { ANIMATION_IDS, isAnimationId } from '../../lib/raffle/animationChoice';
 import { eligibleGuestIds, prizeRemaining } from '../../lib/raffle/eligibility';
-import { pendingReveals, seededDecoys } from '../../lib/raffle/screenReveal';
+import { drawOnStage, pendingReveals, seededDecoys, type LandedDraw } from '../../lib/raffle/screenReveal';
 import { loadDraws } from '../raffle/animations/DrawStage';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
@@ -21,6 +21,8 @@ const PINGS = ['raffle', 'wall_mode', 'check_in'];
 /** Pings can be missed (a sleeping laptop, a dropped connection); catch up regularly. */
 const RESYNC_MS = 10_000;
 const DECOYS = 30;
+/** With another draw waiting, a winner still keeps the stage this long. */
+const WINNER_MS = 6000;
 
 /**
  * The raffle on the main screen. It only displays: the host picks the prize and draws from
@@ -61,6 +63,12 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
   const data = useResource(load);
   const { reload } = data;
   const [played, setPlayed] = useState<Set<string>>(() => new Set());
+  const [landed, setLanded] = useState<LandedDraw | null>(null);
+  useEffect(() => {
+    if (!landed || landed.seen) return;
+    const timer = setTimeout(() => setLanded({ ...landed, seen: true }), WINNER_MS);
+    return () => clearTimeout(timer);
+  }, [landed]);
 
   useWallPing(slug, PINGS, () => void reload());
   useEffect(() => {
@@ -83,7 +91,11 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
   // Each picture has a name, so moving from one to the next plays as a change of scene.
   const scene = (key: string, node: ReactNode) => <SceneSwitch sceneKey={key}>{node}</SceneSwitch>;
 
-  if (!onScreen) return scene('off', null);
+  if (!onScreen) {
+    // Off the stage, a landed draw is over: coming back shows its winner, not the draw again.
+    if (landed) setLanded(null);
+    return scene('off', null);
+  }
   if (!data.data) {
     return scene(
       'loading',
@@ -95,15 +107,15 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
 
   const { event, prizes, draws, guests, quizLimits } = data.data;
   const queue = pendingReveals(draws, data.data.baseline, played);
-  const revealing = queue[0] ?? null;
-
   const onScreenIndex = Math.max(
     0,
     prizes.findIndex((prize) => prize.id === data.data?.screenPrizeId),
   );
-  const prize = revealing
-    ? (prizes.find((row) => row.id === revealing.prizeId) ?? null)
-    : (prizes[onScreenIndex] ?? null);
+  const act = drawOnStage(draws, queue, landed, prizes[onScreenIndex]?.id ?? null);
+  // Once something else has the stage, a landed draw may not return: it would play again.
+  if (landed && act?.id !== landed.id) setLanded(null);
+  const prizeIndex = act ? prizes.findIndex((row) => row.id === act.prizeId) : onScreenIndex;
+  const prize = prizes[prizeIndex] ?? null;
   const remaining = prize ? prizeRemaining(prize.quantity, prize.id, draws) : 0;
   const checkedIn = guests
     .filter((guest) => guest.checkedInAt !== null)
@@ -116,13 +128,14 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
         onlyIds: quizLimits.get(prize.id) ?? null,
       }).length
     : 0;
-  // A winner still waiting for its reveal stays off the list until the animation ends.
+  // A winner still waiting for its reveal stays off the list until the draw has landed.
   const waiting = new Set(queue.map((row) => row.id));
   const prizeWinners = prize ? draws.filter((row) => row.prizeId === prize.id && !waiting.has(row.id)) : [];
   const latest = prizeWinners.at(-1) ?? null;
 
   function finishReveal(drawId: string) {
     setPlayed((current) => new Set(current).add(drawId));
+    setLanded({ id: drawId, seen: false });
   }
 
   if (!prize) {
@@ -136,29 +149,56 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
     );
   }
 
-  // During the reveal everything else is off the stage: the animation has it to itself.
-  if (revealing) {
-    return scene(
-      `draw:${revealing.id}`,
-      <main className="scene scene--centre">
-        <RevealPlayer
-          key={revealing.id}
-          animation={isAnimationId(revealing.animation) ? revealing.animation : ANIMATION_IDS[0]}
-          winner={revealing.guestName}
-          names={seededDecoys(checkedInNames, revealing.guestName, revealing.id, DECOYS)}
-          seconds={prize.drawSeconds}
-          announce={prize.name}
-          onDone={() => finishReveal(revealing.id)}
-        />
-      </main>,
-    );
-  }
-
-  const earlier = prizeWinners.slice(0, -1).reverse();
+  const shown = act ?? latest;
+  const earlier = prizeWinners.filter((row) => row.id !== shown?.id).reverse();
   const limits = [
     prize.groupLabel ? `${prize.groupLabel} only` : null,
     prize.quizId && prize.quizTop ? `top ${prize.quizTop} quiz players only` : null,
   ].filter((limit): limit is string => limit !== null);
+
+  const foot = (
+    <p className="scene__foot raffle__foot">
+      <span>
+        Prize {prizeIndex + 1} of {prizes.length}, {remaining} of {prize.quantity} left
+      </span>
+      {earlier.length > 0 ? (
+        <span className="raffle__earlier">
+          Also drawn:{' '}
+          {earlier.map((row, index) => (
+            <span key={row.id}>
+              {index > 0 ? ', ' : ''}
+              <span className={row.status === 'forfeited' ? 'raffle__no-show' : undefined}>{row.guestName}</span>
+            </span>
+          ))}
+        </span>
+      ) : null}
+      <span className="raffle__pool">
+        {eligible} {eligible === 1 ? 'person' : 'people'} in the draw{limits.length > 0 ? `, ${limits.join(', ')}` : ''}
+      </span>
+    </p>
+  );
+
+  // While a draw plays, everything else is off the stage. It stays on as its own result.
+  if (act) {
+    return scene(
+      `draw:${act.id}`,
+      <main className="scene scene--wide">
+        <RevealPlayer
+          key={act.id}
+          animation={isAnimationId(act.animation) ? act.animation : ANIMATION_IDS[0]}
+          winner={act.guestName}
+          groupLabel={act.guestGroup}
+          names={seededDecoys(checkedInNames, act.guestName, act.id, DECOYS)}
+          prizeName={prize.name}
+          seconds={prize.drawSeconds}
+          announce
+          claimed={act.status === 'claimed'}
+          onDone={() => finishReveal(act.id)}
+        />
+        {played.has(act.id) ? foot : null}
+      </main>,
+    );
+  }
 
   return scene(
     `${prize.id}:${latest?.id ?? 'waiting'}`,
@@ -171,7 +211,7 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
             groupLabel={latest.guestGroup}
             prizeName={prize.name}
             status={latest.status}
-            celebrate={played.has(latest.id)}
+            celebrate={false}
           />
         ) : (
           <>
@@ -182,25 +222,7 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
           </>
         )}
       </div>
-      <p className="scene__foot raffle__foot">
-        <span>
-          Prize {onScreenIndex + 1} of {prizes.length}, {remaining} of {prize.quantity} left
-        </span>
-        {earlier.length > 0 ? (
-          <span className="raffle__earlier">
-            Also drawn:{' '}
-            {earlier.map((row, index) => (
-              <span key={row.id}>
-                {index > 0 ? ', ' : ''}
-                <span className={row.status === 'forfeited' ? 'raffle__no-show' : undefined}>{row.guestName}</span>
-              </span>
-            ))}
-          </span>
-        ) : null}
-        <span className="raffle__pool">
-          {eligible} {eligible === 1 ? 'person' : 'people'} in the draw{limits.length > 0 ? `, ${limits.join(', ')}` : ''}
-        </span>
-      </p>
+      {foot}
     </main>,
   );
 }

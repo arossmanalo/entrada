@@ -7,7 +7,7 @@ import { Select } from '../../components/Select';
 import { ANIMATIONS } from '../raffle/animations/registry';
 import { shuffled } from '../raffle/animations/room/motion';
 import { RevealPlayer } from '../raffle/RevealPlayer';
-import { WinnerCard } from '../raffle/WinnerCard';
+import { SceneSwitch } from '../stage/SceneSwitch';
 import { StageSet } from '../stage/StageSet';
 import { DrawLengthField } from './DrawLengthField';
 import './PreviewDialog.css';
@@ -26,7 +26,6 @@ export function PreviewDialog({ theme, names, onClose }: Props) {
   const [seconds, setSeconds] = useState<number>(DRAW_SECONDS.usual);
   // The length belongs to a run, so moving the slider leaves the draw on stage alone.
   const [run, setRun] = useState({ id: 0, seconds });
-  const [finished, setFinished] = useState(false);
   const [pick, setPick] = useState(() => shuffled(names, Math.random));
 
   useEffect(() => {
@@ -36,7 +35,6 @@ export function PreviewDialog({ theme, names, onClose }: Props) {
   function replay(next: AnimationId) {
     setAnimation(next);
     setPick(shuffled(names, Math.random));
-    setFinished(false);
     setRun(({ id }) => ({ id: id + 1, seconds }));
   }
 
@@ -66,21 +64,19 @@ export function PreviewDialog({ theme, names, onClose }: Props) {
         </button>
       </div>
       <StageSet theme={theme} className="preview-dialog__stage">
-        <div className="preview-dialog__card">
-          {finished ? (
-            <WinnerCard name={winner} groupLabel={null} prizeName="Practice draw" status="won" celebrate />
-          ) : (
+        <SceneSwitch sceneKey={`${run.id}`}>
+          <div className="preview-dialog__card">
             <RevealPlayer
               key={run.id}
               animation={animation}
               winner={winner}
               names={pick.slice(1, 31)}
+              prizeName="Practice draw"
               seconds={run.seconds}
-              announce="Practice draw"
-              onDone={() => setFinished(true)}
+              announce
             />
-          )}
-        </div>
+          </div>
+        </SceneSwitch>
       </StageSet>
     </dialog>
   );

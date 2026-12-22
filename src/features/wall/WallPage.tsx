@@ -47,10 +47,9 @@ function shortUrl(url: string): string {
   return url.replace(/^https?:\/\//, '');
 }
 
-/** Plays once per reveal (the parent keys it by the reveal time), then shows the winner. */
+/** Plays once per reveal (the parent keys it by the reveal time) and stays up with the winner. */
 function AwardReveal({ poll }: { poll: WallPoll }) {
   const [animation] = useState(() => resolveAnimation(poll.revealAnimation, null, Math.random));
-  const [done, setDone] = useState(false);
   const winners = poll.winners ?? [];
   const winner = winners[0];
 
@@ -70,16 +69,12 @@ function AwardReveal({ poll }: { poll: WallPoll }) {
   }
   return (
     <section className="scene scene--centre" aria-live="polite">
-      {done ? (
-        <WinnerCard name={winner} groupLabel={null} prizeName={poll.question} status="won" celebrate />
-      ) : (
-        <RevealPlayer
-          animation={animation}
-          winner={winner}
-          names={poll.options.map((option) => option.label)}
-          onDone={() => setDone(true)}
-        />
-      )}
+      <RevealPlayer
+        animation={animation}
+        winner={winner}
+        names={poll.options.map((option) => option.label)}
+        prizeName={poll.question}
+      />
     </section>
   );
 }

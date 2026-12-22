@@ -132,3 +132,12 @@ export function beats(count: number, total: number, ratio: number): number[] {
   let end = 0;
   return weights.map((weight) => (end += (weight / sum) * total));
 }
+
+/** How long a draw's last picture takes to come to rest after the draw has ended. */
+export const REST_SECONDS = 12;
+
+/** A clock that keeps time until `end`, then runs down to a stop over REST_SECONDS. */
+export function settled(time: number, end: number): number {
+  const share = span(time, end, end + REST_SECONDS);
+  return Math.min(time, end) + REST_SECONDS * (share - share ** 2 / 2);
+}

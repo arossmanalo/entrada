@@ -35,6 +35,8 @@
 
 /* The prize and who else won it at the left, how many are in the draw at the right. */
 .raffle__foot {
+  /* In front of a draw, which is placed and would otherwise cover it. */
+  position: relative;
   grid-template-columns: minmax(0, 1fr) auto;
   column-gap: calc(4 * var(--u));
 }

@@ -11,15 +11,17 @@ import {
   type MeshStandardMaterial,
 } from 'three';
 import { fillers } from '../room/cast';
-import { at, coast, easeInOut, easeOut, lerp, overshoot, range, shuffled, smooth, span } from '../room/motion';
-import type { DrawBuilder } from '../room/room';
+import { at, coast, easeInOut, easeOut, lerp, range, shuffled, smooth, span } from '../room/motion';
+import { resultHeight, type DrawBuilder } from '../room/room';
 
 const RADIUS = 2.42;
 const HUB = 0.5;
 const HEIGHT = 0.86;
 const SLICES = 12;
-/** The winner's slice steps forward for this long at the end. */
-const FINALE = 2.4;
+/** The winner's slice comes off the wheel in this long. */
+const FINALE = 2.6;
+const FORWARD = 3;
+const LARGE = 2;
 
 /** One slice lying flat, its middle pointing along x. */
 function sliceShape(angle: number): Shape {
@@ -48,6 +50,7 @@ export const prizeWheel: DrawBuilder = (room, draw) => {
     curveSegments: 10,
   });
   const quiet: MeshStandardMaterial[] = [];
+  const otherNames: MeshStandardMaterial[] = [];
   const own = (material: MeshStandardMaterial, winning: boolean) => {
     const copy = material.clone();
     if (!winning) quiet.push(copy);
@@ -63,8 +66,8 @@ export const prizeWheel: DrawBuilder = (room, draw) => {
     const body = wins ? own(isPale ? surfaces.ivory : surfaces.lacquer, true) : isPale ? pale : dark;
     room.add(geometry, body, slice);
     const length = RADIUS - HUB - 0.5;
-    const words = surfaces.words(name, length, 0.56, { ink: isPale ? 'black' : 'gold', largest: 0.3, detail: 330 });
-    if (!wins) quiet.push(words);
+    const words = surfaces.words(name, length, 0.56, { ink: isPale ? 'black' : 'gold', largest: 0.3, detail: wins ? 620 : 330 });
+    if (!wins) otherNames.push(words);
     const label = room.add(new PlaneGeometry(length, 0.56), words, slice);
     label.position.set(RADIUS - 0.12 - length / 2, 0, 0.145);
     label.castShadow = false;
@@ -117,14 +120,16 @@ export const prizeWheel: DrawBuilder = (room, draw) => {
   const run = coast(length, Math.min(9, length - 0.8), 2.7);
   const turns = Math.max(4, Math.round(run.atSpeed * 1.6));
   const rest = (0.16 + random() * 0.2) * angle;
-  const total = turns * Math.PI * 2 + place * angle + angle / 2 - rest;
+  const level = angle / 2 - rest;
+  const total = turns * Math.PI * 2 + place * angle + level;
   const colours = quiet.map((material) => material.color.clone());
   const winner = at(slices, place);
 
   return (time) => {
     const share = span(time, 0.25, spin);
     const turned = total * run.share(time - 0.25);
-    wheel.rotation.z = -turned;
+    const won = easeInOut(span(time, spin + 0.15, spin + 1.35), 2.4);
+    wheel.rotation.z = -turned + level * won;
 
     const pegs = turned / angle + 0.5;
     const since = pegs - Math.floor(pegs);
@@ -132,16 +137,22 @@ export const prizeWheel: DrawBuilder = (room, draw) => {
     const spring = Math.exp(-since * 16) * Math.cos(since * 40);
     pointer.rotation.z = 0.42 * (share > 0 && share < 1 ? push + spring * 0.35 : push);
 
-    const closer = easeInOut(span(time, spin * 0.62, spin + 0.7), 2.4);
+    const closer = easeInOut(span(time, spin * 0.62, spin), 2.4) * (1 - won);
     room.camera.position.set(lerp(0, 1.55, closer), lerp(1.35, 0.98, closer), lerp(9.6, 5.6, closer));
     room.camera.lookAt(lerp(0, 1.45, closer), lerp(0.82, HEIGHT, closer), 0);
 
-    const won = span(time, spin + 0.1, spin + 0.8);
-    winner.position.set(0, 0, 0);
-    winner.position.z = 0.34 * overshoot(won);
-    winner.position.x = Math.cos(place * angle) * 0.16 * overshoot(won);
-    winner.position.y = Math.sin(place * angle) * 0.16 * overshoot(won);
-    quiet.forEach((material, index) => material.color.copy(at(colours, index)).multiplyScalar(lerp(1, 0.22, won)));
+    // The slice slides out of the wheel and comes to the front, where its name reads level.
+    const x = Math.sin(won * Math.PI) * 0.7 - won * 1.5 * LARGE;
+    const y = won * (resultHeight(FORWARD) - HEIGHT);
+    const turn = -wheel.rotation.z;
+    winner.position.set(
+      x * Math.cos(turn) - y * Math.sin(turn),
+      x * Math.sin(turn) + y * Math.cos(turn),
+      won * FORWARD,
+    );
+    winner.scale.setScalar(lerp(1, LARGE, won));
+    quiet.forEach((material, index) => material.color.copy(at(colours, index)).multiplyScalar(lerp(1, 0.3, won)));
+    for (const name of otherNames) name.opacity = 1 - won;
     stand.rotation.y = lerp(-0.1, 0.02, easeOut(share, 2));
   };
 };

@@ -6,7 +6,7 @@ import { writeWords } from '../room/surfaces';
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const LONGEST_ROW = 13;
 const CELL = { width: 0.62, height: 0.98, gap: 0.075 };
-const FINALE = 1.5;
+const FINALE = 2;
 /** Flaps turn this often until their last seconds, when they slow to a stop. */
 const FLIP = 0.1;
 const SLOWING = 1.7;
@@ -153,7 +153,9 @@ export const splitFlap: DrawBuilder = (room, draw) => {
     }
     const last = Math.max(0, ...[...lockAt.values()]);
     const closer = easeInOut(span(time, end * 0.55, end), 2);
-    room.camera.position.z = lerp(9.6, 8.7, closer);
+    const result = easeInOut(span(time, end + 0.5, end + 1.4), 2);
+    room.camera.position.z = lerp(lerp(9.6, 8.7, closer), 10.8, result);
+    board.position.y = lerp(0.95, 1.82, result);
     room.dim(1 + 0.4 * Math.sin(span(time, last, last + 0.9) * Math.PI));
   };
 };

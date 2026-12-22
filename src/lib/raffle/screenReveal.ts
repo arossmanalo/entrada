@@ -19,6 +19,29 @@ export function pendingReveals<T extends ScreenDraw>(
     .sort((a, b) => a.drawnAt.localeCompare(b.drawnAt));
 }
 
+/** A draw that has landed and stays on the main screen with its winner. */
+export interface LandedDraw {
+  id: string;
+  /** Its winner has been up long enough for the next draw to begin. */
+  seen: boolean;
+}
+
+/**
+ * The draw that has the main screen: a landed one until its winner has been seen, then the next
+ * in the queue, and otherwise the landed one for as long as its prize is the one on screen. A
+ * no-show leaves at once. Null when no draw is on, for the prize or its past winner to show.
+ */
+export function drawOnStage<T extends ScreenDraw & { prizeId: string }>(
+  draws: readonly T[],
+  queue: readonly T[],
+  landed: LandedDraw | null,
+  screenPrizeId: string | null,
+): T | null {
+  const winner = draws.find((draw) => draw.id === landed?.id && draw.status !== 'forfeited') ?? null;
+  if (winner && !landed?.seen) return winner;
+  return queue[0] ?? (winner?.prizeId === screenPrizeId ? winner : null);
+}
+
 function hash(text: string): number {
   let value = 2166136261;
   for (let index = 0; index < text.length; index += 1) {

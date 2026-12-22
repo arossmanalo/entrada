@@ -59,11 +59,67 @@
   font-family: var(--ev-display);
 }
 
-/* With reduced motion the name stands alone in the middle. */
-.reveal > .reveal__name {
+/* What was won, under the draw's last picture. The draws keep their endings above it. */
+.reveal__result {
   position: absolute;
-  inset: 0;
-  margin: auto;
+  top: calc(50% + 10 * var(--u));
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(0.5 * var(--u));
+  width: calc(84 * var(--u));
+  margin-left: calc(-42 * var(--u));
+  isolation: isolate;
+  animation: scene-arrive 700ms var(--enter) backwards;
+}
+
+/* Lets the prize stand clear of a draw that reaches down behind it. */
+.reveal__result::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: calc(-5 * var(--u)) -50cqw -50cqh;
+  background: linear-gradient(transparent, var(--ev-bg) calc(9 * var(--u)));
+  opacity: 0.9;
+}
+
+.reveal__prize {
+  width: 100%;
+  height: calc(5 * var(--u));
+  color: var(--ev-primary);
+  font-family: var(--ev-display);
+}
+
+.reveal__note {
+  font-size: calc(2 * var(--u));
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+/* Without 3D the winner's lettering is the result. */
+.reveal--plain {
+  display: grid;
+  place-items: center;
+}
+
+.reveal--plain .winner-card {
+  width: calc(88 * var(--u));
+}
+
+/* A plain draw ends on the name, which only has to make room for the prize below it. */
+.scene-slot:not([data-leaving]) .reveal[data-played] .winner-card > .winner-card__name {
+  animation: make-room 500ms var(--ease-out);
+}
+
+@keyframes make-room {
+  from {
+    transform: translateY(calc(2.6 * var(--u)));
+  }
+}
+
+.scene-slot:not([data-leaving]) .reveal[data-played] .winner-card > :not(.winner-card__name) {
+  animation-delay: 0ms;
 }
 
 /* A thin line fills as the names run out, so the room can see the draw is nearly done. */

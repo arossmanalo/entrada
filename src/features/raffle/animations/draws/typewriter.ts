@@ -1,14 +1,18 @@
-import { CanvasTexture, CylinderGeometry, PlaneGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, CatmullRomCurve3, Vector3 } from 'three';
+import { CanvasTexture, CylinderGeometry, LinearFilter, PlaneGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, CatmullRomCurve3, Vector3 } from 'three';
 import { fillers } from '../room/cast';
 import { at, clamp01, easeInOut, easeOut, lerp, range, span } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
 import { LETTERING } from '../room/surfaces';
 
-const PAPER = { width: 9.4, height: 9 };
+const PAPER_WIDTH = 9.4;
+/** Paper above the first line, and below the last, which stays behind the roller. */
+const PAPER_ENDS = { top: 0.9, bottom: 1.4 };
 const LINE = 0.98;
-const FINALE = 1.5;
+const FINALE = 2.4;
+/** Clean paper left above the winner's line, so no other name is in the last picture. */
+const CLEAN_LINES = 3;
 const TYPE_SECONDS = 0.085;
-const DETAIL = 210;
+const DETAIL = 160;
 /** Where each line is struck, from the middle of the paper's visible part. */
 const STRIKE_Y = 0.55;
 
@@ -26,7 +30,7 @@ export const typewriter: DrawBuilder = (room, draw) => {
   const { surfaces } = room;
   const { random, seconds } = draw;
   const end = seconds - FINALE;
-  const cellFor = (name: string) => Math.min(0.62, (PAPER.width - 1.6) / Math.max(1, name.length));
+  const cellFor = (name: string) => Math.min(0.62, (PAPER_WIDTH - 1.6) / Math.max(1, name.length));
   const cell = cellFor(draw.winner);
 
   // The winner's name gets the slow, heavy keys; the tries before it fill what is left.
@@ -50,19 +54,22 @@ export const typewriter: DrawBuilder = (room, draw) => {
     });
     feeds.push(begin + each * 0.92);
   });
-  const last = hopefuls.length;
+  const last = hopefuls.length + CLEAN_LINES;
   const winnerFrom = end - slow;
+  range(CLEAN_LINES).forEach((index) => feeds.push(winnerFrom - 0.62 + index * 0.17));
   [...draw.winner].forEach((letter, column) => {
     const share = draw.winner.length < 2 ? 1 : column / (draw.winner.length - 1);
     strokes.push({ time: winnerFrom + slow * share ** 1.25, line: last, column, letter, out: false });
   });
-  const names = [...hopefuls, draw.winner];
-  const lineY = (line: number) => PAPER.height / 2 - 0.9 - line * LINE;
+  const names = [...hopefuls, ...range(CLEAN_LINES).map(() => ''), draw.winner];
+  // Only as long as the draw needs: every key struck sends the whole sheet to the graphics card.
+  const paperHeight = PAPER_ENDS.top + last * LINE + PAPER_ENDS.bottom;
+  const lineY = (line: number) => paperHeight / 2 - PAPER_ENDS.top - line * LINE;
   const columnX = (line: number, column: number) => (column - (at(names, line).length - 1) / 2) * Math.min(cell, cellFor(at(names, line)));
 
   const canvas = document.createElement('canvas');
-  canvas.width = Math.round(PAPER.width * DETAIL);
-  canvas.height = Math.round(PAPER.height * DETAIL);
+  canvas.width = Math.round(PAPER_WIDTH * DETAIL);
+  canvas.height = Math.round(paperHeight * DETAIL);
   const context = canvas.getContext('2d');
   if (!context) throw new Error('This browser can’t paint lettering.');
   const ink = `#${surfaces.lacquer.color.getHexString(SRGBColorSpace)}`;
@@ -89,34 +96,45 @@ export const typewriter: DrawBuilder = (room, draw) => {
   blank();
   const picture = new CanvasTexture(canvas);
   picture.colorSpace = SRGBColorSpace;
-  picture.anisotropy = 8;
+  picture.generateMipmaps = false;
+  picture.minFilter = LinearFilter;
   const sheetSurface = surfaces.ivory.clone();
   sheetSurface.map = picture;
 
   const carriage = room.group();
   const paper = room.group(carriage);
-  const sheet = room.add(new PlaneGeometry(PAPER.width, PAPER.height), sheetSurface, paper);
+  const sheet = room.add(new PlaneGeometry(PAPER_WIDTH, paperHeight), sheetSurface, paper);
   sheet.receiveShadow = true;
-  const platen = room.add(new CylinderGeometry(0.42, 0.42, PAPER.width + 1, 64), surfaces.lacquer, carriage);
+  // The winner's double underline, drawn out one letter's width at a time.
+  const letters = draw.winner.length;
+  const underline = room.group(paper);
+  underline.position.set((-letters * cell) / 2, lineY(last) - cell * 0.55, 0.004);
+  for (const row of [0, 1]) {
+    const rule = room.add(new PlaneGeometry(letters * cell, 0.045), surfaces.lacquer, underline);
+    rule.position.set((letters * cell) / 2, row * -0.1, 0);
+    rule.castShadow = false;
+  }
+  const platen = room.add(new CylinderGeometry(0.42, 0.42, PAPER_WIDTH + 1, 64), surfaces.lacquer, carriage);
   platen.rotation.z = Math.PI / 2;
   platen.position.set(0, STRIKE_Y - 0.95, 0.3);
   for (const side of [-1, 1]) {
     const knob = room.add(new CylinderGeometry(0.5, 0.5, 0.3, 48), surfaces.gold, carriage);
     knob.rotation.z = Math.PI / 2;
-    knob.position.set(side * (PAPER.width / 2 + 0.66), STRIKE_Y - 0.95, 0.3);
+    knob.position.set(side * (PAPER_WIDTH / 2 + 0.66), STRIKE_Y - 0.95, 0.3);
   }
-  const bail = room.add(new CylinderGeometry(0.05, 0.05, PAPER.width + 0.8, 24), surfaces.gold, carriage);
+  const bailBar = room.group(carriage);
+  const bail = room.add(new CylinderGeometry(0.05, 0.05, PAPER_WIDTH + 0.8, 24), surfaces.gold, bailBar);
   bail.rotation.z = Math.PI / 2;
   bail.position.set(0, STRIKE_Y + 0.52, 0.12);
   for (const side of [-0.32, 0.32]) {
-    const roller = room.add(new CylinderGeometry(0.12, 0.12, 0.42, 32), surfaces.lacquer, carriage);
+    const roller = room.add(new CylinderGeometry(0.12, 0.12, 0.42, 32), surfaces.lacquer, bailBar);
     roller.rotation.z = Math.PI / 2;
-    roller.position.set(side * PAPER.width, STRIKE_Y + 0.52, 0.12);
+    roller.position.set(side * PAPER_WIDTH, STRIKE_Y + 0.52, 0.12);
   }
 
   // The housing the paper comes up out of. It stays where it is while the carriage runs.
   const housing = room.slab(
-    { width: PAPER.width + 3.4, height: 4, depth: 0.8, round: 0.24 },
+    { width: PAPER_WIDTH + 3.4, height: 4, depth: 0.8, round: 0.24 },
     { edge: surfaces.gold, front: surfaces.lacquer },
   );
   housing.position.set(0, STRIKE_Y - 1.3 - 2, 0.42);
@@ -160,7 +178,13 @@ export const typewriter: DrawBuilder = (room, draw) => {
     const feedShare = fed === 0 ? 1 : easeInOut(span(time, at(feeds, fed - 1), at(feeds, fed - 1) + 0.28), 2);
     const feed = fed === 0 ? 0 : fed - 1 + feedShare;
     // The paper steps up a line at a time, keeping the line being typed at the guide.
-    paper.position.set(0, STRIKE_Y - lerp(lineY(0), lineY(0) - LINE, feed), 0);
+    // The bail that holds the paper down swings up out of the way of the name.
+    bailBar.position.y = 1.5 * easeInOut(span(time, end, end + 0.6), 2);
+    const ruled = Math.ceil(letters * span(time, end + 0.4, end + 1)) / letters;
+    underline.scale.x = Math.max(0.001, ruled);
+    underline.visible = ruled > 0;
+    const lift = 0.38 * easeInOut(span(time, end + 0.1, end + 0.4), 2);
+    paper.position.set(0, STRIKE_Y - lerp(lineY(0), lineY(0) - LINE, feed) + lift, 0);
 
     const next = strokes[count];
     const latest = strokes[count - 1];
@@ -186,9 +210,10 @@ export const typewriter: DrawBuilder = (room, draw) => {
     const jolt = latest ? Math.exp(-after * 26) * 0.018 : 0;
     carriage.position.y = -jolt;
     const closer = easeInOut(span(time, winnerFrom, end + 0.8), 2);
-    const reach = Math.max(0.55, (draw.winner.length * cell) / (PAPER.width - 1));
-    room.camera.position.set(0, lerp(1.35, 0.85, closer), lerp(9.6, lerp(6.4, 9, reach), closer));
-    room.camera.lookAt(0, lerp(0.82, STRIKE_Y + 0.1, closer), 0);
+    const reach = Math.max(0.55, (draw.winner.length * cell) / (PAPER_WIDTH - 1));
+    const distance = lerp(9.6, lerp(6.4, 9, reach), closer);
+    room.camera.position.set(0, lerp(1.35, 0.85, closer), distance);
+    room.camera.lookAt(0, lerp(lerp(0.82, STRIKE_Y + 0.1, closer), STRIKE_Y + 0.2 - distance * 0.082, done), 0);
     room.dim(lerp(1, 1.06, easeOut(done)));
   };
 };

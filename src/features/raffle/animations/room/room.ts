@@ -30,9 +30,20 @@ export interface Draw {
   winner: string;
   /** Other names in the draw, all different, without the winner. May be empty. */
   others: readonly string[];
-  /** The draw's full length. The winner should be plain to read about a second before the end. */
+  /**
+   * The draw's full length. The winner should be plain to read about a second before the end; the
+   * picture there stays up as the result, so it holds no other name and suits only this draw.
+   */
   seconds: number;
   random: Random;
+}
+
+/** The clear space for a winner, between the top of the picture and the prize below it. */
+const RESULT_MIDDLE = 0.0436;
+
+/** How high a winner should stand at this depth, seen from the stage's own camera. */
+export function resultHeight(z: number): number {
+  return CAMERA.y + (CAMERA.z - z) * RESULT_MIDDLE;
 }
 
 /** Sets up a draw on the stage and returns what moves it to a given second. */

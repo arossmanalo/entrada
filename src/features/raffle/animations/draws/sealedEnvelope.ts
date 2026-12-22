@@ -1,12 +1,15 @@
 import { CylinderGeometry, ExtrudeGeometry, Shape, SphereGeometry, TorusGeometry, type Object3D } from 'three';
 import { exitTimes } from '../room/cast';
 import { scatterFlakes, type Flake } from '../room/flakes';
-import { easeIn, easeInOut, easeOut, lerp, overshoot, range, seededRandom, shuffled, span } from '../room/motion';
+import { at, easeIn, easeInOut, easeOut, lerp, overshoot, range, seededRandom, shuffled, span } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
+import { writeWords } from '../room/surfaces';
 
 const FINALE = 3.4;
 const COVER = { width: 1.72, height: 1.12 };
 const LARGE = 2.75;
+/** The card inside, in the envelope's own size, and how far up it ends. */
+const CARD = { width: 1.54, height: 1.16, up: 0.62 };
 const FLAKES = 220;
 
 /** Identical sealed envelopes drift on stage; gusts clear them until one is left to open. */
@@ -86,11 +89,24 @@ export const sealedEnvelope: DrawBuilder = (room, draw) => {
   const leaving = shuffled(range(total).filter((index) => index !== chosen), random);
   const exits = new Map(exitTimes(leaving, 1.4, end - 0.6).map((exit) => [exit.index, exit.time]));
 
-  const size = { width: 4.5, height: 2.75, depth: 0.03, round: 0.012 };
-  const card = room.slab(size, {
-    edge: surfaces.gold,
-    front: surfaces.face(draw.winner, size.width, size.height, { finish: 'ivory', margin: 0.42, keyline: 0.14, detail: 380 }),
-  });
+  // It comes most of the way out, so the name sits above the pocket that still holds the card.
+  const card = room.slab(
+    { width: CARD.width, height: CARD.height, depth: 0.011, round: 0.005 },
+    {
+      edge: surfaces.gold,
+      front: surfaces.face('', CARD.width, CARD.height, {
+        finish: 'gold',
+        keyline: 0.05,
+        detail: 1200,
+        decorate: (pen) => {
+          pen.translate(0, -0.15);
+          writeWords(pen, draw.winner, CARD.width - 0.3, 0.66, { maxLines: 3 });
+          pen.translate(0, 0.15);
+        },
+      }),
+      parent: at(letters, chosen).body,
+    },
+  );
 
   // Gold leaf runs ahead of every gust.
   const gusts = [...new Set([...exits.values()].map((time) => Math.round(time * 2) / 2))];
@@ -129,7 +145,8 @@ export const sealedEnvelope: DrawBuilder = (room, draw) => {
         return;
       }
       const steady = 1 - bring;
-      body.position.set(lerp(body.position.x, 0, bring), lerp(body.position.y, 0.78, bring), lerp(body.position.z, 1.4, bring));
+      const rise = easeInOut(span(time, end + 1.5, end + 2.4), 2);
+      body.position.set(lerp(body.position.x, 0, bring), lerp(lerp(body.position.y, 0.78, bring), -0.06, rise), lerp(body.position.z, 1.4, bring));
       body.rotation.set(body.rotation.x * steady, body.rotation.y * steady, body.rotation.z * steady);
       body.scale.setScalar(lerp(1, LARGE, bring));
       // The wax cracks in two, the flap lifts, and the card comes out.
@@ -141,17 +158,12 @@ export const sealedEnvelope: DrawBuilder = (room, draw) => {
         piece.rotation.set(drop * 3, 0, -way * (crack * 0.12 + drop * 1.6));
         piece.visible = drop < 1;
       });
-      flap.rotation.x = -Math.PI * 0.94 * easeInOut(span(time, end + 1.2, end + 1.75), 2);
+      flap.rotation.x = -Math.PI * 1.03 * easeInOut(span(time, end + 1.2, end + 1.75), 2);
       // Folded right back, it stands behind the card rather than in front of it.
       flap.position.z = lerp(0.034, -0.045, span(time, end + 1.3, end + 1.6));
-      const sink = easeInOut(span(time, end + 1.85, end + 2.5), 2);
-      body.position.y -= sink * 1.5;
-      body.position.z -= sink * 0.8;
       const out = easeOut(span(time, end + 1.6, end + 2.5), 2.6);
       card.visible = out > 0;
-      card.position.set(0, lerp(0.7, 1.05, out) + Math.sin(out * Math.PI) * 1.1, lerp(1.4, 3.6, easeIn(out, 1.6)));
-      card.scale.setScalar(lerp(0.9, 1.05, out));
-      card.rotation.x = Math.sin(out * Math.PI) * -0.25;
+      card.position.set(0, lerp(0, CARD.up, out), -0.008);
     });
     leaf.move(time, flakes);
   };

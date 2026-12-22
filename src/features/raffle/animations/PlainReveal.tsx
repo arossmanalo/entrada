@@ -35,7 +35,7 @@ export function PlainReveal({ winner, names, seconds, startedAt }: Props) {
   const landed = shown >= changes;
   const name = landed ? winner : (others[shown % others.length] ?? winner);
   return (
-    <div className="plain-reveal" data-landed={landed ? '' : undefined}>
+    <div className="plain-reveal" data-landed={landed ? '' : undefined} aria-hidden="true">
       <FitText className="reveal__name" text={name} aspect={3.4} />
       <span className="plain-reveal__track">
         <span style={{ transform: `scaleX(${clamp01(changes === 0 ? 1 : shown / changes)})` }} />

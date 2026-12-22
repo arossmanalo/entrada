@@ -6,7 +6,7 @@ import { drawSunburst } from '../room/artwork';
 
 const CARD = { width: 8.4, height: 4.5 };
 const FOIL = { width: 7.3, height: 2.7 };
-const FINALE = 1.9;
+const FINALE = 2.2;
 const COLUMNS = 8;
 const DETAIL = 130;
 
@@ -20,7 +20,7 @@ export const scratchCard: DrawBuilder = (room, draw) => {
   room.slab({ ...CARD, depth: 0.12, round: 0.05 }, { edge: surfaces.gold, front, parent: card });
   const panel = room.add(
     new PlaneGeometry(FOIL.width, FOIL.height),
-    surfaces.face(draw.winner, FOIL.width, FOIL.height, { finish: 'ivory', margin: 0.34, detail: 270 }),
+    surfaces.face(draw.winner, FOIL.width, FOIL.height, { finish: 'ivory', margin: 0.46, detail: 270 }),
     card,
   );
   panel.position.z = 0.066;
@@ -118,14 +118,34 @@ export const scratchCard: DrawBuilder = (room, draw) => {
     };
   });
 
+  // The coin never reaches the very edge, so a ragged frame of foil is left round the name.
+  const scratchable = new Path2D();
+  const inset = { x: FOIL.width / 2 - 0.2, y: FOIL.height / 2 - 0.17 };
+  const nicks = 34;
+  range(4).forEach((side) => {
+    range(nicks).forEach((index) => {
+      const along = 1 - (2 * index) / nicks;
+      const bite = (scrape() - 0.35) * 0.2;
+      const across = { x: along * inset.x, y: inset.y - bite };
+      const beside = { x: -inset.x + bite, y: along * inset.y };
+      const corner = side % 2 === 0 ? across : beside;
+      const turn = side < 2 ? 1 : -1;
+      if (side === 0 && index === 0) scratchable.moveTo(corner.x * turn, corner.y * turn);
+      else scratchable.lineTo(corner.x * turn, corner.y * turn);
+    });
+  });
+  scratchable.closePath();
+
   let scratched = 0;
   const STEP = 1 / 240;
   const clear = () => {
-    pen.globalCompositeOperation = 'source-over';
+    pen.restore();
+    pen.save();
     pen.setTransform(1, 0, 0, 1, 0, 0);
     pen.fillStyle = '#fff';
     pen.fillRect(0, 0, canvas.width, canvas.height);
     pen.setTransform(DETAIL, 0, 0, -DETAIL, canvas.width / 2, canvas.height / 2);
+    pen.clip(scratchable);
     scratched = 0;
   };
   clear();
@@ -142,21 +162,33 @@ export const scratchCard: DrawBuilder = (room, draw) => {
       pen.ellipse(x + (rough - 0.5) * 0.06, y, 0.2 + rough * 0.05, 0.13, 0, 0, Math.PI * 2);
       pen.fill();
     }
+    // The last crumbs over the name come away on their own.
+    if (time > end && time < end + 1.2) {
+      pen.globalAlpha = 0.12;
+      pen.fill(scratchable);
+      pen.globalAlpha = 1;
+    }
     mask.needsUpdate = true;
-    const rest = span(time, end, end + 0.5);
-    foilSurface.opacity = 1 - rest;
 
     const { x, y, down } = coinAt(Math.min(time, end - 0.001));
     const lift = down ? 0 : 0.35;
-    const leave = easeInOut(span(time, end, end + 0.7), 2);
+    const park = easeInOut(span(time, end, end + 0.9), 2);
     const enter = 1 - easeOut(span(time, 0.1, start), 3);
-    coin.position.set(x + leave * 7 + enter * 3, y - leave * 1.5 + enter * 3, 0.5 + lift + leave * 1.5);
-    coin.rotation.set(-0.7, 0.35, time * 2.2);
+    const spin = 1 - easeOut(span(time, end, end + 2), 2);
+    // Its work done, the coin spins to rest on the corner of the card.
+    coin.position.set(
+      lerp(x + enter * 3, CARD.width / 2 - 0.35, park),
+      lerp(y + enter * 3, -CARD.height / 2 + 0.85, park) + Math.sin(park * Math.PI) * 0.6,
+      lerp(0.5 + lift, 0.22 + spin * 0.8, park) + Math.sin(park * Math.PI),
+    );
+    coin.rotation.set(-0.7 * (1 - park), lerp(0.35, spin * Math.PI * 6, park), lerp(time * 2.2, 0.15, park));
+    coin.scale.setScalar(lerp(1, 1.25, park));
     dust.move(time, flakes.map((flake) => (flake.down ? flake : null)));
     const enterCard = easeOut(span(time, -0.4, 0.7), 3);
-    card.position.y = lerp(-5, 0.88, enterCard);
+    const result = easeInOut(span(time, end + 0.1, end + 1.2), 2.2);
+    card.position.y = lerp(-5, lerp(0.88, 1.62, result), enterCard);
     card.rotation.set(lerp(-0.5, -0.04, enterCard), Math.sin(time * 0.5) * 0.05, down ? Math.sin(time * 40) * 0.0018 : 0);
     const closer = easeInOut(span(time, end * 0.6, end + 1), 2);
-    room.camera.position.z = lerp(9.6, 8.4, closer);
+    room.camera.position.z = lerp(lerp(9.6, 8.4, closer), 11, result);
   };
 };
