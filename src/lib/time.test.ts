@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isValidTimeZone, utcIsoToZonedLocal, zonedLocalToUtcIso, formatDuration } from './time';
+import { eventDay, isValidTimeZone, utcIsoToZonedLocal, zonedLocalToUtcIso, formatDuration } from './time';
 
 describe('zoned time conversion', () => {
   it('converts Manila local time (UTC+8, no DST)', () => {
@@ -34,5 +34,12 @@ describe('zoned time conversion', () => {
 describe('formatDuration', () => {
   it('shows minutes and seconds, adding hours when needed', () => {
     expect([0, 5, 75, 600, 3725, -3].map(formatDuration)).toEqual(['0:00', '0:05', '1:15', '10:00', '1:02:05', '0:00']);
+  });
+});
+
+describe('eventDay', () => {
+  it('gives the day where the event is held, not where the screen is', () => {
+    expect(eventDay('2026-12-26T17:00:00Z', 'Asia/Manila')).toEqual({ day: '27', month: 'December', year: '2026' });
+    expect(eventDay(null, 'Asia/Manila')).toBeNull();
   });
 });

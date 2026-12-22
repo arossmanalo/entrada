@@ -1,0 +1,126 @@
+/* The arrivals in the Gold script design, placed against the number on the wall behind. */
+.script-title__event {
+  position: absolute;
+  left: calc(59 * var(--u));
+  top: calc(9.8 * var(--u));
+  width: calc(37.4 * var(--u));
+}
+
+.script-title h1 {
+  display: grid;
+  font-weight: 400;
+}
+
+.script-title__headline,
+.script-title__rest {
+  display: grid;
+  text-transform: uppercase;
+}
+
+.script-title__headline {
+  height: calc(8.4 * var(--u));
+  font-family: var(--ev-display);
+  letter-spacing: 0.15em;
+}
+
+.script-title__rest {
+  height: calc(4.5 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.3em;
+}
+
+.script-title__day {
+  display: flex;
+  align-items: center;
+  gap: calc(2 * var(--u));
+  margin-top: calc(4 * var(--u));
+}
+
+.script-title__date {
+  padding-right: calc(2.1 * var(--u));
+  border-right: calc(0.36 * var(--u)) solid currentcolor;
+  font-size: calc(5.9 * var(--u));
+  font-weight: 500;
+  line-height: calc(7.4 * var(--u));
+}
+
+.script-title__month {
+  display: grid;
+  font-size: calc(2.4 * var(--u));
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  line-height: 1.06;
+  text-transform: uppercase;
+}
+
+.script-title__logo {
+  max-width: calc(20 * var(--u));
+  height: calc(5 * var(--u));
+  margin-top: calc(3 * var(--u));
+  object-fit: contain;
+}
+
+.script-title__line {
+  position: absolute;
+  left: calc(29 * var(--u));
+  top: calc(37.3 * var(--u));
+  font-size: calc(2.6 * var(--u));
+  font-style: italic;
+  letter-spacing: 0.13em;
+  line-height: 1.35;
+}
+
+.script-title__line > span {
+  display: block;
+}
+
+.script-title__line > span + span {
+  margin-left: 0.65em;
+}
+
+.script-title .title-card__corner {
+  right: calc(3.65 * var(--u));
+  bottom: calc(3.1 * var(--u));
+}
+
+.script-title .title-card__count {
+  display: block;
+  font-weight: 700;
+}
+
+.script-title .title-card__number {
+  color: inherit;
+  font: inherit;
+  vertical-align: bottom;
+  margin-right: 0.25em;
+}
+
+.script-title .title-card__scan {
+  display: block;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.09em;
+}
+
+/* No number to stand on the wall, so the name does. */
+.script-title__stage {
+  position: absolute;
+  inset: calc(6 * var(--u)) calc(6 * var(--u)) auto;
+  display: grid;
+  justify-items: center;
+}
+
+.script-title__name {
+  width: 100%;
+  height: calc(24 * var(--u));
+}
+
+.script-title--name .script-title__day {
+  margin-top: calc(2.6 * var(--u));
+}
+
+.script-title--name .script-title__line {
+  left: calc(4.2 * var(--u));
+  top: auto;
+  bottom: calc(4 * var(--u));
+}

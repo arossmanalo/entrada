@@ -1,5 +1,5 @@
 import { contrastRatio, mix } from './color';
-import type { EventTheme } from './eventTheme';
+import type { EventTheme, ThemeLook } from './eventTheme';
 import { fontStack } from './fonts';
 import { metalFor, metalShade } from './metal';
 
@@ -10,7 +10,7 @@ const INK_DARK = '#000000';
 const INK_LIGHT = '#ffffff';
 
 export interface ContrastWarning {
-  field: keyof EventTheme;
+  field: keyof ThemeLook;
   message: string;
   ratio: number;
 }
@@ -51,6 +51,10 @@ function mutedTextOn(background: string, text: string): string {
 export const STAGE_BACKGROUND = '#000000';
 export const STAGE_SURFACE = '#1d1d1f';
 
+/** The Gold script design's charcoal wall, and the same room on guests' phones, a step darker. */
+export const WALL_BACKGROUND = '#3d3b39';
+const WALL_PHONE_BACKGROUND = '#2b2a28';
+
 /** Lighten a colour toward white until it reads as text, on the black stage unless told otherwise. */
 export function liftForStage(colour: string, contrast = TEXT_CONTRAST, background = STAGE_BACKGROUND): string {
   for (const amount of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]) {
@@ -65,6 +69,14 @@ export function liftForStage(colour: string, contrast = TEXT_CONTRAST, backgroun
  * colour as the one accent, lifted where it would sink into the black.
  */
 export function onStage(theme: EventTheme): EventTheme {
+  if (theme.design === 'gold-script') {
+    return {
+      ...theme,
+      background: WALL_PHONE_BACKGROUND,
+      surface: WALL_BACKGROUND,
+      primary: scriptGold(theme.primary, WALL_BACKGROUND),
+    };
+  }
   return {
     ...theme,
     background: STAGE_BACKGROUND,
@@ -76,11 +88,21 @@ export function onStage(theme: EventTheme): EventTheme {
 /** The main screen is read from the back of a hall, so its colour stands out a little more. */
 export const SET_CONTRAST = 5;
 
+/** The event's metal as the pale, polished gold of the handwriting, readable on this wall. */
+function scriptGold(colour: string, wall: string): string {
+  return liftForStage(metalShade(metalFor(colour), 0.85, 0.7), SET_CONTRAST, wall);
+}
+
 /**
  * The theme as the main screen's set uses it: the event's main colour as the metal of the
- * sunburst, with the dim room it throws its light into behind the words.
+ * sunburst, with the dim room it throws its light into behind the words, or as the handwriting
+ * on the charcoal wall.
  */
 export function onSet(theme: EventTheme): EventTheme {
+  if (theme.design === 'gold-script') {
+    const primary = scriptGold(theme.primary, WALL_BACKGROUND);
+    return { ...theme, background: WALL_BACKGROUND, surface: '#4a4744', primary };
+  }
   const metal = metalFor(theme.primary);
   const background = metalShade(metal, 1.6, 0.024);
   return {
@@ -95,7 +117,7 @@ export function onSet(theme: EventTheme): EventTheme {
  * Accent is only ever used as a fill with `--ev-on-accent` text on it, never as text on
  * the background, so it has no contrast warning of its own.
  */
-export function deriveTheme(theme: EventTheme): DerivedTheme {
+export function deriveTheme(theme: ThemeLook): DerivedTheme {
   // Type on the stage and its panels stays neutral; only text on the event's colours leans.
   const text = readableTextOn(theme.background);
   const onSurface = readableTextOn(theme.surface);

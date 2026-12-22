@@ -15,13 +15,16 @@ import { resolveAnimation, SHUFFLE } from '../../lib/raffle/animationChoice';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { createStageSound, type StageSound } from '../raffle/sound';
 import { FitText } from '../stage/FitText';
-import { useRayCountdown, useStageLight } from '../stage/stageLight';
+import { ScriptFigure } from '../stage/script/ScriptFigure';
+import { StageName } from '../stage/StageName';
+import { useRayCountdown, useStageDesign, useStageLight } from '../stage/stageLight';
 import './WallExtras.css';
 
 function BingoWall({ extra, hubUrl }: { extra: Extract<WallExtra, { mode: 'bingo' }>; hubUrl: string }) {
   const called = new Set(extra.called);
   const last = extra.called[extra.called.length - 1];
   const { flare } = useStageLight();
+  const design = useStageDesign();
   // The sun flares for each new call and each winner, but not for what was already up.
   const moment = `${last ?? ''}-${extra.winners.length}`;
   const [seen] = useState(moment);
@@ -56,8 +59,15 @@ function BingoWall({ extra, hubUrl }: { extra: Extract<WallExtra, { mode: 'bingo
         </span>
         <span>{extra.status === 'live' ? `${extra.called.length} called` : 'Game over'}</span>
       </p>
+      <ScriptFigure
+        key={last}
+        text={last === undefined ? '' : `${last}`}
+        note={last === undefined ? undefined : BINGO_LETTERS[Math.floor((last - 1) / 15)]}
+        word="bingo"
+        still={last !== undefined}
+      />
       {last !== undefined ? (
-        <p className="sun-face sun-face--ball">
+        <p className={design === 'gold-script' ? 'visually-hidden' : 'sun-face sun-face--ball'}>
           <span className="visually-hidden">Last number: {bingoLabel(last)}</span>
           <span key={last} className="sun-face__call" aria-hidden="true">
             <span className="sun-face__letter">{BINGO_LETTERS[Math.floor((last - 1) / 15)]}</span>
@@ -122,14 +132,14 @@ function TimesUp({ sound }: { sound: StageSound | null }) {
     sound?.fanfare();
   }, [sound]);
   useEffect(() => flare(), [flare]);
-  return <FitText className="arrive" text="Time’s up" aspect={3.4} />;
+  return <StageName className="arrive" text="Time’s up" aspect={3.4} />;
 }
 
 /** The time left across the stage, with the sun's rays going out one by one behind it. */
 function TimeLeft({ left, full, sound }: { left: number; full: number; sound: StageSound | null }) {
   useRayCountdown(left <= 0 ? 1 : Math.min(left / full, 1));
   if (left <= 0) return <TimesUp sound={sound} />;
-  return <FitText text={formatDuration(Math.ceil(left))} aspect={3.4} maxLines={1} />;
+  return <StageName numerals text={formatDuration(Math.ceil(left))} aspect={3.4} maxLines={1} />;
 }
 
 function TimerWall({ extra }: { extra: Extract<WallExtra, { mode: 'timer' }> }) {

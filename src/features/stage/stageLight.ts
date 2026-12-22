@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect } from 'react';
+import type { StageDesign } from '../../lib/theme/eventTheme';
 import { metalFor, type LinearRgb } from '../../lib/theme/metal';
 import type { StageView } from './sunburst/views';
 
@@ -18,6 +19,13 @@ export const StageLightContext = createContext<StageLight>(DARK);
 
 /** The event's colour as the stage's metal, for anything solid that joins it there. */
 export const StageMetalContext = createContext<LinearRgb>(metalFor('#d4a64a'));
+
+/** Which of the main screen's designs is up, for scenes that are laid out differently in each. */
+export const StageDesignContext = createContext<StageDesign>('sunburst');
+
+export function useStageDesign(): StageDesign {
+  return useContext(StageDesignContext);
+}
 
 /** Whether the scene around this is on its way out, and so has no more say over the light. */
 export const LeavingContext = createContext(false);

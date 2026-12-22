@@ -5,8 +5,11 @@ import { ordinal } from '../../lib/ordinal';
 import { shortUrl } from '../../lib/shortUrl';
 import { triviaMoment } from '../../lib/trivia';
 import { useCelebration } from '../raffle/useCelebration';
-import { FitText } from '../stage/FitText';
-import { useRayCountdown, useStageLight, useStageMood } from '../stage/stageLight';
+import { ScriptFigure } from '../stage/script/ScriptFigure';
+import { GoldWord } from '../stage/script/GoldWord';
+import { StageFigure } from '../stage/StageFigure';
+import { StageName } from '../stage/StageName';
+import { useRayCountdown, useStageDesign, useStageLight, useStageMood } from '../stage/stageLight';
 import { Question } from './Question';
 import './TriviaWall.css';
 
@@ -43,11 +46,12 @@ function AskScene({ trivia, hubUrl }: { trivia: WallTriviaLive; hubUrl: string }
       <p className="scene__foot">
         <span>The button is on your phone at {shortUrl(hubUrl)}</span>
       </p>
-      <p className="sun-face">
-        <span className="visually-hidden">Question </span>
-        <span className="sun-face__number">{trivia.index + 1}</span>
-        <span className="sun-face__caption">of {trivia.total}</span>
-      </p>
+      <StageFigure
+        lead="Question"
+        figure={trivia.index + 1}
+        caption={`of ${trivia.total}`}
+        word="question"
+      />
       <span className="trivia-flash" aria-hidden="true" />
     </section>
   );
@@ -57,8 +61,10 @@ function Correct({ answer }: { answer: string | null }) {
   const ref = useRef<HTMLDivElement>(null);
   useStageMood('triumph');
   useCelebration(ref, true);
+  const design = useStageDesign();
   return (
     <div ref={ref} className="trivia-verdict trivia-verdict--correct">
+      {design === 'gold-script' ? <GoldWord text="correct" className="trivia-turn__script" /> : null}
       <span className="trivia-verdict__word">
         <Check aria-hidden="true" />
         Correct
@@ -68,7 +74,7 @@ function Correct({ answer }: { answer: string | null }) {
   );
 }
 
-/** The rays go out one after another, right around the sun. */
+/** The rays go out one after another, right around the sun, or the dust settles. */
 function Incorrect({ said }: { said: string | null }) {
   useRayCountdown(0);
   return (
@@ -87,15 +93,19 @@ function TurnScene({ trivia, holder }: { trivia: WallTriviaLive; holder: string 
   const { flare } = useStageLight();
   useEffect(() => flare(), [flare]);
   const wrong = trivia.verdict === false;
+  const design = useStageDesign();
   return (
     <section className="scene scene--centre trivia-turn" aria-live="polite">
       <p className="trivia-turn__prompt">{trivia.prompt}</p>
       <h2 className={wrong ? 'trivia-turn__name trivia-turn__name--wrong' : 'trivia-turn__name'}>
-        <FitText text={holder} aspect={4} maxLines={1} />
+        <StageName text={holder} aspect={4} maxLines={1} />
       </h2>
       <div className="trivia-turn__foot">
         {trivia.verdict === null ? (
-          <p className="trivia-turn__first">Pressed first</p>
+          <p className="trivia-turn__first">
+            {design === 'gold-script' ? <GoldWord text="first" className="trivia-turn__script" /> : null}
+            <span className="trivia-turn__said">Pressed first</span>
+          </p>
         ) : wrong ? (
           <Incorrect said={trivia.said} />
         ) : (
@@ -111,7 +121,7 @@ function AnswerScene({ trivia }: { trivia: WallTriviaLive }) {
     <section className="scene scene--centre trivia-turn" aria-live="polite">
       <p className="trivia-turn__prompt">{trivia.prompt}</p>
       <h2 className="trivia-turn__name">
-        <FitText text={trivia.answer ?? ''} aspect={4} />
+        <StageName text={trivia.answer ?? ''} aspect={4} />
       </h2>
       <div className="trivia-turn__foot">
         <p className="trivia-turn__first">The answer</p>
@@ -146,6 +156,7 @@ function FinalBoard({ title, board }: { title: string; board: TriviaScore[] }) {
               </li>
             ))}
           </ol>
+          <ScriptFigure text="1" word="first" />
         </>
       ) : (
         <p className="scene__note scene__note--beside">Nobody got one right this time.</p>
@@ -168,10 +179,11 @@ export function TriviaWall({ trivia, hubUrl }: { trivia: WallTrivia; hubUrl: str
         <p className="scene__foot">
           <span>Get ready on your phone at {shortUrl(hubUrl)}</span>
         </p>
-        <p className="sun-face">
-          <span className="sun-face__number">{trivia.total}</span>
-          <span className="sun-face__caption">{trivia.total === 1 ? 'question' : 'questions'}</span>
-        </p>
+        <StageFigure
+          figure={trivia.total}
+          caption={trivia.total === 1 ? 'question' : 'questions'}
+          word={trivia.total === 1 ? 'question' : 'questions'}
+        />
       </section>
     );
   }

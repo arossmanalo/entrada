@@ -10,7 +10,15 @@ import {
   STAGE_BACKGROUND,
   TEXT_CONTRAST,
 } from './deriveTheme';
-import { DEFAULT_THEME, parseEventTheme, THEME_PRESETS } from './eventTheme';
+import { DEFAULT_THEME, LINE_MAX, parseEventTheme, THEME_PRESETS, type EventTheme } from './eventTheme';
+
+/** Every preset in both designs. */
+const THEMES = THEME_PRESETS.flatMap(({ name, theme }) =>
+  (['sunburst', 'gold-script'] as const).map((design): { name: string; theme: EventTheme } => ({
+    name: `${name}, ${design}`,
+    theme: { ...DEFAULT_THEME, ...theme, design },
+  })),
+);
 
 describe('color', () => {
   it('parses short and long hex', () => {
@@ -89,6 +97,20 @@ describe('parseEventTheme', () => {
   });
 });
 
+describe('the main screen’s design', () => {
+  it('stays the sunburst for events saved before there was a choice, and for unknown designs', () => {
+    expect(parseEventTheme({ primary: '#123456' }).design).toBe('sunburst');
+    expect(parseEventTheme({ design: 'disco' }).design).toBe('sunburst');
+    expect(parseEventTheme({ design: 'gold-script' }).design).toBe('gold-script');
+  });
+
+  it('keeps an emptied line empty, and shortens one that would not fit', () => {
+    expect(parseEventTheme({}).line).toBe(DEFAULT_THEME.line);
+    expect(parseEventTheme({ line: '' }).line).toBe('');
+    expect(parseEventTheme({ line: 'x'.repeat(200) }).line).toHaveLength(LINE_MAX);
+  });
+});
+
 describe('onStage', () => {
   it('keeps a main colour that already reads on black', () => {
     expect(onStage({ ...DEFAULT_THEME, primary: '#d4a64a' }).primary).toBe('#d4a64a');
@@ -102,10 +124,10 @@ describe('onStage', () => {
     }
   });
 
-  it('puts every preset on the black stage with readable text on its colour', () => {
-    for (const preset of THEME_PRESETS) {
+  it('puts every preset on its stage with readable text on its colour', () => {
+    for (const preset of THEMES) {
       const { vars } = deriveTheme(onStage(preset.theme));
-      expect(vars['--ev-bg'], preset.name).toBe(STAGE_BACKGROUND);
+      if (preset.theme.design === 'sunburst') expect(vars['--ev-bg'], preset.name).toBe(STAGE_BACKGROUND);
       const onPrimary = vars['--ev-on-primary'] ?? '';
       const primary = vars['--ev-primary'] ?? '';
       expect(contrastRatio(onPrimary, primary), preset.name).toBeGreaterThanOrEqual(TEXT_CONTRAST);
@@ -115,7 +137,7 @@ describe('onStage', () => {
 
 describe('onSet', () => {
   it('keeps every preset readable on the main screen’s stage and panels', () => {
-    for (const preset of THEME_PRESETS) {
+    for (const preset of THEMES) {
       const { vars } = deriveTheme(onSet(preset.theme));
       const ratio = (fg: string, bg: string) => contrastRatio(vars[fg] ?? '', vars[bg] ?? '');
       expect(ratio('--ev-text', '--ev-bg'), preset.name).toBeGreaterThanOrEqual(TEXT_CONTRAST);

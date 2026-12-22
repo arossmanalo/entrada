@@ -1,0 +1,134 @@
+/* A 16:9 picture at the foot of the screen: on a taller one, the dust still lies at the bottom. */
+.wall-air {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: calc(100 * var(--u));
+  height: calc(56.25 * var(--u));
+  transform: translateX(-50%);
+}
+
+/* --- Dust -------------------------------------------------------------------------------- */
+
+.dust {
+  position: absolute;
+  bottom: 0;
+  opacity: 0;
+  transform: translateX(calc(14 * var(--u)));
+  transition:
+    opacity 900ms var(--ease-out),
+    transform 1700ms var(--enter);
+}
+
+.dust > canvas {
+  display: block;
+  width: 100%;
+  animation: dust-drift 24s ease-in-out infinite alternate;
+}
+
+.dust--low > canvas {
+  animation-duration: 31s;
+}
+
+.set[data-view='title'] .dust--rise,
+.set[data-view='side'] .dust--low,
+.set:is([data-view='show'], [data-view='triumph']) .dust--valley,
+.set[data-view='triumph'] .dust--haze {
+  opacity: var(--lit);
+  transform: none;
+}
+
+@keyframes dust-drift {
+  from {
+    transform: translate(calc(-1.1 * var(--u)), calc(0.5 * var(--u)));
+  }
+
+  to {
+    transform: translate(calc(1.1 * var(--u)), calc(-0.4 * var(--u)));
+  }
+}
+
+/* --- Beads and balloons ------------------------------------------------------------------ */
+
+/* --y counts up from the foot. The pictures leave room around the ball for its shadow. */
+.ball {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: calc(3.4 * var(--r) * var(--u));
+  height: calc(3.6 * var(--r) * var(--u));
+  transform: translate(calc((var(--x) - 1.7 * var(--r)) * var(--u)), calc((1.8 * var(--r) - var(--y)) * var(--u)));
+}
+
+.ball__picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: ball-bob 7s ease-in-out calc(var(--order) * -1.7s) infinite alternate;
+}
+
+.bead {
+  transition: transform 1500ms var(--enter) calc(var(--order) * 22ms);
+}
+
+@keyframes ball-bob {
+  from {
+    transform: translateY(calc(-0.22 * var(--u)));
+  }
+
+  to {
+    transform: translateY(calc(0.22 * var(--u)));
+  }
+}
+
+/* Waiting out of sight above. A winner calls them up from below, and they float on when it's over. */
+.balloon {
+  translate: 0 calc(-78 * var(--u));
+  visibility: hidden;
+  transition:
+    translate 1500ms cubic-bezier(0.5, 0, 0.8, 0.6),
+    visibility 0s 1500ms;
+}
+
+.balloon .ball__picture {
+  animation-name: balloon-sway;
+}
+
+.set[data-view='triumph'] .balloon {
+  translate: 0 0;
+  visibility: visible;
+  transition: none;
+  animation: balloon-rise 2600ms cubic-bezier(0.16, 0.8, 0.3, 1) calc(250ms + var(--order) * 170ms) backwards;
+}
+
+/* Beside a raffle's final name there is room for them all; other names run wider. */
+.set:not(:has(.winner-card)) .balloon--inner {
+  display: none;
+}
+
+@keyframes balloon-rise {
+  from {
+    translate: 0 calc(78 * var(--u));
+  }
+}
+
+@keyframes balloon-sway {
+  from {
+    transform: translateY(calc(-0.5 * var(--u))) rotate(-2.5deg);
+  }
+
+  to {
+    transform: translateY(calc(0.5 * var(--u))) rotate(2.5deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dust,
+  .dust > canvas,
+  .bead,
+  .ball__picture,
+  .set[data-view] .balloon {
+    animation: none;
+    transition: none;
+  }
+}

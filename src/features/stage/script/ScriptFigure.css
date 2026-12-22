@@ -1,0 +1,80 @@
+/* Placed from the scene's right edge, which is the picture's own. */
+.giant {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: calc(46 * var(--u));
+  height: calc(56.25 * var(--u));
+  pointer-events: none;
+}
+
+.giant > * {
+  position: absolute;
+}
+
+.giant__figure {
+  --size: calc(37 * var(--u));
+  right: calc(-4 * var(--u));
+  top: calc(26 * var(--u) - 0.86 * var(--size));
+  font-size: var(--size);
+  line-height: 1;
+  letter-spacing: -0.033em;
+  white-space: nowrap;
+}
+
+.giant[data-length='1'] > .giant__figure {
+  right: calc(3 * var(--u));
+}
+
+.giant[data-length='3'] > .giant__figure {
+  --size: calc(24 * var(--u));
+  right: calc(-2 * var(--u));
+}
+
+.giant[data-length='4'] > .giant__figure {
+  --size: calc(17.5 * var(--u));
+  right: calc(0.5 * var(--u));
+}
+
+/* Its foot stands below the number, so the word crosses it on the way up. */
+.giant__word {
+  left: calc(4 * var(--u));
+  bottom: calc(1.6 * var(--u));
+  /* A long word is written smaller, so it never runs off the top. */
+  font-size: min(calc(24.5 * var(--u)), calc(54 * var(--u) / var(--tall, 2)));
+}
+
+.giant[data-length='1'] > .giant__word {
+  left: calc(9 * var(--u));
+}
+
+/* These words have a loop that would reach into the check-in code. */
+.giant:is([data-word='first'], [data-word^='question']) > .giant__word {
+  left: calc(3.5 * var(--u));
+}
+
+.giant__note {
+  right: calc(4 * var(--u));
+  top: calc(27.5 * var(--u));
+  color: var(--ev-primary);
+  font-family: var(--ev-display);
+  font-size: calc(9 * var(--u));
+  line-height: 1;
+}
+
+/* A figure that changes in place, as in a countdown, settles at once instead of arriving. */
+.giant__figure img {
+  animation: giant-settle 260ms var(--ease-out);
+}
+
+@keyframes giant-settle {
+  from {
+    transform: scale(1.035);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .giant__figure img {
+    animation: none;
+  }
+}

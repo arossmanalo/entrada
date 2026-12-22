@@ -1,8 +1,11 @@
 import { isHexColor } from './color';
 import { DEFAULT_FONT, findFont } from './fonts';
 
-/** What an event stores in `events.theme`. Everything else is derived. */
-export interface EventTheme {
+/** What the main screen looks like. An event saved before there was a choice has the sunburst. */
+export type StageDesign = 'sunburst' | 'gold-script';
+
+/** The colours and font a preset sets, leaving the main screen's design alone. */
+export interface ThemeLook {
   primary: string;
   accent: string;
   background: string;
@@ -10,10 +13,20 @@ export interface EventTheme {
   font: string;
 }
 
+/** What an event stores in `events.theme`. Everything else is derived. */
+export interface EventTheme extends ThemeLook {
+  design: StageDesign;
+  /** A few words under the number in the Gold script design; empty for none. */
+  line: string;
+}
+
 export interface ThemePreset {
   name: string;
-  theme: EventTheme;
+  theme: ThemeLook;
 }
+
+/** Longer than this no longer fits its place on the main screen. */
+export const LINE_MAX = 60;
 
 export const THEME_PRESETS: readonly ThemePreset[] = [
   {
@@ -47,7 +60,11 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
   },
 ];
 
-export const DEFAULT_THEME: EventTheme = THEME_PRESETS[0]!.theme;
+export const DEFAULT_THEME: EventTheme = {
+  ...THEME_PRESETS[0]!.theme,
+  design: 'sunburst',
+  line: 'Eat, laugh, celebrate, and make memories!',
+};
 
 function pickColor(value: unknown, fallback: string): string {
   return typeof value === 'string' && isHexColor(value) ? value : fallback;
@@ -63,5 +80,7 @@ export function parseEventTheme(value: unknown): EventTheme {
     background: pickColor(input.background, DEFAULT_THEME.background),
     surface: pickColor(input.surface, DEFAULT_THEME.surface),
     font,
+    design: input.design === 'gold-script' ? 'gold-script' : DEFAULT_THEME.design,
+    line: typeof input.line === 'string' ? input.line.slice(0, LINE_MAX) : DEFAULT_THEME.line,
   };
 }

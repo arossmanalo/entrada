@@ -6,8 +6,9 @@ import { assetUrl } from '../../api/storage';
 import { EventThemeScope } from '../../components/EventThemeScope';
 import { eventNumber } from '../../lib/eventNumber';
 import { isHexColor } from '../../lib/theme/color';
-import { THEME_PRESETS, type EventTheme } from '../../lib/theme/eventTheme';
+import { LINE_MAX, THEME_PRESETS, type EventTheme, type StageDesign, type ThemeLook } from '../../lib/theme/eventTheme';
 import { EVENT_FONTS } from '../../lib/theme/fonts';
+import { ChoiceCards } from '../../components/ChoiceCards';
 import { Select } from '../../components/Select';
 import { StageSet } from '../stage/StageSet';
 import { TitleCard } from '../wall/TitleCard';
@@ -21,13 +22,24 @@ const COLOR_FIELDS: { key: ColorKey; label: string; hint: string }[] = [
   {
     key: 'primary',
     label: 'Main colour',
-    hint: 'The metal of the sunburst on the main screen, and the buttons on guests’ phones. Dark colours are lightened wherever they have to be read.',
+    hint: 'The metal on the main screen, and the buttons on guests’ phones. Dark colours are lightened wherever they have to be read.',
   },
   { key: 'accent', label: 'Accent', hint: 'Confetti, and the trim on the raffle draws.' },
 ];
 
+const DESIGNS: { value: StageDesign; label: string; hint: string }[] = [
+  { value: 'sunburst', label: 'Sunburst', hint: 'A retro sun and its rays on a dark, polished stage.' },
+  { value: 'gold-script', label: 'Gold script', hint: 'Solid white numbers, gold handwriting and gold dust on charcoal.' },
+];
+
+const LOOK_KEYS = ['primary', 'accent', 'background', 'surface', 'font'] as const;
+
+function sameLook(a: ThemeLook, b: ThemeLook): boolean {
+  return LOOK_KEYS.every((key) => a[key].toLowerCase() === b[key].toLowerCase());
+}
+
 function sameTheme(a: EventTheme, b: EventTheme): boolean {
-  return (Object.keys(a) as (keyof EventTheme)[]).every((key) => a[key].toLowerCase() === b[key].toLowerCase());
+  return sameLook(a, b) && a.design === b.design && a.line === b.line;
 }
 
 export function ThemeTab() {
@@ -51,8 +63,9 @@ export function ThemeTab() {
     }
   }
 
-  function applyTheme(theme: EventTheme) {
-    setDraft(theme);
+  /** A preset only brings a look, so the main screen keeps its design. */
+  function applyTheme(theme: ThemeLook) {
+    setDraft((current) => ({ ...current, ...theme }));
     setHexText({ primary: theme.primary, accent: theme.accent });
   }
 
@@ -61,7 +74,9 @@ export function ThemeTab() {
     setSaving(true);
     setError(null);
     try {
-      replaceEvent(await updateEvent(event.id, { theme: draft }));
+      const saved = await updateEvent(event.id, { theme: { ...draft, line: draft.line.trim() } });
+      replaceEvent(saved);
+      setDraft(saved.theme);
       showToast('Theme saved');
     } catch (saveError: unknown) {
       setError(errorMessage(saveError));
@@ -74,6 +89,28 @@ export function ThemeTab() {
     <div className="theme-tab">
       <div className="theme-tab__controls">
         <section className="theme-tab__group">
+          <ChoiceCards
+            legend="Main screen design"
+            name="stage-design"
+            choices={DESIGNS}
+            value={draft.design}
+            onChange={(design) => setDraft((current) => ({ ...current, design }))}
+          />
+          {draft.design === 'gold-script' ? (
+            <label className="field">
+              <span className="field__label">Line under the number</span>
+              <input
+                className="input"
+                value={draft.line}
+                maxLength={LINE_MAX}
+                onChange={(changeEvent) => setDraft((current) => ({ ...current, line: changeEvent.target.value }))}
+              />
+              <span className="field__hint">Shown while guests arrive. Leave it empty for none.</span>
+            </label>
+          ) : null}
+        </section>
+
+        <section className="theme-tab__group">
           <h2>Start from a preset</h2>
           <div className="preset-list">
             {THEME_PRESETS.map((preset) => (
@@ -81,7 +118,7 @@ export function ThemeTab() {
                 key={preset.name}
                 type="button"
                 className="preset"
-                aria-pressed={sameTheme(preset.theme, draft)}
+                aria-pressed={sameLook(preset.theme, draft)}
                 onClick={() => applyTheme(preset.theme)}
               >
                 <span className="preset__swatches" aria-hidden="true">
@@ -166,6 +203,7 @@ export function ThemeTab() {
               event={{ ...event, checkedInCount: 128 }}
               logo={logo}
               hasNumber={number !== null}
+              line={draft.line}
               qrUrl={null}
             />
           </StageSet>

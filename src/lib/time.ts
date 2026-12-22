@@ -80,6 +80,18 @@ export function formatEventDate(iso: string | null, timeZone: string): string {
   }).format(new Date(iso));
 }
 
+/** The day an event is on where it is held, in parts to set as lettering. Null without a date. */
+export function eventDay(
+  iso: string | null,
+  timeZone: string,
+): { day: string; month: string; year: string } | null {
+  if (!iso) return null;
+  const date = new Date(iso);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat('en-PH', { timeZone, ...options }).format(date);
+  return { day: part({ day: 'numeric' }), month: part({ month: 'long' }), year: part({ year: 'numeric' }) };
+}
+
 export function formatClock(iso: string, timeZone: string): string {
   return new Intl.DateTimeFormat('en-PH', { timeZone, hour: 'numeric', minute: '2-digit' }).format(new Date(iso));
 }

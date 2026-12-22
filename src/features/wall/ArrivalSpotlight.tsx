@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { FitText } from '../stage/FitText';
-import { useStageLight, useStageMood } from '../stage/stageLight';
+import { GoldWord } from '../stage/script/GoldWord';
+import { StageName } from '../stage/StageName';
+import { useStageDesign, useStageLight, useStageMood } from '../stage/stageLight';
 
 /** How long a new arrival holds the stage before the event's number comes back. */
 const HOLD_MS = 3600;
@@ -19,6 +20,7 @@ interface Props {
  */
 export function ArrivalSpotlight({ newestKey, firstName }: Props) {
   const { flare } = useStageLight();
+  const design = useStageDesign();
   const [baselineKey] = useState(newestKey);
   const [leavingKey, setLeavingKey] = useState<string | null>(null);
   const [doneKey, setDoneKey] = useState<string | null>(null);
@@ -40,8 +42,12 @@ export function ArrivalSpotlight({ newestKey, firstName }: Props) {
   if (!active) return null;
   return (
     <div className="spotlight" data-leaving={leaving ? '' : undefined} aria-hidden="true">
-      <p className="spotlight__caption">Welcome</p>
-      <FitText key={newestKey} className="spotlight__name arrive" text={firstName} aspect={4} maxLines={1} />
+      {design === 'gold-script' ? (
+        <GoldWord key={`welcome-${newestKey}`} text="welcome" className="spotlight__script" />
+      ) : (
+        <p className="spotlight__caption">Welcome</p>
+      )}
+      <StageName key={newestKey} className="spotlight__name arrive" text={firstName} aspect={4} maxLines={1} />
     </div>
   );
 }

@@ -1,0 +1,59 @@
+/* Solid white lettering: each letter is a picture laid exactly over the letter it shows. */
+.solid {
+  color: var(--ev-text);
+}
+
+.solid--digit {
+  font-family: 'Archivo Black', sans-serif;
+}
+
+.solid--letter {
+  font-family: 'Gupter', 'Crimson Pro Variable', serif;
+  letter-spacing: 0.09em;
+}
+
+/* The space after the last letter would push centred names to the left. */
+.solid--letter .fit__line {
+  margin-right: -0.09em;
+}
+
+.solid--letter .fit__inner {
+  line-height: 1.02;
+}
+
+.solid--digit .fit__inner {
+  line-height: 1;
+}
+
+.solid [data-solid] {
+  color: transparent;
+}
+
+.solid__glyph {
+  position: relative;
+}
+
+/* Placed from the top of the letter's line, in ems, by numbers that come with each picture. */
+.solid__glyph > img {
+  position: absolute;
+  max-width: none;
+  animation: solid-land 620ms var(--enter) var(--order) backwards;
+}
+
+/* A clock's digits change every second, so each new one is simply there. */
+.fit.solid--digit .solid__glyph > img {
+  animation: none;
+}
+
+@keyframes solid-land {
+  from {
+    opacity: 0;
+    transform: translateY(0.14em) scale(1.12);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solid__glyph > img {
+    animation: none;
+  }
+}

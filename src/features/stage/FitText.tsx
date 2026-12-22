@@ -14,7 +14,7 @@ function fit(box: HTMLElement, inner: HTMLElement) {
  * Sets what's inside as large as its box allows, whatever the words or the event's font. The
  * box takes its size from the layout; everything inside must be sized in ems.
  */
-function FitBox({ className, children }: { className: string; children: ReactNode }) {
+export function FitBox({ className, children }: { className: string; children: ReactNode }) {
   const boxRef = useRef<HTMLSpanElement>(null);
   const innerRef = useRef<HTMLSpanElement>(null);
 

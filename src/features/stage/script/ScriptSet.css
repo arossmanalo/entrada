@@ -1,0 +1,91 @@
+/* The Gold script design's room. Its scenes are laid out in ScriptScenes.css. */
+.set.set--script {
+  /* The warm white of the solid letters. */
+  --ev-text: #f6f4f2;
+  --ev-display: 'Gupter', 'Crimson Pro Variable', serif;
+  --rule: color-mix(in oklab, var(--ev-text), transparent 72%);
+  font-family: 'Crimson Pro Variable', serif;
+  color: var(--ev-text);
+}
+
+/* The big softbox high on the left, as in the pictures of the letters. */
+.wall-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(110% 130% at 32% 18%, rgb(255 246 232 / 0.05), transparent 55%, rgb(0 0 0 / 0.2));
+}
+
+/* --- The event's number ------------------------------------------------------------------ */
+
+.wall-number {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(100 * var(--u));
+  height: calc(56.25 * var(--u));
+  transform: translateX(-50%);
+  transition: opacity 500ms var(--ease-out);
+}
+
+.wall-number > * {
+  position: absolute;
+}
+
+.wall-number__digits {
+  --size: calc(46.35 * var(--u));
+  right: calc(44.1 * var(--u));
+  /* The digits stand on one line whatever their size: a little over half way down. */
+  top: calc(31.6 * var(--u) - 0.86 * var(--size));
+  font-size: var(--size);
+  line-height: 1;
+  letter-spacing: -0.055em;
+  white-space: nowrap;
+}
+
+.wall-number[data-length='1'] .wall-number__digits {
+  right: calc(54 * var(--u));
+}
+
+.wall-number[data-length='3'] .wall-number__digits {
+  --size: calc(30 * var(--u));
+}
+
+.wall-number[data-length='4'] .wall-number__digits {
+  --size: calc(22 * var(--u));
+}
+
+.wall-number__word {
+  left: calc(4 * var(--u));
+  top: calc(3 * var(--u));
+  font-size: calc(21 * var(--u));
+}
+
+/* The family's own handwriting, exactly where it runs on their welcome sign. */
+.wall-number__word--fifty {
+  left: calc(-2.92 * var(--u));
+  top: calc(0.52 * var(--u));
+  font-size: calc(44.79 * var(--u));
+}
+
+.wall-number__word--fifty > .gold-word__flat {
+  font-size: 0.45em;
+}
+
+/* The next scene has the wall to itself; the number lands again when the arrivals return. */
+.set--script:not([data-view='title']) .wall-number {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 380ms var(--ease-out),
+    visibility 0s 380ms;
+}
+
+.set--script:not([data-view='title']) .wall-number :is(img, .gold) {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wall-number {
+    transition: none;
+  }
+}

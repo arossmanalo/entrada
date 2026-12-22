@@ -3,7 +3,8 @@ import '@fontsource/righteous/400.css';
 import { EventThemeScope } from '../../components/EventThemeScope';
 import type { EventTheme } from '../../lib/theme/eventTheme';
 import { metalFor, metalShade } from '../../lib/theme/metal';
-import { StageLightContext, StageMetalContext, type StageLight } from './stageLight';
+import { ScriptSet } from './script/ScriptSet';
+import { StageDesignContext, StageLightContext, StageMetalContext, type StageLight } from './stageLight';
 import { Sunburst } from './Sunburst';
 import { POSES, sunOnScreen, type StageView } from './sunburst/views';
 import './StageSet.css';
@@ -14,7 +15,7 @@ const LETTERING = 'Righteous';
 interface Props {
   theme: EventTheme;
   view?: StageView;
-  /** Up to four digits to stand in front of the sun in the title view. */
+  /** Up to four digits to stand in front of the sun, or on the wall, in the title view. */
   digits?: string | null;
   className?: string;
   children: ReactNode;
@@ -25,13 +26,17 @@ const GAME_SUN = sunOnScreen(POSES.side);
 
 type StageStyle = CSSProperties & Record<`--${string}`, string | number>;
 
+/** How much of the dust is left in the air when a countdown has run out. */
+const LEAST_DUST = 0.25;
+
 /**
- * The set every main screen scene plays on: a golden sun on a polished stage, its rays in the
- * event's colour. It stays up while the scenes change, and its light glides to where the next
- * scene needs it, so the room never drops back to an empty screen.
+ * The set every main screen scene plays on, in the design the event has chosen: a golden sun on a
+ * polished stage, its rays in the event's colour, or a charcoal wall with gold handwriting and
+ * dust. It stays up while the scenes change, and its light glides to where the next scene needs
+ * it, so the room never drops back to an empty screen.
  */
 export function StageSet({ theme, view = 'show', digits = null, className, children }: Props) {
-  const { primary } = theme;
+  const { primary, design } = theme;
   // By colour, not by theme object: each resync brings a new object with the same colours.
   const metal = useMemo(() => metalFor(primary), [primary]);
   const [painting, setPainting] = useState(false);
@@ -44,6 +49,8 @@ export function StageSet({ theme, view = 'show', digits = null, className, child
   );
 
   const shown = mood ?? view;
+  const lit = countdown ?? 1;
+  const scripted = design === 'gold-script';
   const sun = sunOnScreen(POSES[shown]);
   const style: StageStyle = {
     '--sun-right': sun.right,
@@ -54,30 +61,44 @@ export function StageSet({ theme, view = 'show', digits = null, className, child
     '--game-sun-radius': GAME_SUN.radius,
     '--set-metal': metalShade(metal, 1.2, 0.5),
     '--set-floor': metalShade(metal, 1.8, 0.025),
-    '--set-title': metalShade(metal, 0.5),
+    '--set-title': scripted ? 'var(--ev-text)' : metalShade(metal, 0.5),
+    '--lit': LEAST_DUST + (1 - LEAST_DUST) * lit,
   };
 
   return (
     <EventThemeScope theme={theme} room="set" className={['event-stage', className].filter(Boolean).join(' ')}>
-      <div className="set" data-view={shown} data-painting={painting ? '' : undefined} style={style}>
-        <div className="set__flat" aria-hidden="true">
-          <span className="set__flat-rays" />
-          <span className="set__flat-sun" />
-          <span className="set__flat-floor" />
-          {digits ? <span className="set__flat-number">{digits}</span> : null}
-        </div>
-        <Sunburst
-          metal={metal}
-          view={shown}
-          digits={digits}
-          family={LETTERING}
-          lit={countdown ?? 1}
-          flares={flares}
-          onPainting={setPainting}
-        />
+      <div
+        className={scripted ? 'set set--script' : 'set'}
+        data-view={shown}
+        data-painting={painting ? '' : undefined}
+        style={style}
+      >
         <StageMetalContext.Provider value={metal}>
           <StageLightContext.Provider value={light}>
-            <div className="set__content">{children}</div>
+            <StageDesignContext.Provider value={design}>
+              {scripted ? (
+                <ScriptSet view={shown} digits={digits} flares={flares} />
+              ) : (
+                <>
+                  <div className="set__flat" aria-hidden="true">
+                    <span className="set__flat-rays" />
+                    <span className="set__flat-sun" />
+                    <span className="set__flat-floor" />
+                    {digits ? <span className="set__flat-number">{digits}</span> : null}
+                  </div>
+                  <Sunburst
+                    metal={metal}
+                    view={shown}
+                    digits={digits}
+                    family={LETTERING}
+                    lit={lit}
+                    flares={flares}
+                    onPainting={setPainting}
+                  />
+                </>
+              )}
+              <div className="set__content">{children}</div>
+            </StageDesignContext.Provider>
           </StageLightContext.Provider>
         </StageMetalContext.Provider>
       </div>

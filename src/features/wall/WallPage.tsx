@@ -16,6 +16,9 @@ import { PublicMessage } from '../checkin/PublicShell';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
 import { SceneSwitch } from '../stage/SceneSwitch';
+import { ScriptFigure } from '../stage/script/ScriptFigure';
+import { GoldWord } from '../stage/script/GoldWord';
+import { useStageDesign } from '../stage/stageLight';
 import { StageSet } from '../stage/StageSet';
 import { ArrivalSpotlight } from './ArrivalSpotlight';
 import { Question } from './Question';
@@ -87,6 +90,7 @@ function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
           <span>{where}</span>
           <span>{votes} so far, winner revealed here</span>
         </p>
+        <ScriptFigure text={`${poll.total}`} word={poll.total === 1 ? 'vote' : 'votes'} />
       </section>
     );
   }
@@ -117,6 +121,7 @@ function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
         <span>{where}</span>
         <span>{votes}</span>
       </p>
+      <ScriptFigure text={`${poll.total}`} word={poll.total === 1 ? 'vote' : 'votes'} />
     </section>
   );
 }
@@ -124,6 +129,7 @@ function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
 function TopQuestions({ questions, hubUrl }: { questions: WallQuestion[]; hubUrl: string }) {
   const [first, ...rest] = questions;
   const votes = (count: number) => `${count} ${count === 1 ? 'vote' : 'votes'}`;
+  const design = useStageDesign();
   return (
     <section className="scene" aria-live="polite">
       {first ? (
@@ -138,9 +144,11 @@ function TopQuestions({ questions, hubUrl }: { questions: WallQuestion[]; hubUrl
               </li>
             ))}
           </ol>
+          <ScriptFigure text={`${first.votes}`} word={first.votes === 1 ? 'vote' : 'votes'} />
         </>
       ) : (
         <>
+          {design === 'gold-script' ? <GoldWord text="ask away" className="scene__flourish" /> : null}
           <Question text="Ask the host anything" />
           <p className="scene__note scene__note--beside">Questions appear here once the host approves them.</p>
         </>
@@ -172,6 +180,7 @@ function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
                 </li>
               ))}
             </ol>
+            <ScriptFigure text="1" word="first" />
           </>
         ) : (
           <>
@@ -229,6 +238,9 @@ function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
         </span>
       </p>
       {!revealed && quiz.secondsLeft !== null ? <QuizTimer key={`time-${quiz.index}`} seconds={quiz.secondsLeft} /> : null}
+      {revealed && quiz.correctIndex !== null ? (
+        <ScriptFigure text={LETTERS[quiz.correctIndex] ?? ''} word="correct" />
+      ) : null}
     </section>
   );
 }
@@ -304,7 +316,13 @@ export function WallView({
           <main className={`wall__scene wall__scene--${view}${showJoin ? ' wall__scene--with-code' : ''}`}>
             {onTitle ? (
               <>
-                <TitleCard event={event} logo={logo} hasNumber={number !== null} qrUrl={qrUrl} />
+                <TitleCard
+                  event={event}
+                  logo={logo}
+                  hasNumber={number !== null}
+                  line={event.theme.line}
+                  qrUrl={qrUrl}
+                />
                 <ArrivalSpotlight
                   newestKey={newest ? `${newest.checkedInAt}-${newest.firstName}` : null}
                   firstName={newest?.firstName ?? ''}

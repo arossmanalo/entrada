@@ -1,0 +1,379 @@
+/*
+ * Every main screen scene in the Gold script design. The markup is the same as for the sunburst;
+ * this lays it out on the charcoal wall: words in a column at the left beside a giant figure, or
+ * in the middle around a solid name, ruled lines instead of panels.
+ */
+.set--script .scene {
+  padding: calc(4.4 * var(--u)) calc(45.4 * var(--u)) calc(3.4 * var(--u)) calc(4.7 * var(--u));
+}
+
+.set--script :is(.scene--wide, .scene--centre) {
+  padding-right: calc(4.7 * var(--u));
+}
+
+.set--script .scene__question {
+  height: calc(13.5 * var(--u));
+  letter-spacing: 0.02em;
+}
+
+.set--script .scene__question--short {
+  height: calc(6 * var(--u));
+}
+
+.set--script .scene__question .fit__inner {
+  line-height: 1.12;
+}
+
+.set--script :is(.scene__note, .scene__foot, .wall__asked, .trivia-turn__prompt, .raffle__status, .reveal__intro > p) {
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+}
+
+.set--script .scene__foot {
+  font-size: calc(1.8 * var(--u));
+}
+
+.set--script .scene__foot > span:nth-child(2) {
+  color: inherit;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.set--script .scene__flourish {
+  align-self: start;
+  margin: calc(-1 * var(--u)) 0 calc(-7 * var(--u)) calc(-2 * var(--u));
+  font-size: calc(21 * var(--u));
+}
+
+/* Under the giant figure: the code, with its words above it. */
+.set--script .wall__join {
+  right: calc(3.65 * var(--u));
+  bottom: calc(3.1 * var(--u));
+  flex-direction: column;
+  gap: calc(0.7 * var(--u));
+  font-size: calc(1.7 * var(--u));
+}
+
+.set--script .wall__join p > :first-child {
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.09em;
+}
+
+.set--script .wall__join-count {
+  order: -1;
+  font-weight: 700;
+}
+
+.set--script .wall__code {
+  border-radius: calc(0.3 * var(--u));
+}
+
+/* --- Ruled lists -------------------------------------------------------------------------- */
+
+.set--script :is(.wall__choices, .wall__options, .wall__questions, .wall__board) {
+  gap: 0;
+  align-content: start;
+  font-weight: 600;
+}
+
+.set--script :is(.wall__choice, .wall__option, .wall__questions li, .wall__board li) {
+  border-top: calc(0.1 * var(--u)) solid var(--rule);
+}
+
+.set--script :is(.wall__choice, .wall__option, .wall__questions li, .wall__board li):last-child {
+  border-bottom: calc(0.1 * var(--u)) solid var(--rule);
+}
+
+.set--script .wall__choices {
+  align-content: stretch;
+  max-height: calc(27 * var(--u));
+  margin-bottom: 0;
+  font-size: calc(2.8 * var(--u));
+}
+
+.set--script .wall__choices--long {
+  font-size: calc(1.9 * var(--u));
+}
+
+.set--script .wall__choice {
+  gap: calc(2 * var(--u));
+  padding: 0 calc(1.2 * var(--u));
+  border-radius: 0;
+  background: none;
+}
+
+.set--script .wall__choice--correct {
+  background: var(--ev-primary);
+}
+
+.set--script .wall__options {
+  font-size: calc(2.7 * var(--u));
+}
+
+.set--script .wall__options--close {
+  align-content: stretch;
+  font-size: calc(2 * var(--u));
+}
+
+.set--script .wall__option {
+  align-content: center;
+  padding: calc(1.1 * var(--u)) 0;
+}
+
+.set--script .wall__options--close .wall__option {
+  padding: 0;
+}
+
+.set--script .wall__option-bar {
+  height: calc(0.45 * var(--u));
+  border-radius: 0;
+  background: rgb(0 0 0 / 0.22);
+}
+
+.set--script .wall__option--leading .wall__option-label {
+  color: var(--ev-text);
+}
+
+.set--script .wall__nominees {
+  align-content: space-evenly;
+  max-height: calc(26 * var(--u));
+  font-family: var(--ev-display);
+  font-weight: 400;
+}
+
+.set--script .wall__nominees--close {
+  font-size: calc(3.1 * var(--u));
+}
+
+.set--script :is(.wall__questions, .wall__board) {
+  font-size: calc(2.2 * var(--u));
+}
+
+.set--script .wall__questions li {
+  padding: calc(0.75 * var(--u)) 0;
+}
+
+/* Up to seven rows close up together until they all fit. */
+.set--script .wall__board {
+  grid-auto-rows: minmax(0, calc(4.3 * var(--u)));
+}
+
+.set--script .wall__board li {
+  align-items: center;
+}
+
+/* --- Around a solid name ------------------------------------------------------------------ */
+
+.set--script .spotlight {
+  inset: 0;
+  display: block;
+}
+
+.set--script .spotlight__name {
+  position: absolute;
+  top: calc(11 * var(--u));
+  left: calc(8 * var(--u));
+  width: calc(84 * var(--u));
+  height: calc(18 * var(--u));
+}
+
+/* The rest of the arrivals make room for the guest, all but the check-in code. */
+.set--script .title-card > * {
+  transition: opacity 400ms var(--ease-out);
+}
+
+.set--script:has(.spotlight:not([data-leaving])) .title-card > :not(.title-card__corner) {
+  opacity: 0;
+}
+
+/* The handwriting crosses the foot of the name, in front of it. */
+.set--script :is(.spotlight__script, .trivia-turn__script, .winner-card__script) {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  translate: -50% 0;
+  rotate: -7deg;
+}
+
+.set--script .spotlight__script {
+  top: calc(20 * var(--u));
+  font-size: calc(23 * var(--u));
+}
+
+.set--script .trivia-turn {
+  display: block;
+  padding: 0;
+}
+
+.set--script .trivia-turn__prompt {
+  position: absolute;
+  top: calc(5.6 * var(--u));
+  left: calc(8 * var(--u));
+  width: calc(84 * var(--u));
+  max-width: none;
+  font-size: calc(2.7 * var(--u));
+}
+
+.set--script .trivia-turn__name {
+  position: absolute;
+  top: calc(11.5 * var(--u));
+  left: calc(14 * var(--u));
+  width: calc(72 * var(--u));
+  height: calc(19 * var(--u));
+  transition: opacity 500ms var(--ease-out);
+}
+
+.set--script .trivia-turn__name--wrong {
+  opacity: 0.3;
+}
+
+.set--script .trivia-turn__foot {
+  position: static;
+  display: block;
+}
+
+.set--script .trivia-turn__first:has(.trivia-turn__script) > .trivia-turn__said,
+.set--script .trivia-verdict:has(.trivia-turn__script) > .trivia-verdict__word {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.set--script .trivia-turn__first {
+  position: absolute;
+  inset: calc(34 * var(--u)) 0 auto;
+  font-family: inherit;
+  font-size: calc(2.6 * var(--u));
+}
+
+.set--script .trivia-turn__first > .trivia-turn__script {
+  top: calc(-17.5 * var(--u));
+  left: 57%;
+  font-size: calc(29 * var(--u));
+}
+
+.set--script .trivia-verdict {
+  position: absolute;
+  inset: calc(35 * var(--u)) 0 auto;
+}
+
+.set--script .trivia-verdict > .trivia-turn__script {
+  top: calc(-15.5 * var(--u));
+  left: 53%;
+  font-size: calc(24 * var(--u));
+}
+
+.set--script .trivia-verdict--correct > .trivia-verdict__detail {
+  margin-top: calc(11 * var(--u));
+}
+
+.set--script .trivia-verdict__word {
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* --- Winners and prizes ------------------------------------------------------------------- */
+
+.set--script .winner-card {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.set--script .winner-card > .winner-card__name {
+  position: absolute;
+  top: calc(11.6 * var(--u));
+  left: calc(21.5 * var(--u));
+  width: calc(57 * var(--u));
+  height: calc(24 * var(--u));
+}
+
+.set--script .winner-card__prize {
+  position: absolute;
+  top: calc(4.4 * var(--u));
+  left: calc(12 * var(--u));
+  width: calc(76 * var(--u));
+  color: inherit;
+  font-family: inherit;
+  font-size: calc(2.9 * var(--u));
+  font-style: italic;
+  letter-spacing: 0.09em;
+}
+
+.set--script .winner-card:not(.winner-card--forfeited) > .winner-card__prize::after {
+  content: ' goes to';
+}
+
+.set--script .winner-card :is(.winner-card__group, .winner-card__note) {
+  position: relative;
+  top: calc(8.6 * var(--u));
+  margin: 0 0.6em;
+  font-weight: 700;
+}
+
+.set--script .winner-card--forfeited .winner-card__note {
+  top: calc(37 * var(--u));
+}
+
+.set--script .winner-card__script {
+  top: calc(32.4 * var(--u));
+  left: 53%;
+  font-size: calc(17.5 * var(--u));
+  rotate: -6deg;
+}
+
+.set--script .winner-card--forfeited > .winner-card__name {
+  opacity: 0.4;
+}
+
+.set--script .reveal__result .reveal__prize {
+  height: calc(4.2 * var(--u));
+  color: inherit;
+  font-family: inherit;
+  font-style: italic;
+  letter-spacing: 0.05em;
+}
+
+.set--script .reveal__script {
+  position: absolute;
+  z-index: 1;
+  top: calc(4.6 * var(--u));
+  font-size: calc(10.5 * var(--u));
+  rotate: -4deg;
+}
+
+.set--script .reveal__note:not(:empty) ~ .reveal__script {
+  top: calc(7 * var(--u));
+  font-size: calc(8.5 * var(--u));
+}
+
+/* --- Bingo, teams and the timer ----------------------------------------------------------- */
+
+.set--script .wall__bingo-board th {
+  color: var(--ev-primary);
+}
+
+.set--script .wall__bingo-winners {
+  font-size: calc(2.8 * var(--u));
+  font-style: normal;
+}
+
+.set--script .wall__team h3 {
+  color: var(--ev-primary);
+}
+
+.set--script .wall__timer-label {
+  font-family: inherit;
+  font-size: calc(3 * var(--u));
+  font-style: italic;
+  letter-spacing: 0.09em;
+}
+
+.set--script .wall__timer {
+  height: calc(27 * var(--u));
+}
