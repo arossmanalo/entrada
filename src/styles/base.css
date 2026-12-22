@@ -179,6 +179,7 @@ img {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    /* Exactly none: any length would animate every property, type sizes included, on every element. */
+    transition-duration: 0s !important;
   }
 }
