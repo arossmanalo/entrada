@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowUp, Plus, Trash2, X } from 'lucide-react';
+import { Plus } from 'lucide-react';
 import { errorMessage } from '../../api/errors';
 import type { QuizQuestionInput } from '../../api/quiz';
 import { quizProblem, MAX_QUIZ_CHOICES, MAX_QUIZ_QUESTIONS } from '../../lib/quiz';
 import { Select } from '../../components/Select';
+import { ChoiceFields, moved, QuestionLegend } from './QuestionFields';
 
 interface Props {
   title: string;
@@ -31,18 +32,6 @@ export function QuizDialog({ title, submitLabel, initialTitle, initialQuestions,
 
   function update(index: number, change: (question: QuizQuestionInput) => QuizQuestionInput) {
     setQuestions((current) => current.map((question, i) => (i === index ? change(question) : question)));
-  }
-
-  function move(index: number, delta: number) {
-    setQuestions((current) => {
-      const next = [...current];
-      const a = next[index];
-      const b = next[index + delta];
-      if (!a || !b) return current;
-      next[index] = b;
-      next[index + delta] = a;
-      return next;
-    });
   }
 
   async function handleSubmit(formEvent: FormEvent) {
@@ -91,38 +80,12 @@ export function QuizDialog({ title, submitLabel, initialTitle, initialQuestions,
           {questions.map((question, index) => (
             <li key={index} className="quiz-dialog__question">
               <fieldset className="quiz-dialog__fieldset">
-                <legend className="quiz-dialog__legend">
-                  Question {index + 1}
-                  <span className="quiz-dialog__tools">
-                    <button
-                      className="btn btn--quiet btn--small"
-                      type="button"
-                      aria-label={`Move question ${index + 1} up`}
-                      disabled={index === 0}
-                      onClick={() => move(index, -1)}
-                    >
-                      <ArrowUp size={16} aria-hidden="true" />
-                    </button>
-                    <button
-                      className="btn btn--quiet btn--small"
-                      type="button"
-                      aria-label={`Move question ${index + 1} down`}
-                      disabled={index === questions.length - 1}
-                      onClick={() => move(index, 1)}
-                    >
-                      <ArrowDown size={16} aria-hidden="true" />
-                    </button>
-                    <button
-                      className="btn btn--quiet btn--small"
-                      type="button"
-                      aria-label={`Delete question ${index + 1}`}
-                      disabled={questions.length === 1}
-                      onClick={() => setQuestions((current) => current.filter((_, i) => i !== index))}
-                    >
-                      <Trash2 size={16} aria-hidden="true" />
-                    </button>
-                  </span>
-                </legend>
+                <QuestionLegend
+                  index={index}
+                  count={questions.length}
+                  onMove={(delta) => setQuestions((current) => moved(current, index, delta))}
+                  onDelete={() => setQuestions((current) => current.filter((_, i) => i !== index))}
+                />
                 <input
                   className="input"
                   value={question.prompt}
@@ -131,47 +94,12 @@ export function QuizDialog({ title, submitLabel, initialTitle, initialQuestions,
                   placeholder="Ask something"
                   onChange={(changeEvent) => update(index, (q) => ({ ...q, prompt: changeEvent.target.value }))}
                 />
-                <div className="quiz-dialog__choices" role="radiogroup" aria-label={`Answers for question ${index + 1}`}>
-                  {question.choices.map((choice, choiceIndex) => (
-                    <div key={choiceIndex} className="quiz-dialog__choice">
-                      <input
-                        type="radio"
-                        name={`correct-${index}`}
-                        checked={question.correct === choiceIndex}
-                        aria-label={`Answer ${choiceIndex + 1} is correct`}
-                        onChange={() => update(index, (q) => ({ ...q, correct: choiceIndex }))}
-                      />
-                      <input
-                        className="input"
-                        value={choice}
-                        maxLength={100}
-                        aria-label={`Answer ${choiceIndex + 1}`}
-                        onChange={(changeEvent) =>
-                          update(index, (q) => ({
-                            ...q,
-                            choices: q.choices.map((c, i) => (i === choiceIndex ? changeEvent.target.value : c)),
-                          }))
-                        }
-                      />
-                      <button
-                        className="btn btn--quiet btn--small"
-                        type="button"
-                        aria-label={`Remove answer ${choiceIndex + 1}`}
-                        disabled={question.choices.length <= 2}
-                        onClick={() =>
-                          update(index, (q) => {
-                            const choices = q.choices.filter((_, i) => i !== choiceIndex);
-                            const correct =
-                              q.correct === choiceIndex ? 0 : q.correct > choiceIndex ? q.correct - 1 : q.correct;
-                            return { ...q, choices, correct };
-                          })
-                        }
-                      >
-                        <X size={16} aria-hidden="true" />
-                      </button>
-                    </div>
-                  ))}
-                </div>
+                <ChoiceFields
+                  index={index}
+                  choices={question.choices}
+                  correct={question.correct}
+                  onChange={(change) => update(index, (q) => ({ ...q, ...change }))}
+                />
                 <div className="quiz-dialog__row">
                   <button
                     className="btn btn--small"
