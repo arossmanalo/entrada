@@ -28,18 +28,15 @@
 }
 
 .strip__brand {
-  display: grid;
-  place-items: center;
   align-self: center;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   margin-bottom: var(--s4);
   border-radius: var(--r-sm);
-  background: var(--ink-1);
-  color: var(--ground);
-  font-size: var(--t-lg);
-  font-weight: 600;
-  text-decoration: none;
+}
+
+.strip__brand img {
+  display: block;
 }
 
 .strip__item {

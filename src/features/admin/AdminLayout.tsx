@@ -29,7 +29,7 @@ export function AdminLayout() {
     <div className="admin">
       <nav className="strip" aria-label="Entrada">
         <Link to="/admin" className="strip__brand" aria-label="Entrada, all events">
-          E
+          <img src="/logo-192.png" alt="" width={44} height={44} />
         </Link>
         <NavLink to="/admin" end className="strip__item">
           <CalendarDays size={20} aria-hidden="true" />

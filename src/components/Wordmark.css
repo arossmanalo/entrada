@@ -9,17 +9,16 @@
 }
 
 .wordmark__mark {
-  display: grid;
-  place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: var(--r-sm);
-  background: var(--ink-1);
-  color: var(--ground);
-  font-size: var(--t-md);
-  font-weight: 600;
 }
 
 .wordmark--lg {
+  gap: var(--s3);
   font-size: var(--t-xl);
+}
+
+.wordmark--lg .wordmark__mark {
+  width: 48px;
+  height: 48px;
 }

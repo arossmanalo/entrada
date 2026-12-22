@@ -187,7 +187,7 @@ Carbon, 28px corners, 24px padding, no border, no shadow.
 Carbon pills, 44px tall (52px on guest phones), 1px Slate outline; focus adds the blue ring. Dropdowns and the date picker are our own floating panels.
 
 ### Navigation
-- **Strip:** graphite, full height, with a white "E" tile, Events and Jump to, and sign out at the foot.
+- **Strip:** graphite, full height, with the logo tile, Events and Jump to, and sign out at the foot.
 - **Jump to:** Ctrl+K (Cmd+K) floating search over every page and event.
 - **Section bar:** zones as pills with a white highlight that slides to the current one; the zone's pages as tabs beneath.
 
