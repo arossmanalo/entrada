@@ -85,9 +85,11 @@ export const cardShuffle: DrawBuilder = (room, draw) => {
       const up = easeInOut(span(time, turnsAt, turnsAt + (index === cast.winner ? 0.95 : TURN)), 2);
       card.rotation.set(0, Math.PI * (down + up), lean);
       card.scale.setScalar(scale);
-      card.position.set(x, lerp(-5, Math.sin(time * 1.3 + slot) * 0.03, enter), z + Math.sin(up * Math.PI) * 0.9);
+      const y = lerp(-5, Math.sin(time * 1.3 + slot) * 0.03, enter);
+      card.position.set(x, y, z + Math.sin(up * Math.PI) * 0.9);
       if (index === cast.winner) {
-        card.position.set(lerp(x, 0, alone), 0.02 + Math.sin(alone * Math.PI) * 0.15, lerp(0, 4.3, alone));
+        // Until it's the only one left, nothing here may set it apart from the others.
+        card.position.set(lerp(x, 0, alone), lerp(y, 0.02, alone) + Math.sin(alone * Math.PI) * 0.15, lerp(z, 4.3, alone));
         // While the others turn over, the one left trembles a little.
         const wait = smooth(span(time, end - 1.6, end)) * (1 - alone);
         card.rotation.z += Math.sin(time * 26) * 0.012 * wait;
