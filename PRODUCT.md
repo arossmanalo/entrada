@@ -32,7 +32,7 @@ One host-driven evening, end to end: the venue QR checks people in, the same gue
 - React + TypeScript + Vite, Supabase (Postgres with row-level security, realtime pings, storage), deployed on Vercel at entrada-gules.vercel.app.
 - Every event has its own colour scheme and font, applied to the guest pages, the sign-in page and the main screen; the admin has its own fixed look.
 - Check-in only by the venue QR's per-event code, one guest per phone; the host's typed check-in is the exception for guests without phones.
-- Activities: raffle with nine reveal animations, polls, awards, Q&A, quiz (with previous question), bingo, team maker, picker, timer, seating, photo wall, survey, certificates, dashboard, export, event report.
+- Activities: raffle with 18 draw animations, each lasting as long as the host sets for the prize, polls, awards, Q&A, quiz (with previous question), bingo, team maker, picker, timer, seating, photo wall, survey, certificates, dashboard, export, event report.
 - Reduced motion must always fall back to plain fades.
 - Philippine context: names like titas and lolos, PHP-locale numbers, Asia/Manila time by default.
 

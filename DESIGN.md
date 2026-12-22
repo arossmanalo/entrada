@@ -168,6 +168,8 @@ Sizes are in `--u`, one hundredth of the width of the largest 16:9 picture the s
 
 Where the graphics card can't draw it, a flat sunburst in the same colours and places stands in.
 
+**The draws.** Each of the 18 raffle draws is a solid 3D object standing on that stage, lit from the same side and mirrored in the same floor, in five finishes only: the event's metal polished and brushed, black lacquer, ivory, dark enamel and clear glass. Names on them are in Righteous, black on ivory or metal on black. The winner ends large, in the middle, for about the last second. A longer draw goes on for more rounds, turns or near misses; it never plays in slow motion. New draws are built with the shared room in `src/features/raffle/animations/room`, move only by the time they are given, and must work with one name in the draw.
+
 **Guest pages and the entrance sign.** Black stage. Guest pages are a single 30rem column under the event name, with charcoal panels, pill inputs and pill buttons in the event's colour. The sign puts the event name, the headline and numbered steps at left and the code on white at right.
 
 **Admin.** A 76px graphite strip down the left (a top row under 720px), beside the page. Inside an event: the head, then a sticky section bar of pill zones and tabs. The Overview leads with the main screen as a black tile with a keyline, guests and raffle beside it. The Main screen desk shows a live copy of the room's screen beside the "On screen now" tile. Spacing is the 4px scale (4 to 64). Breakpoints: 640, 720, 960, 1200px.
@@ -208,6 +210,7 @@ Each one explains a change; reduced motion shows the end state at once.
 - **Poll bars** fill over 600ms.
 - **Changing scenes** on the main screen: the old words leave in 380ms, the sun glides to its new place over 1100ms and the new words follow it in. The stage itself never blanks. Scene changes go through `SceneSwitch`.
 - **Countdowns** put the rays out one by one. A new guest or a winner sends one flare out along them.
+- **A raffle draw** announces the prize for 2.4 seconds, then plays for the prize's own length, 8 to 60 seconds (12 unless the host changes it). Reduced motion shows the name with no draw. Without 3D graphics, names change in place, slower and slower, for the same time.
 - **The stage light** is the one ambient motion: rays turning slowly, and a highlight gliding over the number. It paints at 30 frames a second (every frame while gliding) and stands still under reduced motion.
 
 ## Do's and Don'ts
