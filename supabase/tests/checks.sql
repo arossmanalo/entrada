@@ -1557,6 +1557,29 @@ begin
 end $$;
 reset role;
 
+-- 22. A prize keeps its draw length, within the limits the admin offers.
+set role authenticated;
+do $$
+declare v_id uuid;
+begin
+  insert into public.prizes (event_id, name, quantity) values ('10000000-0000-0000-0000-000000000001', 'Timed', 1)
+  returning id into v_id;
+  if (select draw_seconds from public.prizes where id = v_id) <> 12 then
+    raise exception 'FAIL: usual draw length';
+  end if;
+  update public.prizes set draw_seconds = 60 where id = v_id;
+  if (select draw_seconds from public.prizes where id = v_id) <> 60 then
+    raise exception 'FAIL: draw length not saved';
+  end if;
+  begin
+    update public.prizes set draw_seconds = 61 where id = v_id;
+    raise exception 'FAIL: overlong draw accepted';
+  exception when check_violation then null;
+  end;
+  delete from public.prizes where id = v_id;
+end $$;
+reset role;
+
 -- Prize for the concurrency check (run separately by the test script).
 insert into public.prizes (id, event_id, name, quantity) values
   ('30000000-0000-0000-0000-000000000099', '10000000-0000-0000-0000-000000000001', 'Race', 1);

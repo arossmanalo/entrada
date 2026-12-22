@@ -185,6 +185,7 @@ export function PrizesTab() {
                       : ''}
                     {' · '}
                     {prize.animation === SHUFFLE ? 'Shuffle animations' : animationLabel(prize.animation)}
+                    {`, ${prize.drawSeconds} seconds`}
                   </p>
                   {prize.description ? <p className="prize__description">{prize.description}</p> : null}
                 </div>

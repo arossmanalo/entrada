@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { errorMessage } from '../../api/errors';
 import type { PrizeInput } from '../../api/prizes';
 import { ANIMATION_IDS, SHUFFLE } from '../../lib/raffle/animationChoice';
+import { DRAW_SECONDS } from '../../lib/raffle/drawLength';
 import { Select } from '../../components/Select';
 import { ANIMATIONS } from '../raffle/animations/registry';
+import { DrawLengthField } from './DrawLengthField';
 
 interface Props {
   title: string;
@@ -23,6 +25,8 @@ export function PrizeDialog({ title, submitLabel, initial, groups, quizzes, onSu
   const [quantity, setQuantity] = useState(String(initial.quantity));
   const [group, setGroup] = useState(initial.groupLabel ?? '');
   const [animation, setAnimation] = useState(initial.animation);
+  const savedSeconds = initial.drawSeconds ?? DRAW_SECONDS.usual;
+  const [drawSeconds, setDrawSeconds] = useState<number>(savedSeconds);
   const [quizId, setQuizId] = useState(initial.quizId ?? '');
   const [quizTop, setQuizTop] = useState(String(initial.quizTop ?? 5));
   const [busy, setBusy] = useState(false);
@@ -58,6 +62,7 @@ export function PrizeDialog({ title, submitLabel, initial, groups, quizzes, onSu
     try {
       await onSubmit({
         ...quizFields,
+        ...(drawSeconds === savedSeconds ? {} : { drawSeconds }),
         name: name.trim(),
         description: description.trim() || null,
         quantity: count,
@@ -163,6 +168,11 @@ export function PrizeDialog({ title, submitLabel, initial, groups, quizzes, onSu
             ]}
           />
         </label>
+        <DrawLengthField
+          seconds={drawSeconds}
+          onChange={setDrawSeconds}
+          hint="How long the room waits for the name. Make it longer for the big prizes."
+        />
         {error ? (
           <div className="notice notice--error" role="alert">
             {error}

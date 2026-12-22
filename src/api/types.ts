@@ -1,4 +1,5 @@
 import { parseEventTheme, type EventTheme } from '../lib/theme/eventTheme';
+import { DRAW_SECONDS } from '../lib/raffle/drawLength';
 import type { DrawStatus } from '../lib/raffle/eligibility';
 import { bool, embeddedOne, num, obj, oneOf, str, strOrNull } from './parse';
 
@@ -92,6 +93,8 @@ export interface PrizeRow {
   sortOrder: number;
   groupLabel: string | null;
   animation: string;
+  /** How long the draw plays on the main screen (migration 0019). */
+  drawSeconds: number;
   imagePath: string | null;
   /** Only the top `quizTop` players of this quiz can win (migration 0013). */
   quizId: string | null;
@@ -109,6 +112,7 @@ export function parsePrize(value: unknown): PrizeRow {
     sortOrder: num(o, 'sort_order'),
     groupLabel: strOrNull(o, 'group_label'),
     animation: str(o, 'animation'),
+    drawSeconds: o.draw_seconds === undefined ? DRAW_SECONDS.usual : num(o, 'draw_seconds'),
     imagePath: strOrNull(o, 'image_path'),
     quizId: o.quiz_id === undefined ? null : strOrNull(o, 'quiz_id'),
     quizTop: o.quiz_top === undefined || o.quiz_top === null ? null : num(o, 'quiz_top'),
