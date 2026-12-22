@@ -73,7 +73,26 @@
     display: none;
   }
 
+  body:has(.report) {
+    background: var(--print-white);
+  }
+
+  /* On paper the report is dark ink on white: the same tokens, turned over. */
   .report {
+    --ink-1: #1d1d1f;
+    --ink-2: #424245;
+    --ink-3: #6e6e73;
+    --line: #d2d2d7;
+    --line-strong: #86868b;
+    --paper-2: #e8e8ed;
     padding: 0;
+    background: var(--print-white);
+    color: var(--ink-1);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .report .arrivals-chart__table {
+    display: none;
   }
 }
