@@ -64,7 +64,7 @@ typography:
     lineHeight: 1.02
     letterSpacing: "0.09em"
   gold-script-text:
-    fontFamily: "Crimson Pro Variable, serif"
+    fontFamily: "Crimson Pro Variable, Crimson Pro, serif"
     fontWeight: 400
   gold-script-handwriting:
     fontFamily: "Herr Von Muellerhoff, cursive"
