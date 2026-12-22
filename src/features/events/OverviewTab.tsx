@@ -10,6 +10,7 @@ import { Skeleton } from '../../components/Skeleton';
 import { useResource } from '../../hooks/useResource';
 import { useWallPing } from '../../hooks/useWallPing';
 import { buildScreenGroups, isOnScreen } from '../../lib/screenChoices';
+import { ScreenPreview } from '../screen/ScreenPreview';
 import { useEventContext } from './eventContext';
 import './OverviewTab.css';
 
@@ -51,6 +52,7 @@ function ScreenTile() {
 
   return (
     <section className="overview__tile overview__tile--screen" aria-labelledby="overview-screen">
+      <ScreenPreview eventId={event.id} />
       <h2 id="overview-screen" className="overview__name">
         <Monitor size={18} aria-hidden="true" />
         Main screen
@@ -66,11 +68,11 @@ function ScreenTile() {
         <Pending error={screen.error} onRetry={() => void reload()} />
       )}
       <div className="overview__actions">
-        <Link className="btn overview__go" to="main-screen">
+        <Link className="btn btn--primary" to="main-screen">
           Run the evening
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
-        <a className="overview__link overview__link--on-dark" href={`/admin/e/${event.id}/screen`} target="_blank" rel="noreferrer">
+        <a className="overview__link" href={`/admin/e/${event.id}/screen`} target="_blank" rel="noreferrer">
           Open the main screen
           <ExternalLink size={14} aria-hidden="true" />
         </a>
@@ -88,7 +90,6 @@ function GuestsTile() {
 
   const total = guests.data?.length ?? 0;
   const arrived = guests.data?.filter((guest) => guest.checkedInAt !== null).length ?? 0;
-  const share = total > 0 ? arrived / total : 0;
 
   return (
     <section className="overview__tile overview__tile--guests" aria-labelledby="overview-guests">
@@ -97,14 +98,14 @@ function GuestsTile() {
         Guests
       </h2>
       {guests.data ? (
-        <>
-          <p className="overview__figure">
-            <RollingNumber className="overview__number" value={arrived} />
-            <span className="overview__unit">
-              of {total} {plural(total, 'guest', 'guests')} checked in
-            </span>
-          </p>
-          {total > 0 ? (
+        total > 0 ? (
+          <>
+            <p className="overview__figure">
+              <RollingNumber className="overview__number" value={arrived} />
+              <span className="overview__unit">
+                of {total} {plural(total, 'guest', 'guests')} checked in
+              </span>
+            </p>
             <div
               className="overview__meter"
               role="meter"
@@ -113,17 +114,17 @@ function GuestsTile() {
               aria-valuemax={total}
               aria-valuenow={arrived}
             >
-              <span style={{ transform: `scaleX(${share})` }} />
+              <span style={{ transform: `scaleX(${arrived / total})` }} />
             </div>
-          ) : (
-            <p className="muted">No guests yet. Import a list or let guests check themselves in.</p>
-          )}
-        </>
+          </>
+        ) : (
+          <p className="muted">No guests yet. Import a list or let guests check themselves in.</p>
+        )
       ) : (
         <Pending error={guests.error} onRetry={() => void reload()} />
       )}
       <div className="overview__actions">
-        <a className="btn btn--primary" href={`/e/${event.slug}`} target="_blank" rel="noreferrer">
+        <a className="btn" href={`/e/${event.slug}`} target="_blank" rel="noreferrer">
           <UserCheck size={16} aria-hidden="true" />
           Check in guests
         </a>

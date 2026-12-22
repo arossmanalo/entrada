@@ -115,13 +115,19 @@
   transition: transform 600ms var(--ease-out);
 }
 
-/* The main screen tile is a small dark stage: what's showing now, set large. */
+/* The main screen tile is the screen itself, live, with what's showing and the way in below. */
 .overview__tile--screen {
   grid-area: screen;
-  min-height: clamp(280px, 42vh, 420px);
   background: var(--tile);
   box-shadow: inset 0 0 0 1px var(--line);
   color: var(--on-tile);
+}
+
+/* The picture runs to the tile's own edges, so it needs no frame of its own. */
+.overview__tile--screen .screen-preview {
+  flex: none;
+  margin: calc(-1 * var(--s5)) calc(-1 * var(--s6)) var(--s2);
+  border-radius: var(--r-md) var(--r-md) 0 0;
 }
 
 .overview__tile--screen .overview__name {
@@ -131,7 +137,6 @@
 .overview__showing {
   display: grid;
   gap: var(--s2);
-  margin-top: auto;
 }
 
 .overview__live {
@@ -152,30 +157,11 @@
 }
 
 .overview__showing-text {
-  font-size: clamp(1.75rem, 3.4vw, 3rem);
+  font-size: var(--t-xl);
   font-weight: 600;
   letter-spacing: -0.03em;
-  line-height: 1.05;
+  line-height: 1.1;
   overflow-wrap: anywhere;
-}
-
-.overview__go {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
-}
-
-.overview__go:hover {
-  background: var(--accent-hover);
-}
-
-.overview__go:focus-visible,
-.overview__link--on-dark:focus-visible {
-  box-shadow: var(--focus-ring-on-dark);
-}
-
-.overview__link--on-dark {
-  color: var(--link);
 }
 
 .overview__tile--guests {
@@ -192,8 +178,9 @@
     padding: var(--s5);
   }
 
-  .overview__tile--screen {
-    min-height: 240px;
+  /* On a phone the Main screen page has the preview; here it would push the figures down. */
+  .overview__tile--screen .screen-preview {
+    display: none;
   }
 }
 

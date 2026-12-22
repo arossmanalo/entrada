@@ -32,6 +32,8 @@ export function ScreenPreview({ eventId }: { eventId: string }) {
         width={SCREEN_WIDTH}
         height={SCREEN_HEIGHT}
         tabIndex={-1}
+        // Lets a page hide the preview on a phone without the phone loading it.
+        loading="lazy"
         inert
         style={{ transform: `scale(${scale})` }}
       />
