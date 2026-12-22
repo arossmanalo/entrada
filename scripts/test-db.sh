@@ -28,3 +28,23 @@ if [ "$winners" != "1" ]; then
   exit 1
 fi
 echo "concurrent draw: exactly one winner"
+
+# Ten guests pressing the trivia button together: one gets the floor, and only one is told so.
+question=$(psql -d "$DB" -tA -c "select q.id from public.trivia_questions q
+  join public.trivias t on t.id = q.trivia_id where t.status = 'live' and t.phase = 'open'")
+# Holding the trivia for a moment makes all ten queue for it, so they really do collide.
+psql -q -d "$DB" -c "begin" -c "select 1 from public.trivias where status = 'live' for update" \
+  -c "select pg_sleep(2)" -c "commit" >/dev/null &
+sleep 0.5
+presses=$(for guest in $(seq 1 10); do
+  psql -q -d "$DB" -tA -c "set role anon;
+    select public.buzz_trivia('trivia-night', 'trivia-ticket-$guest', '$question');" &
+done; wait)
+told=$(grep -c '^t$' <<<"$presses" || true)
+answered=$(grep -c '^[tf]$' <<<"$presses" || true)
+holders=$(psql -d "$DB" -tA -c "select count(*) from public.trivia_attempts where question_id = '$question'")
+if [ "$told" != "1" ] || [ "$holders" != "1" ] || [ "$answered" != "10" ]; then
+  echo "FAIL: $told of $answered guests were told they pressed first, $holders hold the floor"
+  exit 1
+fi
+echo "simultaneous trivia presses: exactly one guest has the floor"

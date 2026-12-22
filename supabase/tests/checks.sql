@@ -1580,6 +1580,279 @@ begin
 end $$;
 reset role;
 
+-- 23. Trivia: the first press gets the floor, a miss gives nothing away and shuts that guest
+--     out of the question, and only the host moves things along.
+insert into public.events (id, slug, name, status) values
+  ('10000000-0000-0000-0000-0000000000f0', 'trivia-night', 'Trivia night', 'open');
+insert into public.guests (id, event_id, full_name, source, ticket_token)
+select ('2f000000-0000-0000-0000-0000000000' || lpad(n::text, 2, '0'))::uuid,
+  '10000000-0000-0000-0000-0000000000f0', 'Player Number' || n, 'imported', 'trivia-ticket-' || n
+from generate_series(1, 12) n;
+-- Guest 12 stays outside.
+insert into public.check_ins (guest_id, event_id, method)
+select id, event_id, 'staff' from public.guests
+where event_id = '10000000-0000-0000-0000-0000000000f0' and ticket_token <> 'trivia-ticket-12';
+
+do $$ begin perform set_config('request.jwt.claim.sub', '', false); end $$;
+set role anon;
+do $$
+begin
+  begin
+    perform 1 from public.trivia_questions;
+    raise exception 'FAIL: anon read trivia questions';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.wall_trivia(gen_random_uuid());
+    raise exception 'FAIL: anon can call wall_trivia';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.trivia_control(gen_random_uuid(), 'start');
+    raise exception 'FAIL: anon can call trivia_control';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', false); end $$;
+do $$
+begin
+  perform public.save_trivia('10000000-0000-0000-0000-0000000000f0', null, 'X', 'host', '[{"prompt":"Q","answer":"A"}]');
+  raise exception 'FAIL: non-admin saved a trivia';
+exception when raise_exception then
+  if sqlerrm <> 'not_admin' then raise; end if;
+end $$;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+do $$
+declare
+  v_event uuid := '10000000-0000-0000-0000-0000000000f0';
+  v_id uuid;
+  v_bad text;
+begin
+  foreach v_bad in array array[
+    'phone|[{"prompt":"Q","choices":["only one"],"correct":0}]',
+    'phone|[{"prompt":"Q","choices":["a","b"],"correct":2}]',
+    'phone|[{"prompt":"Q","answer":"a"}]',
+    'host|[{"prompt":"Q","answer":"  "}]',
+    'host|[{"prompt":"","answer":"a"}]',
+    'host|[]',
+    'shout|[{"prompt":"Q","answer":"a"}]'
+  ] loop
+    begin
+      perform public.save_trivia(v_event, null, 'Bad', split_part(v_bad, '|', 1), split_part(v_bad, '|', 2)::jsonb);
+      raise exception 'FAIL: saved a bad trivia %', v_bad;
+    exception when raise_exception then
+      if sqlerrm <> 'trivia_invalid' then raise; end if;
+    end;
+  end loop;
+
+  v_id := public.save_trivia(v_event, null, 'By phone', 'phone',
+    '[{"prompt":"Where was she born?","choices":["Cebuville","Davaotown"],"correct":1},
+      {"prompt":"Second?","choices":["Aaa","Bbb","Ccc"],"correct":0}]');
+  perform set_config('test.trivia', v_id::text, false);
+  perform set_config('test.t1', (select id::text from public.trivia_questions where trivia_id = v_id and position = 0), false);
+  perform set_config('test.t2', (select id::text from public.trivia_questions where trivia_id = v_id and position = 1), false);
+  v_id := public.save_trivia(v_event, null, 'Out loud', 'host', '[{"prompt":"Her first job?","answer":"Schoolteacher"}]');
+  perform set_config('test.trivia2', v_id::text, false);
+
+  perform public.trivia_control(current_setting('test.trivia')::uuid, 'start');
+  begin
+    perform public.trivia_control(v_id, 'start');
+    raise exception 'FAIL: two trivias live at once';
+  exception when raise_exception then
+    if sqlerrm <> 'trivia_already_live' then raise; end if;
+  end;
+  begin
+    perform public.save_trivia(v_event, current_setting('test.trivia')::uuid, 'Edited', 'host', '[{"prompt":"Q","answer":"A"}]');
+    raise exception 'FAIL: edited a running trivia';
+  exception when raise_exception then
+    if sqlerrm <> 'trivia_not_draft' then raise; end if;
+  end;
+  update public.events set wall_mode = 'trivia', wall_trivia_id = current_setting('test.trivia')::uuid where id = v_event;
+end $$;
+reset role;
+
+-- Before the question opens nobody sees it, and the button does nothing.
+do $$ begin perform set_config('request.jwt.claim.sub', '', false); end $$;
+set role anon;
+do $$
+declare v_all text;
+begin
+  v_all := public.hub_trivia('trivia-night', 'trivia-ticket-1')::text || public.public_wall('trivia-night')::text;
+  if v_all like '%born%' then raise exception 'FAIL: question out before it opened %', v_all; end if;
+  if public.buzz_trivia('trivia-night', 'trivia-ticket-1', current_setting('test.t1')::uuid) then
+    raise exception 'FAIL: pressed before the question opened';
+  end if;
+end $$;
+reset role;
+
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+do $$
+declare v_step integer;
+begin
+  select step into v_step from public.trivias where id = current_setting('test.trivia')::uuid;
+  perform public.trivia_control(current_setting('test.trivia')::uuid, 'open', v_step);
+  begin
+    perform public.trivia_control(current_setting('test.trivia')::uuid, 'open', v_step);
+    raise exception 'FAIL: a second tap was applied';
+  exception when raise_exception then
+    if sqlerrm <> 'trivia_step_changed' then raise; end if;
+  end;
+end $$;
+reset role;
+
+do $$ begin perform set_config('request.jwt.claim.sub', '', false); end $$;
+set role anon;
+do $$
+declare
+  v_q uuid := current_setting('test.t1')::uuid;
+  v jsonb;
+begin
+  v := public.hub_trivia('trivia-night', 'trivia-ticket-1');
+  if v ->> 'phase' <> 'open' or v -> 'choices' <> 'null' or v -> 'answer' <> 'null' then
+    raise exception 'FAIL: open question on a phone %', v;
+  end if;
+  if not public.buzz_trivia('trivia-night', 'trivia-ticket-1', v_q) then raise exception 'FAIL: first press lost'; end if;
+  if public.buzz_trivia('trivia-night', 'trivia-ticket-2', v_q) then raise exception 'FAIL: second press won too'; end if;
+  if not public.buzz_trivia('trivia-night', 'trivia-ticket-1', v_q) then
+    raise exception 'FAIL: the winner''s repeated press was refused';
+  end if;
+  v := public.hub_trivia('trivia-night', 'trivia-ticket-1');
+  if not (v ->> 'mine')::boolean or jsonb_array_length(v -> 'choices') <> 2 then
+    raise exception 'FAIL: the winner can''t answer %', v;
+  end if;
+  v := public.hub_trivia('trivia-night', 'trivia-ticket-2');
+  if (v ->> 'mine')::boolean or v -> 'choices' <> 'null' or v ->> 'holder' <> 'Player N.' then
+    raise exception 'FAIL: what the others see %', v;
+  end if;
+  begin
+    perform public.answer_trivia('trivia-night', 'trivia-ticket-2', v_q, 1);
+    raise exception 'FAIL: answered out of turn';
+  exception when raise_exception then
+    if sqlerrm <> 'trivia_turn_over' then raise; end if;
+  end;
+  begin
+    perform public.answer_trivia('trivia-night', 'trivia-ticket-1', v_q, 7);
+    raise exception 'FAIL: answered with a choice that isn''t there';
+  exception when raise_exception then
+    if sqlerrm <> 'quiz_choice_invalid' then raise; end if;
+  end;
+  perform public.answer_trivia('trivia-night', 'trivia-ticket-1', v_q, 0);
+
+  -- A miss: everyone learns it was wrong, nobody learns what is right.
+  v := public.public_wall('trivia-night') -> 'trivia';
+  if v ->> 'phase' <> 'closed' or v ->> 'verdict' <> 'false' or v ->> 'said' <> 'Cebuville'
+     or v -> 'answer' <> 'null' or v ? 'correct_index' then
+    raise exception 'FAIL: wall after a miss %', v;
+  end if;
+  v := public.hub_trivia('trivia-night', 'trivia-ticket-2');
+  if v::text like '%Davaotown%' or v ->> 'verdict' <> 'false' then
+    raise exception 'FAIL: phone after a miss %', v;
+  end if;
+  begin
+    perform public.buzz_trivia('trivia-night', 'trivia-ticket-12', v_q);
+    raise exception 'FAIL: pressed without checking in';
+  exception when raise_exception then
+    if sqlerrm <> 'not_checked_in' then raise; end if;
+  end;
+end $$;
+reset role;
+
+-- Opened again for the others; the host then changes a verdict and moves on.
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+do $$
+begin
+  perform public.trivia_control(id, 'open', step) from public.trivias where id = current_setting('test.trivia')::uuid;
+end $$;
+reset role;
+do $$ begin perform set_config('request.jwt.claim.sub', '', false); end $$;
+set role anon;
+do $$
+declare v_q uuid := current_setting('test.t1')::uuid;
+begin
+  if not (public.hub_trivia('trivia-night', 'trivia-ticket-1') ->> 'missed')::boolean then
+    raise exception 'FAIL: a guest who missed isn''t told so';
+  end if;
+  begin
+    perform public.buzz_trivia('trivia-night', 'trivia-ticket-1', v_q);
+    raise exception 'FAIL: a guest who missed tried again';
+  exception when raise_exception then
+    if sqlerrm <> 'trivia_already_tried' then raise; end if;
+  end;
+  if not public.buzz_trivia('trivia-night', 'trivia-ticket-3', v_q) then raise exception 'FAIL: press after reopening'; end if;
+end $$;
+reset role;
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+do $$
+declare
+  v_id uuid := current_setting('test.trivia')::uuid;
+  v jsonb;
+begin
+  begin
+    perform public.trivia_control(id, 'next', step) from public.trivias where id = v_id;
+    raise exception 'FAIL: moved on while a guest was answering';
+  exception when raise_exception then
+    if sqlerrm <> 'trivia_mark_first' then raise; end if;
+  end;
+  v := public.admin_trivia_state(v_id);
+  if v -> 'floor' ->> 'name' <> 'Player Number3' or v -> 'missed' <> '["Player Number1"]' or (v ->> 'players')::integer <> 11 then
+    raise exception 'FAIL: host state %', v;
+  end if;
+  -- The guest said it out loud instead, and the host first taps the wrong button.
+  perform public.trivia_control(id, 'incorrect', step) from public.trivias where id = v_id;
+  perform public.trivia_control(id, 'correct', step) from public.trivias where id = v_id;
+  v := public.public_wall('trivia-night') -> 'trivia';
+  if v ->> 'phase' <> 'reveal' or v ->> 'verdict' <> 'true' or v ->> 'answer' <> 'Davaotown' then
+    raise exception 'FAIL: wall after a right answer %', v;
+  end if;
+  begin
+    perform public.trivia_control(id, 'open', step) from public.trivias where id = v_id;
+    raise exception 'FAIL: opened again after the answer was out';
+  exception when raise_exception then
+    if sqlerrm <> 'trivia_step_changed' then raise; end if;
+  end;
+  perform public.trivia_control(id, 'next', step) from public.trivias where id = v_id;
+  -- Nobody presses: the host shows the answer, which belongs to nobody.
+  perform public.trivia_control(id, 'reveal', step) from public.trivias where id = v_id;
+  v := public.public_wall('trivia-night') -> 'trivia';
+  if v ->> 'answer' <> 'Aaa' or v -> 'holder' <> 'null' or v -> 'verdict' <> 'null' then
+    raise exception 'FAIL: answer without a guest %', v;
+  end if;
+  begin
+    perform public.trivia_control(id, 'correct', step) from public.trivias where id = v_id;
+    raise exception 'FAIL: marked an answer nobody gave';
+  exception when raise_exception then
+    if sqlerrm <> 'trivia_nobody_answering' then raise; end if;
+  end;
+  begin
+    perform public.trivia_control(id, 'next', step) from public.trivias where id = v_id;
+    raise exception 'FAIL: went past the last question';
+  exception when raise_exception then
+    if sqlerrm <> 'trivia_no_more_questions' then raise; end if;
+  end;
+  perform public.trivia_control(v_id, 'finish');
+  v := public.public_wall('trivia-night') -> 'trivia';
+  if v -> 'board' <> '[{"name":"Player N.","correct":1,"rank":1}]' then raise exception 'FAIL: final board %', v; end if;
+
+  -- The guest with the floor is deleted: the host can still open the question to the rest.
+  v_id := current_setting('test.trivia2')::uuid;
+  perform public.trivia_control(v_id, 'start');
+  perform public.trivia_control(id, 'open', step) from public.trivias where id = v_id;
+  if not public.buzz_trivia('trivia-night', 'trivia-ticket-11', (select id from public.trivia_questions where trivia_id = v_id)) then
+    raise exception 'FAIL: press on the second trivia';
+  end if;
+  delete from public.guests where ticket_token = 'trivia-ticket-11';
+  if public.admin_trivia_state(v_id) -> 'floor' <> 'null' then raise exception 'FAIL: floor held by a deleted guest'; end if;
+  perform public.trivia_control(id, 'open', step) from public.trivias where id = v_id;
+end $$;
+reset role;
+-- 'Out loud' stays open for the simultaneous presses in the test script.
+
 -- Prize for the concurrency check (run separately by the test script).
 insert into public.prizes (id, event_id, name, quantity) values
   ('30000000-0000-0000-0000-000000000099', '10000000-0000-0000-0000-000000000001', 'Race', 1);
