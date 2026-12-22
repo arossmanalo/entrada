@@ -3,7 +3,8 @@
 **Start after Sunday, December 27, 2026.** Until the party is over, don't push to `main`: every
 push updates the live site.
 
-The Sunburst made for Rosalie's 50th stays as it is. These are added beside it.
+The Sunburst made for Rosalie's 50th stays as it is, and so does Gold script, the second design.
+These are added beside them.
 
 ## Before building
 
@@ -13,8 +14,8 @@ The Sunburst made for Rosalie's 50th stays as it is. These are added beside it.
 
 ## Build
 
-- [ ] Let each event choose its main screen design in its settings
-- [ ] Events that already exist keep the look they have now
+- [x] Let each event choose its main screen design in its settings (Theme tab)
+- [x] Events that already exist keep the look they have now
 - [ ] Wedding: **Veil**. The net sways; it draws aside between screens
 - [ ] House blessing: **Capiz window**. Palms sway, sunlight shifts; the panels slide open
 - [ ] Kids' birthday: **Pop-up book**. Balloons bob, clouds drift; the page turns
@@ -23,7 +24,7 @@ The Sunburst made for Rosalie's 50th stays as it is. These are added beside it.
 
 Each design is finished only when it covers every main screen: arrivals, raffle, polls, awards,
 quiz, Q&A, bingo, photos, teams and the timer, with the 18 raffle draws recoloured and lit to
-match. It also needs a still version for people who turn motion off and for weak laptops.
+match (`room/looks.ts`). It also needs a still version for people who turn motion off and for weak laptops.
 
 ## Check before going live
 
@@ -43,3 +44,4 @@ Curtain call (company party).
   only, not in Git.
 - `source/`: the Blender scenes and the page that lays the words over them. From that folder,
   `bash go.sh 1920x1080 96 veil:hero veil:busy` renders a scene, and the picture lands beside it.
+- `source/gold-script/`: remakes the solid letters and gold words of the Gold script design.

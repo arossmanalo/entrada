@@ -103,7 +103,7 @@ components:
 
 **Creative North Star: "Midnight hardware gallery"**, taken from the Apple style reference the client supplied. Every screen is a black room with charcoal panels set into it at 28px corners, near-white type, and one colour doing one job. The product is the exhibit; the room stays out of its way.
 
-The main screen is the exception, on purpose: it hangs behind a party in front of hundreds of people, so it is a **retro black and gold sunburst stage** rather than an interface. See Layout, Main screen.
+The main screen is the exception, on purpose: it hangs behind a party in front of hundreds of people, so it is a **retro black and gold sunburst stage** rather than an interface. See Layout, Main screen. An event can choose a second design for it, **Gold script**; the notes on the main screen are about the sunburst unless they say otherwise. Everything else in the app is shared.
 
 There are two rooms:
 - **The host's admin:** black ground, charcoal panels, Apple Blue (#0071e3) for the main button and the selected choice, Electric Link (#2997ff) for links.
@@ -149,6 +149,8 @@ The theme editor offers only the main colour, the accent (confetti and highlight
 
 **Righteous** (self-hosted through @fontsource/righteous, one weight, 400) is the main screen's lettering whatever the event's font, because the 3D number and the sunburst are drawn to match it. It sets what is read at headline size: the event's name, questions, prizes, guests' names, winners, counts and the raffle draws. Answers, addresses and captions stay in Inter.
 
+**Gold script** has its own four, all self-hosted: **Archivo Black** for the solid numbers, **Gupter** for names and headlines, **Crimson Pro** for everything else, and **Herr Von Muellerhoff** for the gold handwriting.
+
 ### Hierarchy (main screen)
 Sizes are in `--u`, one hundredth of the width of the largest 16:9 picture the screen can hold, so a laptop, a projector and the preview show the same composition.
 - **Monument:** the event's name, a welcome, a winner, a countdown. Each fills its box (`FitText`), breaking lines where that makes the letters largest.
@@ -170,7 +172,15 @@ A trivia question strikes the stage with one flash of light, once per question a
 
 Where the graphics card can't draw it, a flat sunburst in the same colours and places stands in.
 
-**The draws.** Each of the 18 raffle draws is a solid 3D object standing on that stage, lit from the same side and mirrored in the same floor, in five finishes only: the event's metal polished and brushed, black lacquer, ivory, dark enamel and clear glass. Names on them are in Righteous, black on ivory or metal on black. The draw is its own result screen: its last picture stays up, comes to rest, and the prize appears beneath it. So every draw ends in a picture no other draw has (a golden ticket, a hand of cards, a planet in its rings), with the winner's name as the only name in it, clear of the lower third where the prize goes; `resultHeight` in `room.ts` gives the height. Winners with no draw to show (after a reload, a no-show, reduced motion, no 3D) stand in lettering alone. A longer draw goes on for more rounds, turns or near misses; it never plays in slow motion. New draws are built with the shared room in `src/features/raffle/animations/room`, move only by the time they are given, and must work with one name in the draw.
+**Gold script.** The second design, after the welcome sign for Rosalie's 50th: a plain charcoal wall (`#3d3b39`), solid warm-white lettering standing off it, one word of gold handwriting laid over that, and gold dust, beads and balloons in the air. It uses the same scenes and the same four views; `useStageDesign()` tells a scene which design is up, and `script/ScriptScenes.css` lays the scenes out on the wall.
+- **Title:** the event's number at the left, running off the top edge, with the number in gold words up its side. The rest of the event's name, the day and the host's own line (`theme.line`) stand around it. No time and no place.
+- **Side:** ruled rows at the left, and `ScriptFigure` at the right: one number or answer letter too large for the screen, with a gold word up its side saying what it counts.
+- **Show and triumph:** a solid name (`StageName`) with a gold word crossing its foot: welcome, first, correct, congratulations. Balloons rise only in triumph.
+- **Rows are ruled, never boxed.** Gold is for handwriting, choice letters and the leading bar; small text stays white, in italics where it is an aside.
+- **Nothing is worked out in 3D while it plays.** The letters, gold words, beads and balloons are pictures rendered ahead of time by `docs/event-designs/source/gold-script/make.mjs`, so a weak laptop shows the same thing. The gold ones are stored without colour and take the event's metal in the browser (`gild.ts`). A letter without a picture, or one still loading, shows as plain lettering in the same place. A new gold word needs its picture made first.
+- **Movement:** gold words write themselves, a light passes over them now and then, dust drifts, and beads glide to new places between scenes. A countdown lets the dust settle.
+
+**The draws.** Each of the 18 raffle draws is a solid 3D object standing on that stage, lit from the same side and mirrored in the same floor, in five finishes only: the event's metal polished and brushed, black lacquer, ivory, dark enamel and clear glass. Names on them are in Righteous, black on ivory or metal on black. The draw is its own result screen: its last picture stays up, comes to rest, and the prize appears beneath it. So every draw ends in a picture no other draw has (a golden ticket, a hand of cards, a planet in its rings), with the winner's name as the only name in it, clear of the lower third where the prize goes; `resultHeight` in `room.ts` gives the height. Winners with no draw to show (after a reload, a no-show, reduced motion, no 3D) stand in lettering alone. A longer draw goes on for more rounds, turns or near misses; it never plays in slow motion. New draws are built with the shared room in `src/features/raffle/animations/room`, move only by the time they are given, and must work with one name in the draw. What differs between main screen designs (lettering, emblem, finishes, light, floor) is in `room/looks.ts`; a draw takes it from there and never names a design.
 
 **Guest pages and the entrance sign.** Black stage. Guest pages are a single 30rem column under the event name, with charcoal panels, pill inputs and pill buttons in the event's colour. The sign puts the event name, the headline and numbered steps at left and the code on white at right.
 
