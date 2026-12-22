@@ -1,6 +1,6 @@
 ---
 name: Entrada
-description: Event check-in, raffle and activities, set as a midnight hardware gallery after the Apple style reference
+description: Event check-in, raffle and activities, set as a midnight hardware gallery after the Apple style reference, with a main screen built as a stage backdrop
 colors:
   ground: "#000000"
   band: "#0e0e0e"
@@ -103,14 +103,16 @@ components:
 
 **Creative North Star: "Midnight hardware gallery"**, taken from the Apple style reference the client supplied. Every screen is a black room with charcoal panels set into it at 28px corners, near-white type, and one colour doing one job. The product is the exhibit; the room stays out of its way.
 
-There are two rooms, built from the same parts:
+The main screen is the exception, on purpose: it hangs behind a party in front of hundreds of people, so it is a **stage set** rather than an interface. See Layout, Main screen.
+
+There are two rooms:
 - **The host's admin:** black ground, charcoal panels, Apple Blue (#0071e3) for the main button and the selected choice, Electric Link (#2997ff) for links.
-- **The event's room** (main screen, raffle, entrance sign, guest phones): the same black stage and charcoal panels, with the **event's main colour** taking Apple Blue's place as the one accent.
+- **The event's room** (main screen, raffle, entrance sign, guest phones): the entrance sign and phones keep the black stage and charcoal panels, with the **event's main colour** taking Apple Blue's place as the one accent.
 
 **Key characteristics:**
-- Black, charcoal, near-white. No gradients, no glow, no lighting effects.
+- Black, charcoal, near-white. No gradients, no glow, no lighting effects off the main screen.
 - One accent per room, used for the thing that matters now.
-- Inter everywhere, weight 600 for headings, tracked slightly tight. The event's own font appears only on the event's name.
+- Inter everywhere, weight 600 for headings, tracked slightly tight. The event's own font is for the event's name, and for headlines and names on the main screen.
 - 28px corners on panels, tiles and dialogs; pills for every button and input.
 - Flat. Panels separate from the black by their charcoal tone; floating things get a 1px keyline and one shadow.
 
@@ -128,10 +130,14 @@ There are two rooms, built from the same parts:
 - **Status:** danger, warn (Optical Yellow) and ok, always with a word or icon.
 
 ### Event room
-`onStage()` fixes the stage at black with #1d1d1f panels whatever the event saved, then lifts the event's main colour toward white until it reads at 4.5:1 on black. `deriveTheme` builds the `--ev-*` properties from that. Stage text is neutral Porcelain; only text on the event's colour takes a tint. The theme editor therefore offers only the main colour, the accent (confetti and highlights) and the font.
+`onStage()` fixes the stage at black with #1d1d1f panels whatever the event saved, then lifts the event's main colour toward white until it reads at 4.5:1 on black. `deriveTheme` builds the `--ev-*` properties from that. Stage text is neutral Porcelain; only text on the event's colour takes a tint.
+
+The main screen uses `onSet()` instead: a near-black card with a trace of the event's main colour (4.5%), tiles with 20%, and lettering lifted until it reads at 5:1. The sequins keep the colours as saved, so a red event has a red wall, not a pink one.
+
+The theme editor offers only the main colour, the accent (confetti and highlights) and the font.
 
 ### Named Rules
-**The One Accent Rule.** Each room has one colour besides black, charcoal and white. In the admin it is Apple Blue; in the event's room it is the event's main colour: the newest arrival, the leading poll bar, the winner, the right quiz answer, buttons on guest phones.
+**The One Accent Rule.** Each room has one colour besides black, charcoal and white. In the admin it is Apple Blue; in the event's room it is the event's main colour: the number in its name, the newest arrival, the leading poll bar, the winner, the right quiz answer, buttons on guest phones.
 
 **The Two Rooms Rule.** Apple Blue never reaches a guest or the main screen, and event colours never reach the admin.
 
@@ -139,19 +145,23 @@ There are two rooms, built from the same parts:
 
 **Inter Variable** (self-hosted through @fontsource-variable/inter, optical sizes on) for everything. Headings 600 at -0.015em; body 17px (1.0625rem) at 1.47 and -0.022em. Labels and table headers are sentence case at 0.875rem 600. Counts use tabular figures.
 
-**The event's font** (one of the curated Google Fonts, Bodoni Moda among them) is set only on the event's name: the main screen poster, the top of guest pages, the entrance sign and the theme preview. Every count, question, name and caption is Inter, so nothing a guest must read is set in a display face.
+**The event's font** (one of the curated Google Fonts, Bodoni Moda among them) is set on the event's name everywhere, and on the main screen also on what is read at headline size: questions, prizes, guests' names and winners. Answers, counts, addresses and captions are always Inter.
 
 ### Hierarchy (main screen)
-- **Exhibit:** the newest arrival up to 13% of the screen's height; a welcome and the winner up to 22%; a prize before its draw up to 26%; questions up to 6.5rem.
-- **Poster:** the event name up to 9rem on arrivals and 4.5rem beside an activity; the count up to 12rem and 7rem.
-- **Supporting:** earlier arrivals, poll options, team names, 1.4 to 4.5rem.
-- **Caption:** 1 to 2rem: date and venue, "guests have arrived", "2 min ago", vote counts, addresses.
+Sizes are in `--u`, one hundredth of the width of the largest 16:9 picture the screen can hold, so a laptop, a projector and the preview show the same composition.
+- **Monument:** the event's name, a welcome, a winner, a countdown. Each fills its box (`FitText`), breaking lines where that makes the letters largest.
+- **Headline:** questions and prizes, in a box 12.5u tall.
+- **Supporting:** answers, options and team names, 2 to 3.4u.
+- **Caption:** 1.7 to 2u: date and venue, latest names, vote counts, addresses.
 
 ## Layout
 
-**Main screen.** A poster beside a stage. The poster is a charcoal panel with 28px corners, inset from the screen's edge, holding the logo, the event name in the event's font, the date and venue, the count, and the check-in code on white. It takes 42% of the width on arrivals and 29% beside an activity; full-width scenes fold it into a band. The black stage beside it holds the one thing happening now. Each new guest gets the whole screen: "Welcome" and their first name in the event's colour on black, for about 3.6 seconds.
+**Main screen.** One set stays up all evening (`StageSet`): a wall of sequins in the event's colours, turning slowly as if in a draught, and in front of it a black evening card with a double frame and a diamond at each corner. Only the card's contents change, so switching activities never blanks the room.
+- **Arrivals** is the title card: the event's name as large as the card allows, with a number in it ("50th") set in foil at monument size. The count and latest names sit in one lower corner, the check-in code in the other, the date and venue between them.
+- **Everything else** widens the card and moves the event's name to a plate in the frame's top edge. A scene is a headline, the ornament rule, what the room is watching, and a foot saying how to join in.
+- **Each new guest** gets the card: "Welcome" and their first name in foil for about 3.6 seconds, while a gust crosses the sequins.
 
-**Raffle.** The same poster and stage. Before a draw the poster takes the whole screen with the prize; once there is a winner the poster narrows and the winner's name fills the stage in the event's colour. During the reveal the poster steps away.
+**Raffle.** Plays on the same card: the prize, then the reveal, then the winner's name in foil.
 
 **Guest pages and the entrance sign.** Black stage. Guest pages are a single 30rem column under the event name, with charcoal panels, pill inputs and pill buttons in the event's colour. The sign puts the event name, the headline and numbered steps at left and the code on white at right.
 
@@ -159,11 +169,11 @@ There are two rooms, built from the same parts:
 
 ## Elevation & Depth
 
-Flat. Charcoal on black does the separating; a black tile on black takes a 1px #282828 keyline. Only things that float (dialogs, menus, dropdowns, the date picker, toasts) take the float shadow, a Steel keyline plus one soft drop, under a 66% black scrim for dialogs.
+Flat. Charcoal on black does the separating; a black tile on black takes a 1px #282828 keyline. The main screen's card lies flat on the wall. Only things that float (dialogs, menus, dropdowns, the date picker, toasts) take the float shadow, a Steel keyline plus one soft drop, under a 66% black scrim for dialogs.
 
 ## Shapes
 
-28px on panels, tiles, dialogs, event rows and the poster; 10px on checkboxes, strip items, notices and text areas; pills on every button, tag and single-line input.
+28px on panels, tiles, dialogs and event rows; 10px on checkboxes, strip items, notices and text areas; pills on every button, tag and single-line input. The main screen's card and tiles are square, with diamonds for corners, rules and answer letters.
 
 ## Components
 
@@ -186,11 +196,12 @@ Forest ledger, Night gala, Fiesta, Campus blue, Seaside, Arcade, and **Rosalie a
 
 ### Motion details
 Each one explains a change; reduced motion shows the end state at once.
-- **Rolling counts** over 600ms; **kinetic type** on the event name, questions, the newest arrival and the winner, whole line within 900ms.
+- **Rolling counts** over 600ms; **write-in** on main screen headlines, a single wipe.
 - **Sliding highlight** in button groups over 240ms.
 - **Hold to act** for undoing a check-in, 800ms, with a confirm dialog for keyboard users.
 - **Loading** shapes in the layout of what's coming; **toasts** slide up and leave after 3 seconds.
 - **Poll bars** fill over 600ms.
+- **The sequin wall** is the one ambient motion. It runs at 30 frames a second, paints only what shows around the card, and stands still under reduced motion.
 
 ## Do's and Don'ts
 
@@ -201,8 +212,8 @@ Each one explains a change; reduced motion shows the end state at once.
 - **Do** keep transitions at 150 to 250ms ease-out, except the number and bar motions above.
 
 ### Don't:
-- **Don't** fill a section or card with Apple Blue or the event's colour; the poster is charcoal.
-- **Don't** use gradients, glows, glass blur or lighting on the stage.
+- **Don't** fill a section or card with Apple Blue or the event's colour; the main screen's card is black.
+- **Don't** use gradients, glows, glass blur or texture anywhere but the main screen, and there only as sequins and foil. Never on small text.
 - **Don't** put a shadow on a resting panel, or frame a panel inside another.
-- **Don't** set anything but the event's name in the event's font.
+- **Don't** set answers, counts, addresses or captions in the event's font.
 - **Don't** use weights above 600 or uppercase tracked labels.
