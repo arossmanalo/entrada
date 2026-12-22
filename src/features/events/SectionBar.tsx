@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import { LayoutGrid } from 'lucide-react';
 import { SlideMark } from '../../components/SlideMark';
+import { useActiveInView } from '../../hooks/useActiveInView';
 import { NAV_GROUPS, zoneOf } from './eventSections';
 import './SectionBar.css';
 
@@ -11,10 +13,14 @@ import './SectionBar.css';
 export function SectionBar({ activeTab }: { activeTab: string }) {
   const zone = zoneOf(activeTab);
   const group = NAV_GROUPS.find((candidate) => candidate.zone === zone) ?? null;
+  const zonesRef = useRef<HTMLDivElement>(null);
+  const tabsRef = useRef<HTMLDivElement>(null);
+  useActiveInView(zonesRef, '[aria-current]', zone ?? 'overview');
+  useActiveInView(tabsRef, '[aria-current]', activeTab);
 
   return (
     <nav className="sections" aria-label="Event sections">
-      <div className="sections__zones">
+      <div ref={zonesRef} className="sections__zones">
         <SlideMark className="sections__mark" selector="[aria-current]" activeKey={zone ?? 'overview'} />
         <Link className="sections__zone" to="" aria-current={zone === null ? 'page' : undefined}>
           <LayoutGrid size={16} aria-hidden="true" />
@@ -38,7 +44,7 @@ export function SectionBar({ activeTab }: { activeTab: string }) {
         })}
       </div>
       {group ? (
-        <div className="sections__tabs">
+        <div ref={tabsRef} className="sections__tabs">
           {group.tabs.map((tab) => {
             const on = tab.to === activeTab;
             return (

@@ -77,6 +77,15 @@
   scrollbar-width: thin;
 }
 
+/* On a phone the row runs to the screen's edges, to show there is more of it. */
+@media (max-width: 640px) {
+  .screen-control__activities {
+    margin-inline: calc(-1 * var(--s4));
+    padding-inline: var(--s4);
+    scrollbar-width: none;
+  }
+}
+
 @media (min-width: 960px) {
   .screen-control__activities {
     flex-wrap: wrap;
@@ -93,7 +102,7 @@
   min-height: 44px;
   padding: 0 var(--s4);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
+  border-radius: 999px;
   background: var(--paper-0);
   color: var(--ink-2);
   font: inherit;
@@ -110,7 +119,7 @@
   border-color: var(--ink-3);
 }
 
-.screen-control__activity--on {
+.screen-control__activity[aria-pressed='true'] {
   border-color: transparent;
   background: transparent;
   color: var(--on-accent);
@@ -118,16 +127,16 @@
 
 /* The ink fill behind the chosen control, which slides between them. */
 .screen-control__mark {
-  border-radius: var(--r-sm);
+  border-radius: 999px;
   background: var(--accent);
 }
 
+/* The same steady dot as "On screen now" above, on the activity the room is watching. */
 .screen-control__live {
-  padding: 0 var(--s1);
-  border-radius: var(--r-sm);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: var(--t-xs);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--live);
 }
 
 /*

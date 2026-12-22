@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Monitor } from 'lucide-react';
 import { Skeleton } from '../../components/Skeleton';
 import { errorMessage } from '../../api/errors';
 import { loadScreenData, setMainScreen } from '../../api/screen';
 import { SlideMark } from '../../components/SlideMark';
+import { useActiveInView } from '../../hooks/useActiveInView';
 import { useResource } from '../../hooks/useResource';
 import { useWallPing } from '../../hooks/useWallPing';
 import {
@@ -48,6 +49,42 @@ function ActivityControls({ activity }: { activity: Exclude<ScreenActivity, 'ove
     case 'photos':
       return <PhotosTab />;
   }
+}
+
+/** The row that opens each activity's controls, marking the one the room is watching. */
+function ActivityPicker({
+  activity,
+  onScreen,
+  onPick,
+}: {
+  activity: ScreenActivity;
+  onScreen: ScreenActivity;
+  onPick: (activity: ScreenActivity) => void;
+}) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  useActiveInView(rowRef, '[aria-pressed="true"]', activity);
+
+  return (
+    <div ref={rowRef} className="screen-control__activities" role="group" aria-label="Controls">
+      <SlideMark className="screen-control__mark" selector="[aria-pressed='true']" activeKey={activity} />
+      {SCREEN_ACTIVITIES.map((option) => (
+        <button
+          key={option.id}
+          type="button"
+          className="screen-control__activity"
+          aria-pressed={option.id === activity}
+          onClick={() => onPick(option.id)}
+        >
+          {option.id === onScreen && option.id !== 'overview' ? (
+            <span className="screen-control__live">
+              <span className="visually-hidden">On screen: </span>
+            </span>
+          ) : null}
+          {option.label}
+        </button>
+      ))}
+    </div>
+  );
 }
 
 /**
@@ -125,23 +162,7 @@ export function ScreenControlTab() {
             </a>
           </div>
         </div>
-        <div className="screen-control__activities" role="group" aria-label="Controls">
-          <SlideMark className="screen-control__mark" selector=".screen-control__activity--on" activeKey={activity} />
-          {SCREEN_ACTIVITIES.map((option) => (
-            <button
-              key={option.id}
-              type="button"
-              className={`screen-control__activity${option.id === activity ? ' screen-control__activity--on' : ''}`}
-              aria-pressed={option.id === activity}
-              onClick={() => setPicked(option.id)}
-            >
-              {option.label}
-              {option.id === onScreenActivity && option.id !== 'overview' ? (
-                <span className="screen-control__live">On screen</span>
-              ) : null}
-            </button>
-          ))}
-        </div>
+        <ActivityPicker activity={activity} onScreen={onScreenActivity} onPick={setPicked} />
 
         {activity !== 'overview' ? (
           <ActivityControls activity={activity} />

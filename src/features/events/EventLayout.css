@@ -42,7 +42,7 @@
 }
 
 .event-layout__title h1 {
-  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-size: var(--t-xl);
   font-weight: 600;
   letter-spacing: -0.035em;
   line-height: 1;
@@ -68,15 +68,36 @@
 
 @media (max-width: 640px) {
   .event-layout__head {
-    padding: var(--s2) var(--s4) var(--s4);
+    padding: var(--s4) var(--s4) var(--s3);
   }
 
   .event-layout__body {
     padding: var(--s5) var(--s4) var(--s8);
   }
 
-  .event-layout__title h1 {
-    font-size: var(--t-xl);
+  /* The strip just above already leads back to the events. */
+  .event-layout .back-link {
+    display: none;
+  }
+
+  /* The four things to open sit in one row, so the page itself starts higher up. */
+  .event-layout__actions {
+    display: grid;
+    flex-basis: 100%;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-top: var(--s2);
+  }
+
+  .event-layout__actions .btn {
+    flex-direction: column;
+    gap: var(--s1);
+    min-height: 60px;
+    padding: var(--s2) var(--s1);
+    border-radius: var(--r-sm);
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    text-align: center;
+    white-space: normal;
   }
 }
 
@@ -100,12 +121,6 @@
 .tab-body {
   display: grid;
   gap: var(--s6);
-}
-
-@media (max-width: 640px) {
-  .event-layout__title h1 {
-    font-size: var(--t-xl);
-  }
 }
 
 .branding-row {

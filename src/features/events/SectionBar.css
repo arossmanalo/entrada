@@ -52,6 +52,7 @@
 }
 
 .sections__tabs {
+  position: relative;
   display: flex;
   gap: var(--s5);
   overflow-x: auto;
@@ -92,8 +93,18 @@
   }
 }
 
+/* On a phone both rows scroll sideways, running to the screen's edges to show there is more. */
 @media (max-width: 640px) {
   .sections {
+    padding-inline: 0;
+  }
+
+  .sections__zones,
+  .sections__tabs {
     padding-inline: var(--s4);
+  }
+
+  .sections__zone {
+    padding-inline: var(--s3);
   }
 }

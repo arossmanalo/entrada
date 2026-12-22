@@ -30,9 +30,13 @@ export function SlideMark({ selector, activeKey, className }: { selector: string
     place();
     // The first placement doesn't slide in from the corner; later ones do.
     const frame = requestAnimationFrame(() => mark.setAttribute('data-ready', ''));
-    // Options can reflow (a wrapping row, a narrower window) without the choice changing.
+    // Options can reflow (a wrapping row, a narrower window) or change size (the font arriving,
+    // a badge appearing) without the choice changing.
     const observer = new ResizeObserver(place);
     observer.observe(group);
+    for (const option of group.children) {
+      if (option !== mark) observer.observe(option);
+    }
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
