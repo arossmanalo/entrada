@@ -8,20 +8,24 @@ import { isHexColor } from '../../lib/theme/color';
 import { THEME_PRESETS, type EventTheme } from '../../lib/theme/eventTheme';
 import { EVENT_FONTS } from '../../lib/theme/fonts';
 import { Select } from '../../components/Select';
+import { StageSet } from '../stage/StageSet';
+import { TitleCard } from '../wall/TitleCard';
 import { useEventContext } from './eventContext';
 import './ThemeTab.css';
 
-/** Event screens sit on a fixed black stage, so only these two colours are the event's own. */
+/** Event screens sit on fixed black, so only these two colours are the event's own. */
 type ColorKey = 'primary' | 'accent';
 
 const COLOR_FIELDS: { key: ColorKey; label: string; hint: string }[] = [
   {
     key: 'primary',
     label: 'Main colour',
-    hint: 'The one colour on the black screens: buttons, the newest arrival, the winner. Dark colours are lightened so they stay readable.',
+    hint: 'The sequin wall and large lettering on the main screen, and the buttons on guests’ phones. Dark colours are lightened wherever they have to be read.',
   },
-  { key: 'accent', label: 'Accent', hint: 'Confetti and highlights.' },
+  { key: 'accent', label: 'Accent', hint: 'Confetti, and the brightest sequins on the wall.' },
 ];
+
+const SAMPLE_ARRIVALS = ['Maria', 'Juan', 'Bea'];
 
 function sameTheme(a: EventTheme, b: EventTheme): boolean {
   return (Object.keys(a) as (keyof EventTheme)[]).every((key) => a[key].toLowerCase() === b[key].toLowerCase());
@@ -148,35 +152,15 @@ export function ThemeTab() {
 
       <div className="theme-tab__preview" aria-label="Preview">
         <EventThemeScope theme={draft} className="theme-preview event-stage">
-          <div className="theme-preview__screen">
-            <div className="theme-preview__poster">
-              <p className="theme-preview__title">
-                {logo ? <img src={logo} alt="" className="theme-preview__logo" /> : null}
-                {event.name}
-              </p>
-              <p className="theme-preview__count">
-                <span className="theme-preview__number">128</span>
-                <span className="theme-preview__caption">guests have arrived</span>
-              </p>
-            </div>
-            <ol className="theme-preview__names" aria-label="Sample arrivals">
-              <li className="theme-preview__newest">Maria</li>
-              <li>Juan</li>
-              <li>Bea</li>
-            </ol>
-          </div>
-          <div className="theme-preview__row">
-            <div className="theme-preview__form">
-              <span className="ev-label">
-                Your full name
-                <span className="ev-input theme-preview__input">Maria Santos</span>
-              </span>
-              <span className="ev-btn">I’m here</span>
-            </div>
-            <div className="theme-preview__winner">
-              <span className="theme-preview__prize">Grand prize</span>
-              <span className="theme-preview__winner-name">Juan Dela Cruz</span>
-            </div>
+          <StageSet theme={draft} card="title" className="theme-preview__screen">
+            <TitleCard event={{ ...event, checkedInCount: 128 }} logo={logo} latest={SAMPLE_ARRIVALS} qrUrl={null} />
+          </StageSet>
+          <div className="theme-preview__form">
+            <span className="ev-label">
+              Your full name
+              <span className="ev-input theme-preview__input">Maria Santos</span>
+            </span>
+            <span className="ev-btn">I’m here</span>
           </div>
         </EventThemeScope>
       </div>

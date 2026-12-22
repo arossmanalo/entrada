@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
-import { KineticText } from '../../components/KineticText';
+import { useContext, useEffect, useState } from 'react';
+import { FitText } from '../stage/FitText';
+import { RippleContext } from '../stage/ripple';
 
-/** How long a new arrival holds the whole screen before joining the line of names. */
+/** How long a new arrival holds the card before the event's name comes back. */
 const HOLD_MS = 3600;
-/** The shrink down into the line of names at the foot. */
-const LEAVE_MS = 600;
+const LEAVE_MS = 500;
 
 interface Props {
   /** The newest arrival's identity; null while nobody has arrived. */
@@ -13,11 +13,12 @@ interface Props {
 }
 
 /**
- * Each guest who arrives while the screen is up gets the whole stage for a few seconds, then
- * shrinks away toward the names at the foot. Whoever was newest when the screen opened is not
- * greeted again, so a reload doesn't replay an old welcome.
+ * Each guest who arrives while the screen is up gets the whole card for a few seconds, and the
+ * wall behind it stirs. Whoever was newest when the screen opened is not greeted again, so a
+ * reload doesn't replay an old welcome.
  */
 export function ArrivalSpotlight({ newestKey, firstName }: Props) {
+  const ripple = useContext(RippleContext);
   const [baselineKey] = useState(newestKey);
   const [leavingKey, setLeavingKey] = useState<string | null>(null);
   const [doneKey, setDoneKey] = useState<string | null>(null);
@@ -25,19 +26,20 @@ export function ArrivalSpotlight({ newestKey, firstName }: Props) {
 
   useEffect(() => {
     if (!active || newestKey === null) return;
+    ripple();
     const leave = setTimeout(() => setLeavingKey(newestKey), HOLD_MS);
     const done = setTimeout(() => setDoneKey(newestKey), HOLD_MS + LEAVE_MS);
     return () => {
       clearTimeout(leave);
       clearTimeout(done);
     };
-  }, [active, newestKey]);
+  }, [active, newestKey, ripple]);
 
   if (!active) return null;
   return (
     <div className="spotlight" data-leaving={leavingKey === newestKey ? '' : undefined} aria-hidden="true">
       <p className="spotlight__caption">Welcome</p>
-      <KineticText key={newestKey} className="spotlight__name" text={firstName} effect="rise" delayMs={150} />
+      <FitText key={newestKey} className="spotlight__name write-in" text={firstName} aspect={2.6} maxLines={2} foil />
     </div>
   );
 }

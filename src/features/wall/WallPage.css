@@ -1,944 +1,481 @@
 /*
- * The main screen is a poster beside a stage. The poster, down the left in the event's own
- * colour, carries whose evening it is: the name set large, when and where, the count and the
- * check-in code. The stage beside it, dark and lit, holds the one thing happening now. On
- * arrivals the poster takes two fifths of the screen; beside an activity it narrows.
- * Readable from the back of the room, never scrolling.
+ * The scenes on the main screen's card (see StageSet.css for the set around them). Each one
+ * is a headline, the ornament, what the room is watching, and a foot that says how to join in.
+ * Sized in --u like the set, readable from the back of the room, never scrolling.
  */
-.wall {
-  --spine: 29fr;
-  --stage: 71fr;
-  height: 100dvh;
+
+/* The event's name on a plate let into the top of the frame, whatever is playing below it. */
+.wall__plate {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: calc(1 * var(--u));
+  max-width: calc(66 * var(--u));
+  padding: 0 calc(2 * var(--u));
+  background: var(--ev-bg);
+  color: var(--ev-primary);
+  font-family: var(--ev-display);
+  font-size: calc(2.4 * var(--u));
+  line-height: 1.4;
+  white-space: nowrap;
+  transform: translate(-50%, -12%);
+}
+
+.wall__plate img {
+  height: calc(2.6 * var(--u));
+}
+
+.wall__plate span {
   overflow: hidden;
-  display: grid;
-  grid-template-columns: minmax(0, var(--spine)) minmax(0, var(--stage));
+  text-overflow: ellipsis;
 }
 
-.wall--arrivals {
-  --spine: 42fr;
-  --stage: 58fr;
+.wall__scene {
+  position: absolute;
+  inset: 0;
 }
 
-/* --- The poster ---------------------------------------------------------------------- */
-
-.wall__spine {
+.scene {
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
-  gap: clamp(20px, 3.6vh, 48px);
-  min-width: 0;
-  min-height: 0;
-  margin: clamp(10px, 1vw, 20px) 0 clamp(10px, 1vw, 20px) clamp(10px, 1vw, 20px);
-  padding: var(--stage-pad) clamp(28px, 3.4vw, 72px);
-  border-radius: var(--stage-radius);
-  background: var(--ev-surface);
-  color: var(--ev-on-surface);
+  gap: calc(1.6 * var(--u));
+  padding: calc(4.4 * var(--u)) calc(4.6 * var(--u)) calc(2.6 * var(--u));
+  text-align: center;
 }
 
-/* The name gives way before the count and the code do: a very long one is cut, never them. */
-.wall__brand {
+.scene--centre {
+  align-items: center;
+  justify-content: center;
+}
+
+.scene__question {
+  flex: none;
   display: grid;
-  align-content: start;
-  gap: clamp(12px, 2vh, 28px);
-  min-width: 0;
-  min-height: 0;
-  overflow: hidden;
-}
-
-.wall__count,
-.wall__qr {
-  flex-shrink: 0;
-}
-
-.wall__logo {
-  width: clamp(48px, 5vw, 96px);
-  height: clamp(48px, 5vw, 96px);
-  object-fit: contain;
-}
-
-.wall__title {
+  height: calc(12.5 * var(--u));
   font-family: var(--ev-display);
-  font-size: clamp(2rem, 3.4vw, 4.5rem);
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: var(--stage-track);
-  overflow-wrap: anywhere;
+  letter-spacing: -0.01em;
+}
+
+.scene__question--short {
+  height: calc(6 * var(--u));
+}
+
+.scene__note {
+  margin: auto;
+  max-width: 34ch;
+  font-size: calc(2.6 * var(--u));
+  line-height: 1.35;
   text-wrap: balance;
 }
 
-.wall--arrivals .wall__title {
-  font-size: clamp(3rem, min(6.4vw, 13vh), 9rem);
-  line-height: 0.92;
-}
-
-.wall__title--long {
-  font-size: clamp(1.5rem, 2.4vw, 3rem);
-}
-
-.wall--arrivals .wall__title--long {
-  font-size: clamp(2.25rem, min(3.8vw, 7.4vh), 5.5rem);
-}
-
-.wall__details {
+/* How to join in at the left, the check-in code at the right, along the foot of the card. */
+.scene__foot {
   display: grid;
-  gap: 4px;
-  font-size: clamp(1.125rem, 1.6vw, 2rem);
-  font-weight: 600;
-  line-height: 1.3;
-}
-
-/* The count and its words read as one figure, at one digit or at three. */
-.wall__count {
-  display: grid;
-  gap: clamp(4px, 0.8vh, 10px);
+  align-content: end;
+  gap: calc(0.2 * var(--u));
+  min-height: calc(3.4 * var(--u));
   margin-top: auto;
-  min-width: 0;
-}
-
-.wall__number {
-  font-size: clamp(3rem, min(5.6vw, 11vh), 7rem);
+  font-size: calc(1.7 * var(--u));
   font-weight: 600;
-  line-height: 0.85;
-  letter-spacing: var(--stage-track);
-  /* Some event fonts default to old-style figures that drop below the line. */
-  font-variant-numeric: tabular-nums lining-nums;
+  line-height: 1.35;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
 
-.wall--arrivals .wall__number {
-  font-size: clamp(4rem, min(9vw, 17vh), 12rem);
+.scene__foot > :nth-child(2) {
+  color: var(--ev-text-muted);
 }
 
-.wall__label {
-  font-size: clamp(1rem, 1.5vw, 1.75rem);
+.wall__scene--with-code .scene__foot {
+  min-height: calc(7 * var(--u));
+  padding-right: calc(28 * var(--u));
 }
 
-/* The check-in code: plain white for the scanners, its instruction beside it. */
-.wall__qr {
+.wall__join {
+  position: absolute;
+  right: calc(4.6 * var(--u));
+  bottom: calc(2.6 * var(--u));
   display: flex;
-  align-items: center;
-  gap: clamp(14px, 1.6vw, 28px);
-  padding-top: clamp(16px, 2.8vh, 36px);
-  border-top: 1px solid color-mix(in oklab, var(--ev-on-surface), transparent 80%);
+  align-items: end;
+  gap: calc(1.4 * var(--u));
+  font-size: calc(1.7 * var(--u));
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: right;
 }
 
-.wall__qr-code {
-  flex-shrink: 0;
-  padding: clamp(6px, 0.6vw, 12px);
-  border-radius: var(--r-sm);
-  background: #fff;
-  line-height: 0;
+.wall__join p {
+  display: grid;
 }
 
-.wall__qr-code img {
+.wall__join-count {
+  color: var(--ev-text-muted);
+}
+
+/* Plain white for the scanners. */
+.wall__code {
+  --size: calc(7 * var(--u));
   display: block;
-  width: clamp(80px, 6.6vw, 132px);
+  width: var(--size);
+  height: var(--size);
+  padding: calc(0.3 * var(--u));
+  /* Holds its place while the code is being drawn. */
+  overflow: hidden;
+  background: #fff;
+}
+
+.wall__code img {
+  width: 100%;
   height: auto;
 }
 
-.wall--arrivals .wall__qr-code img {
-  width: clamp(104px, min(9vw, 18vh), 184px);
-}
-
-.wall__qr-text {
-  display: grid;
-  gap: 4px;
-  min-width: 0;
-}
-
-.wall__qr-title {
-  font-size: clamp(1.125rem, 1.6vw, 2rem);
-  font-weight: 600;
-  line-height: 1.15;
-}
-
-.wall__qr-url {
-  font-size: clamp(0.875rem, 1vw, 1.25rem);
-  overflow-wrap: anywhere;
-}
-
-/* --- The stage ----------------------------------------------------------------------- */
-
-.wall__stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  min-height: 0;
-  padding: var(--stage-pad);
-  overflow: hidden;
-}
-
-/* Section names on the stage: quiet captions in the reading face, never shouting caps. */
-.wall__arrivals-title {
-  font-size: clamp(1rem, 1.5vw, 1.75rem);
-  font-weight: 600;
-  color: var(--ev-text-muted);
-}
-
-/* Sentences and addresses on the big screen use the readable face; the event's font is for display. */
-.wall__waiting,
-.wall__poll-foot,
-.wall__name-since {
-}
-
-.wall__waiting {
-  font-size: clamp(1.25rem, 2vw, 2.25rem);
-  line-height: 1.3;
-  color: var(--ev-text-muted);
-}
-
-/*
- * Arrivals: the guest book. The newest name tops the stack, large and in the event's colour;
- * each older one is a step smaller and quieter, and the stack fades out toward the foot.
- */
-.wall__arrivals {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: clamp(16px, 3vh, 40px);
-  min-height: 0;
-}
-
-.wall__list {
-  flex: 1;
-  display: grid;
-  align-content: start;
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  overflow: hidden;
-  mask-image: linear-gradient(to bottom, #000 62%, transparent);
-}
-
-.wall__name {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--s5);
-  padding: clamp(8px, 1.4vh, 18px) 0;
-  border-bottom: 1px solid var(--ev-border);
-  font-size: clamp(1.5rem, min(2.6vw, 4.6vh), 3.25rem);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: var(--stage-track);
-}
-
-.wall__name:nth-child(n + 3) {
-  color: var(--ev-text-muted);
-}
-
-.wall__name--new {
-  padding-top: 0;
-  font-size: clamp(3rem, min(6.6vw, 13vh), 8.5rem);
-  color: var(--ev-primary);
-}
-
-.wall__name:nth-child(2) {
-  font-size: clamp(2rem, min(3.6vw, 6.4vh), 4.5rem);
-}
-
-.wall__name-text {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-/* At the door, with only a few names in the book, each is set larger. */
-.wall__list:not(:has(> :nth-child(4))) .wall__name--new {
-  font-size: clamp(3.5rem, min(8vw, 17vh), 11rem);
-}
-
-.wall__list:not(:has(> :nth-child(4))) .wall__name:not(.wall__name--new) {
-  font-size: clamp(2.25rem, min(4.4vw, 8.4vh), 5.5rem);
-}
-
-.wall__name-since {
-  flex-shrink: 0;
-  font-size: clamp(0.875rem, 1.2vw, 1.5rem);
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--ev-text-muted);
-}
-
-/* --- Phones and narrow windows: the poster becomes a band across the top ------------- */
-
-@media (max-width: 720px) {
-  .wall,
-  .wall--arrivals {
-    height: auto;
-    min-height: 100dvh;
-    overflow: visible;
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .wall__stage {
-    overflow: visible;
-  }
-
-  .wall__list {
-    mask-image: none;
-  }
-}
-
-/*
- * A new arrival takes the whole screen on the poster's colour: "Welcome" and the name, huge.
- * After a few seconds it shrinks away toward the guest book.
- */
-.wall {
-  position: relative;
-}
+/* --- A new arrival takes the card --------------------------------------------------------- */
 
 .spotlight {
   position: absolute;
   z-index: 2;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: clamp(8px, 2vh, 24px);
-  padding: var(--stage-pad);
+  inset: calc(1.6 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: calc(1 * var(--u));
   background: var(--ev-bg);
-  color: var(--ev-text);
-  text-align: center;
-  animation: spotlight-in 320ms var(--ease-out) both;
+  animation: scene-fade 300ms var(--ease-out) both;
 }
 
 .spotlight[data-leaving] {
-  animation: spotlight-out 600ms cubic-bezier(0.5, 0, 0.75, 0) both;
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
 }
 
 .spotlight__caption {
-  font-size: clamp(1.5rem, 3vw, 3.5rem);
+  font-family: var(--ev-display);
+  font-size: calc(4.4 * var(--u));
+  font-weight: 600;
+  line-height: 1.1;
 }
 
 .spotlight__name {
-  max-width: 14ch;
-  font-size: clamp(5rem, min(18vw, 34vh), 24rem);
+  width: 92%;
+  height: calc(26 * var(--u));
+  font-family: var(--ev-display);
   font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: var(--stage-track);
-  overflow-wrap: anywhere;
+  letter-spacing: -0.015em;
 }
 
-@keyframes spotlight-in {
-  from {
-    opacity: 0;
-  }
-}
+/* --- Polls and awards ------------------------------------------------------------------ */
 
-@keyframes spotlight-out {
-  to {
-    opacity: 0;
-    transform: translate(20vw, -10vh) scale(0.3);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spotlight,
-  .spotlight[data-leaving] {
-    animation: none;
-  }
-}
-
-/*
- * Poll, Q&A, quiz and bingo: the question is the exhibit across the stage, its answers set
- * large beneath it.
- */
-.wall__poll {
+.wall__options {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(16px, 3vh, 40px);
+  display: grid;
+  align-content: space-evenly;
+  gap: calc(0.6 * var(--u)) calc(4 * var(--u));
+  width: calc(74 * var(--u));
   min-height: 0;
-  overflow: hidden;
-}
-
-.wall__poll-question {
-  max-width: 22ch;
-  font-size: clamp(2.25rem, min(4.8vw, 9vh), 6.5rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: var(--stage-track);
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-
-.wall__poll-question--long {
-  max-width: 30ch;
-  font-size: clamp(1.75rem, min(3.2vw, 6vh), 4.25rem);
-  line-height: 1.05;
-}
-
-.wall__poll-options {
-  list-style: none;
-  margin: 0;
+  margin: 0 auto;
   padding: 0;
-  display: grid;
-  gap: clamp(10px, 2.2vh, 28px);
-  max-width: 90rem;
+  list-style: none;
 }
 
-.wall__poll-options--split {
+.wall__options--split {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(24px, 3vw, 56px);
+  width: 100%;
 }
 
-.wall__poll-options--split .wall__poll-row {
-  font-size: clamp(1.125rem, min(1.9vw, 3.6vh), 2.5rem);
-}
-
-@media (max-width: 720px) {
-  .wall__poll-options--split {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-.wall__poll-option {
+.wall__option {
   display: grid;
-  gap: clamp(6px, 1vh, 12px);
-}
-
-.wall__poll-row {
-  display: flex;
-  justify-content: space-between;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: var(--s4);
-  font-size: clamp(1.375rem, min(2.4vw, 4.4vh), 3rem);
+  gap: calc(0.3 * var(--u)) calc(2 * var(--u));
+  font-size: calc(2.5 * var(--u));
   font-weight: 600;
-  letter-spacing: var(--stage-track);
+  line-height: 1.15;
+  text-align: left;
 }
 
-.wall__poll-label {
+.wall__options--split .wall__option {
+  font-size: calc(2 * var(--u));
+}
+
+.wall__option-label {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.wall__poll-share {
+.wall__option-share {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.wall__poll-option--leading .wall__poll-fill {
-  background: var(--ev-primary);
-}
-
-.wall__poll-option--leading .wall__poll-share {
+.wall__option--leading .wall__option-share {
   color: var(--ev-primary);
 }
 
-/* A thick bar under each answer; the leader's fills in the event's colour, the rest in grey. */
-.wall__poll-bar {
-  height: clamp(12px, 2vh, 26px);
-  border-radius: 999px;
-  background: color-mix(in oklab, var(--ev-text), transparent 92%);
+.wall__option-bar {
+  grid-column: 1 / -1;
+  height: calc(0.9 * var(--u));
+  background: var(--ev-surface);
   overflow: hidden;
 }
 
-.wall__poll-fill {
+.wall__option-fill {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--ev-text-muted);
+  background: color-mix(in oklab, var(--ev-primary), var(--ev-bg) 38%);
   transform-origin: left center;
   transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.wall__poll-foot {
-  margin-top: auto;
-  font-size: clamp(1rem, 1.5vw, 1.75rem);
-  color: var(--ev-text-muted);
+.wall__option--leading .wall__option-fill {
+  background: var(--foil, none) var(--ev-primary);
+  background-size: calc(15 * var(--u));
+}
+
+.wall__nominees {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  align-items: center;
+  gap: calc(1.8 * var(--u)) calc(3 * var(--u));
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+  font-size: calc(3.4 * var(--u));
+  font-weight: 600;
+  line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .wall__poll-fill {
-    transition: none;
-  }
+.wall__nominees--three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  font-size: calc(3.2 * var(--u));
+}
+
+/* --- Questions for the host ------------------------------------------------------------ */
+
+.wall__asked {
+  color: var(--ev-primary);
+  font-size: calc(2 * var(--u));
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .wall__questions {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  flex: 1;
   display: grid;
-  gap: clamp(8px, 1.6vh, 20px);
+  align-content: start;
+  gap: calc(0.9 * var(--u));
+  width: calc(74 * var(--u));
   min-height: 0;
+  margin: 0 auto;
+  padding: 0;
   overflow: hidden;
+  list-style: none;
+  font-size: calc(2.1 * var(--u));
+  font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
 }
 
-.wall__question {
+.wall__questions li {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--s5);
-  padding-bottom: clamp(10px, 1.8vh, 22px);
-  border-bottom: 1px solid var(--ev-border);
-  font-size: clamp(1.375rem, min(2.2vw, 4vh), 2.75rem);
+  gap: calc(3 * var(--u));
+}
+
+/* --- The quiz --------------------------------------------------------------------------- */
+
+.quiz-timer .ornament__line {
+  width: calc(26 * var(--u));
+  height: calc(0.3 * var(--u));
+  transition: transform 200ms linear;
+}
+
+.quiz-timer .ornament__line:first-child {
+  transform-origin: right center;
+}
+
+.quiz-timer .ornament__line:last-child {
+  transform-origin: left center;
+}
+
+.quiz-timer__diamond {
+  display: grid;
+  place-items: center;
+  width: calc(4.2 * var(--u));
+  aspect-ratio: 1;
+  margin: calc(0.4 * var(--u)) calc(0.6 * var(--u));
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
+  font-size: calc(2.5 * var(--u));
+  font-weight: 600;
+  line-height: 1;
+  transform: rotate(45deg);
+}
+
+.quiz-timer__diamond > span {
+  transform: rotate(-45deg);
+}
+
+.wall__choices {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: calc(1.4 * var(--u));
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.wall__choice {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: calc(2.2 * var(--u));
+  min-height: 0;
+  padding: 0 calc(2.4 * var(--u));
+  background: var(--ev-surface);
+  overflow: hidden;
+  isolation: isolate;
+  font-size: calc(2.7 * var(--u));
+  font-weight: 600;
+  line-height: 1.1;
+  text-align: left;
+}
+
+.wall__choice-letter {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: calc(2.8 * var(--u));
+  aspect-ratio: 1;
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
+  font-size: calc(1.8 * var(--u));
+  transform: rotate(45deg);
+}
+
+.wall__choice-letter > span {
+  transform: rotate(-45deg);
+}
+
+.wall__choice-text {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.wall__choice-count {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(0.8 * var(--u));
+}
+
+.wall__choice-count svg {
+  width: calc(3 * var(--u));
+  height: auto;
+  stroke-width: 3;
+}
+
+/* After the reveal each tile fills by its share of answers, and the wrong ones step back. */
+.wall__choice-fill {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: color-mix(in oklab, var(--ev-primary), transparent 82%);
+  transform-origin: left center;
+  animation: choice-fill 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+@keyframes choice-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.wall__choices--revealed .wall__choice:not(.wall__choice--correct) {
+  color: var(--ev-text-muted);
+}
+
+.wall__choices--revealed .wall__choice:not(.wall__choice--correct) .wall__choice-letter {
+  background: color-mix(in oklab, var(--ev-primary), var(--ev-bg) 60%);
+  color: var(--ev-text);
+}
+
+.wall__choice--correct {
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
+}
+
+.wall__choice--correct .wall__choice-letter {
+  background: var(--ev-on-primary);
+  color: var(--ev-primary);
+}
+
+.wall__choice--correct .wall__choice-fill {
+  display: none;
+}
+
+.wall__champion {
+  flex: none;
+  display: grid;
+  height: calc(11 * var(--u));
+  font-family: var(--ev-display);
+}
+
+.wall__champion-score {
+  font-size: calc(2.4 * var(--u));
   font-weight: 600;
   line-height: 1.2;
 }
 
-/* The most upvoted question is the one the host takes next: set it like a poll's question. */
-.wall__question:first-child {
-  padding-bottom: clamp(16px, 3vh, 40px);
-  font-size: clamp(2.25rem, min(4.4vw, 8.4vh), 6rem);
-  line-height: 1.02;
-  letter-spacing: var(--stage-track);
-  text-wrap: balance;
-}
-
-.wall__question-body {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.wall__question-votes {
-  display: grid;
-  justify-items: end;
-  flex-shrink: 0;
-  color: var(--ev-text-muted);
-}
-
-.wall__question:first-child .wall__question-votes {
-  color: var(--ev-primary);
-}
-
-.wall__question-unit {
-  font-size: clamp(0.875rem, 1.1vw, 1.375rem);
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.wall__quiz-top {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--s4);
-}
-
 .wall__board {
-  list-style: none;
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: center;
+  gap: calc(1 * var(--u)) calc(5 * var(--u));
+  min-height: 0;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: clamp(6px, 1.2vh, 16px);
-  min-height: 0;
   overflow: hidden;
-}
-
-.wall__board-row {
-  display: grid;
-  grid-template-columns: 4ch minmax(0, 1fr) auto;
-  align-items: baseline;
-  gap: var(--s4);
-  padding-bottom: clamp(8px, 1.4vh, 18px);
-  border-bottom: 1px solid var(--ev-border);
-  font-size: clamp(1.25rem, min(2vw, 3.8vh), 2.5rem);
+  list-style: none;
+  font-size: calc(2.1 * var(--u));
   font-weight: 600;
+  line-height: 1.25;
+  text-align: left;
 }
 
-/* The quiz's winner is the exhibit: set large, in the event's colour. */
-.wall__board-row:first-child {
-  font-size: clamp(2.25rem, min(4.4vw, 9vh), 6rem);
-  line-height: 1;
-  letter-spacing: var(--stage-track);
-  color: var(--ev-primary);
-}
-
-.wall__board-row:nth-child(2),
-.wall__board-row:nth-child(3) {
-  font-size: clamp(1.5rem, min(3vw, 5.6vh), 3.5rem);
+.wall__board li {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr) auto;
 }
 
 .wall__board-rank {
-  color: var(--ev-text-muted);
-}
-
-.wall__board-row:first-child .wall__board-rank {
-  color: inherit;
-}
-
-.wall__board-row:first-child .wall__board-name {
-  white-space: normal;
-  overflow-wrap: anywhere;
+  color: var(--ev-primary);
 }
 
 .wall__board-name {
-  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.wall__nominees {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  font-size: clamp(1.75rem, min(3.4vw, 6.4vh), 4.25rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: var(--stage-track);
-}
-
-.wall__nominees li {
-  padding: clamp(8px, 1.6vh, 20px) 0;
-  border-bottom: 1px solid var(--ev-border);
-  overflow-wrap: anywhere;
-}
-
-/*
- * Reveals and full-screen modes (awards, teams, picker, timer, photos) take the whole width;
- * the poster folds into a band across the top with the name and the count.
- */
-.wall--reveal {
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-}
-
-.wall--reveal .wall__spine {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  padding-block: clamp(14px, 2.4vh, 28px);
-}
-
-.wall--reveal .wall__brand {
-  display: flex;
-  align-items: center;
-}
-
-.wall--reveal .wall__logo {
-  width: clamp(36px, 3vw, 56px);
-  height: clamp(36px, 3vw, 56px);
-}
-
-.wall--reveal .wall__title {
-  font-size: clamp(1.5rem, 2.4vw, 3rem);
-}
-
-.wall--reveal .wall__details,
-.wall--reveal .wall__qr {
-  display: none;
-}
-
-.wall--reveal .wall__count {
-  display: flex;
-  align-items: baseline;
-  gap: var(--s3);
-  margin-top: 0;
-}
-
-.wall--reveal .wall__number {
-  font-size: clamp(1.75rem, 2.6vw, 3.25rem);
-}
-
-.wall__award {
-  display: grid;
-  place-items: center;
-  min-height: 0;
-}
-
-/* --- Full-screen modes: teams, picker, timer, photos ------------------- */
-
-.wall__full {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(12px, 2vh, 28px);
-  min-height: 0;
-}
-
-.wall__teams-grid {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-  gap: clamp(28px, 4vh, 56px) clamp(24px, 3vw, 56px);
-  min-height: 0;
-  overflow: hidden;
-}
-
-/* Each team is a column under a rule in the event's colour, its names set large. */
-.wall__team {
-  padding-top: clamp(14px, 2vh, 24px);
-  border-top: clamp(4px, 0.5vh, 8px) solid var(--ev-primary);
-  animation: wall-team-in 250ms var(--ease-out) both;
-}
-
-@keyframes wall-team-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-}
-
-.wall__team-name {
-  margin-bottom: clamp(8px, 1.6vh, 20px);
-  font-size: clamp(1.75rem, min(3.2vw, 6vh), 4rem);
-  line-height: 1;
-  letter-spacing: var(--stage-track);
-  color: var(--ev-primary);
-}
-
-.wall__team-members {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: clamp(2px, 0.6vh, 8px);
-  font-size: clamp(1.25rem, min(2.2vw, 4vh), 2.5rem);
-  font-weight: 600;
-  line-height: 1.15;
-  overflow-wrap: anywhere;
-}
-
-.wall__timer {
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-}
-
-.wall__timer-digits {
-  font-variant-numeric: tabular-nums lining-nums;
-  font-size: clamp(5rem, 22vw, 22rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--ev-primary);
-}
-
-.wall__timer-label {
-  font-size: clamp(1.5rem, 3.5vw, 3.5rem);
-  font-weight: 600;
-  overflow-wrap: anywhere;
-}
-
-.wall__sound {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  min-height: 44px;
-  padding: 0 var(--s4);
-  border: 1px solid var(--ev-border-strong);
-  border-radius: var(--r-md);
-  background: transparent;
-  color: var(--ev-text-muted);
-  font: inherit;
-  cursor: pointer;
-}
-
-.wall__sound:focus-visible {
-  outline: 3px solid var(--ev-primary);
-  outline-offset: 2px;
-}
-
-.wall__photos {
-  align-items: center;
-}
-
-/* The drift wall runs edge to edge under the event name, its edges dissolving. */
-.wall__photos--drift {
-  align-items: stretch;
-}
-
-.wall__drift {
-  flex: 1;
-  min-height: 0;
-  margin: 0 calc(-1 * var(--stage-pad));
-}
-
-/* --- Bingo ---------------------------------------------------------------- */
-
-.wall__bingo-last {
-  font-variant-numeric: lining-nums;
-  font-size: clamp(4rem, 10vw, 10rem);
-  font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: var(--stage-track);
-  color: var(--ev-primary);
-}
-
-.wall__bingo-board {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 3px;
-  table-layout: fixed;
-  font-variant-numeric: tabular-nums;
-}
-
-.wall__bingo-board th {
-  width: 1.6em;
-  font-size: clamp(1.25rem, min(2.4vw, 4.4vh), 2.75rem);
-  text-align: left;
-}
-
-.wall__bingo-cell {
-  padding: clamp(4px, 1vh, 14px) 0;
-  border-radius: 999px;
-  text-align: center;
-  font-size: clamp(0.875rem, min(1.5vw, 2.8vh), 1.75rem);
-  color: var(--ev-text-muted);
-  opacity: 0.75;
-}
-
-.wall__bingo-cell--called {
-  background: var(--ev-primary);
-  color: var(--ev-on-primary);
-  font-weight: 600;
-  opacity: 1;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .wall__team {
-    animation: none;
-  }
-}
-
-/* The quiz: a ring that empties with the time, and the answers as four large tiles. */
-/* The ring stands at the top right of the scene, beside the question rather than above it. */
-.wall__poll:has(.quiz-timer) {
-  position: relative;
-}
-
-.wall__poll:has(.quiz-timer) .wall__poll-question {
-  max-width: none;
-  padding-right: clamp(100px, 12vw, 200px);
-}
-
-.quiz-timer {
-  position: absolute;
-  top: 0;
-  right: 0;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: clamp(88px, 10vw, 180px);
-  aspect-ratio: 1;
-}
-
-.quiz-timer__ring {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-90deg);
-}
-
-.quiz-timer__track,
-.quiz-timer__arc {
-  fill: none;
-  stroke-width: 7;
-}
-
-.quiz-timer__track {
-  stroke: var(--ev-border);
-}
-
-.quiz-timer__arc {
-  stroke: var(--ev-primary);
-  stroke-linecap: round;
-  transition: stroke-dashoffset 200ms linear;
-}
-
-.quiz-timer__seconds {
-  font-size: clamp(2rem, 3.6vw, 4.5rem);
-  font-weight: 600;
-  line-height: 1;
-}
-
-.wall__quiz-choices {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-auto-rows: minmax(clamp(64px, 11vh, 160px), 1fr);
-  gap: clamp(12px, 1.6vw, 28px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.wall__quiz-choice {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 1.6vw, 32px);
-  min-height: 0;
-  padding: clamp(14px, 2vh, 32px) clamp(18px, 2vw, 40px);
-  border-radius: var(--r-md);
-  background: var(--ev-surface);
-  color: var(--ev-on-surface);
-  overflow: hidden;
-  isolation: isolate;
-  font-size: clamp(1.25rem, min(2.4vw, 4.4vh), 3rem);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: var(--stage-track);
-  transition: opacity 300ms var(--ease-out);
-}
-
-.wall__quiz-letter {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 1.6em;
-  height: 1.6em;
-  min-width: 0;
-  border-radius: 999px;
-  background: var(--ev-primary);
-  color: var(--ev-on-primary);
-  font-size: 0.8em;
-  font-weight: 600;
-}
-
-.wall__quiz-text {
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.wall__quiz-count {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--s2);
-  font-weight: 600;
-}
-
-/* After the reveal, each tile fills by its share of answers; wrong ones step back. */
-.wall__quiz-fill {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: color-mix(in oklab, var(--ev-on-surface), transparent 90%);
-  transform-origin: left center;
-  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.wall__quiz-choices--revealed .wall__quiz-choice:not(.wall__quiz-correct) {
-  opacity: 0.45;
-}
-
-.wall__quiz-choices--revealed .wall__quiz-correct {
-  background: var(--ev-primary);
-  color: var(--ev-on-primary);
-}
-
-.wall__quiz-choices--revealed .wall__quiz-correct .wall__quiz-letter {
-  background: var(--ev-on-primary);
-  color: var(--ev-primary);
-}
-
-.wall__quiz-choices--revealed .wall__quiz-correct .wall__quiz-fill {
-  background: color-mix(in oklab, var(--ev-on-primary), transparent 85%);
-}
-
-@media (max-width: 720px) {
-  .wall__quiz-choices {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .quiz-timer__arc,
-  .wall__quiz-fill {
+  .wall__option-fill,
+  .quiz-timer .ornament__line {
     transition: none;
   }
 }

@@ -1,6 +1,8 @@
-import { useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
-import { KineticText } from '../../components/KineticText';
+import { FitText } from '../stage/FitText';
+import { Ornament } from '../stage/Ornament';
+import { RippleContext } from '../stage/ripple';
 import { themeColor } from './animations/shared';
 import './WinnerCard.css';
 
@@ -53,6 +55,11 @@ function celebrateWith(colors: string[]): () => void {
 
 export function WinnerCard({ name, groupLabel, prizeName, status, celebrate }: Props) {
   const ref = useRef<HTMLDivElement>(null);
+  const ripple = useContext(RippleContext);
+
+  useEffect(() => {
+    if (celebrate) ripple();
+  }, [celebrate, ripple]);
 
   useEffect(() => {
     const element = ref.current;
@@ -60,25 +67,23 @@ export function WinnerCard({ name, groupLabel, prizeName, status, celebrate }: P
     return celebrateWith([
       themeColor(element, '--ev-primary', '#1f5c4a'),
       themeColor(element, '--ev-accent', '#d98e2b'),
-      themeColor(element, '--ev-surface', '#ffffff'),
+      themeColor(element, '--ev-text', '#ffffff'),
     ]);
   }, [celebrate]);
 
   return (
-    <div
-      ref={ref}
-      className={`winner-card${status === 'forfeited' ? ' winner-card--forfeited' : ''}${celebrate ? ' winner-card--new' : ''}`}
-      role="status"
-    >
-      <span className="winner-card__eyebrow">{status === 'forfeited' ? 'Drawn' : 'Winner'}</span>
-      {celebrate ? (
-        <KineticText className="winner-card__name" text={name} effect="rise" delayMs={200} />
-      ) : (
-        <span className="winner-card__name">{name}</span>
-      )}
+    <div ref={ref} className={`winner-card${status === 'forfeited' ? ' winner-card--forfeited' : ''}`} role="status">
+      <span className="visually-hidden">{status === 'forfeited' ? 'Drawn: ' : 'Winner: '}</span>
+      <FitText
+        className={`winner-card__name${celebrate ? ' write-in' : ''}`}
+        text={name}
+        aspect={2.9}
+        foil={status !== 'forfeited'}
+      />
       {groupLabel ? <span className="winner-card__group">{groupLabel}</span> : null}
+      <Ornament />
       <span className="winner-card__prize">{prizeName}</span>
-      {status === 'forfeited' ? <span className="winner-card__note">No-show · prize goes back in the draw</span> : null}
+      {status === 'forfeited' ? <span className="winner-card__note">No-show, the prize goes back in the draw</span> : null}
       {status === 'claimed' ? <span className="winner-card__note">Prize claimed</span> : null}
     </div>
   );

@@ -5,7 +5,6 @@ import { listGuests } from '../../api/guests';
 import { listPrizes } from '../../api/prizes';
 import { quizTopIds } from '../../api/quiz';
 import { getScreenPrize } from '../../api/screen';
-import { EventThemeScope } from '../../components/EventThemeScope';
 import { useResource } from '../../hooks/useResource';
 import { useWallPing } from '../../hooks/useWallPing';
 import { ANIMATION_IDS, isAnimationId } from '../../lib/raffle/animationChoice';
@@ -13,15 +12,14 @@ import { eligibleGuestIds, prizeRemaining } from '../../lib/raffle/eligibility';
 import { pendingReveals, seededDecoys } from '../../lib/raffle/screenReveal';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
+import { FitText } from '../stage/FitText';
+import { Ornament } from '../stage/Ornament';
 import './RaffleScreen.css';
 
 const PINGS = ['raffle', 'wall_mode', 'check_in'];
 /** Pings can be missed (a sleeping laptop, a dropped connection); catch up regularly. */
 const RESYNC_MS = 10_000;
 const DECOYS = 30;
-
-/** Past this many characters a prize name is set smaller before the draw, so it stays on two lines. */
-const LONG_PRIZE = 16;
 
 /**
  * The raffle on the main screen. It only displays: the host picks the prize and draws from
@@ -77,8 +75,8 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
   if (!onScreen) return null;
   if (!data.data) {
     return (
-      <main className="stage-loading">
-        <p>{data.error ? `Couldn’t load the raffle. ${data.error}` : 'Loading the raffle…'}</p>
+      <main className="scene scene--centre">
+        <p className="scene__note">{data.error ? `Couldn’t load the raffle. ${data.error}` : 'Loading the raffle…'}</p>
       </main>
     );
   }
@@ -94,7 +92,6 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
   const prize = revealing
     ? (prizes.find((row) => row.id === revealing.prizeId) ?? null)
     : (prizes[onScreenIndex] ?? null);
-  const prizeNumber = prize ? prizes.indexOf(prize) + 1 : 0;
   const remaining = prize ? prizeRemaining(prize.quantity, prize.id, draws) : 0;
   const checkedIn = guests
     .filter((guest) => guest.checkedInAt !== null)
@@ -116,80 +113,79 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
     setPlayed((current) => new Set(current).add(drawId));
   }
 
-  return (
-    <EventThemeScope theme={event.theme} className="stage event-stage scene-enter scene-enter--room">
-      {prizes.length === 0 || !prize ? (
-        <main className="stage__main">
-          <h1 className="stage__prize">The raffle is coming up</h1>
-        </main>
-      ) : (
-        <main
-          className={
-            revealing ? 'stage__main stage__main--hush' : latest ? 'stage__main' : 'stage__main stage__main--waiting'
-          }
-        >
-          <aside className="stage__spine">
-            <div className="stage__prize-text">
-              <p className="stage__eyebrow">
-                Prize {prizeNumber} of {prizes.length}
-              </p>
-              <h1 className={prize.name.length > LONG_PRIZE ? 'stage__prize stage__prize--long' : 'stage__prize'}>
-                {prize.name}
-              </h1>
-            </div>
-            <p className="stage__meta">
-              <span>
-                {remaining} of {prize.quantity} left
-              </span>
-              <span>
-                {eligible} {eligible === 1 ? 'person' : 'people'} in the draw
-              </span>
-              {prize.groupLabel ? <span>{prize.groupLabel} only</span> : null}
-              {prize.quizId && prize.quizTop ? <span>Top {prize.quizTop} quiz players only</span> : null}
-              {latest || revealing ? null : (
-                <span className="stage__status">{remaining === 0 ? 'All given out' : 'The draw is about to start'}</span>
-              )}
-            </p>
-            {prizeWinners.length > 0 && !revealing ? (
-              <section className="stage__winners" aria-label="Winners of this prize">
-                <h2>Winners</h2>
-                <ol>
-                  {prizeWinners.map((row) => (
-                    <li key={row.id} className={`stage__winner stage__winner--${row.status}`}>
-                      {row.guestName}
-                      {row.status === 'claimed' ? ' · claimed' : row.status === 'forfeited' ? ' · no-show' : ''}
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            ) : null}
-          </aside>
+  if (!prize) {
+    return (
+      <main className="scene scene--centre scene-enter scene-enter--room">
+        <h2 className="raffle__prize">
+          <FitText className="write-in" text="The raffle is coming up" aspect={3.2} foil />
+        </h2>
+      </main>
+    );
+  }
 
-          {revealing || latest ? (
-            <div className="stage__center">
-              {revealing ? (
-                <RevealPlayer
-                  key={revealing.id}
-                  animation={isAnimationId(revealing.animation) ? revealing.animation : ANIMATION_IDS[0]}
-                  winner={revealing.guestName}
-                  names={seededDecoys(checkedInNames, revealing.guestName, revealing.id, DECOYS)}
-                  announce={{ eyebrow: 'Now drawing', title: prize.name }}
-                  onDone={() => finishReveal(revealing.id)}
-                />
-              ) : latest ? (
-                <WinnerCard
-                  key={latest.id}
-                  name={latest.guestName}
-                  groupLabel={latest.guestGroup}
-                  prizeName={prize.name}
-                  status={latest.status}
-                  celebrate={played.has(latest.id)}
-                />
-              ) : null}
-            </div>
-          ) : null}
-        </main>
-      )}
-    </EventThemeScope>
+  // During the reveal the card goes quiet: the animation has it to itself.
+  if (revealing) {
+    return (
+      <main className="scene scene--centre">
+        <RevealPlayer
+          key={revealing.id}
+          animation={isAnimationId(revealing.animation) ? revealing.animation : ANIMATION_IDS[0]}
+          winner={revealing.guestName}
+          names={seededDecoys(checkedInNames, revealing.guestName, revealing.id, DECOYS)}
+          announce={{ eyebrow: 'Now drawing', title: prize.name }}
+          onDone={() => finishReveal(revealing.id)}
+        />
+      </main>
+    );
+  }
+
+  const earlier = prizeWinners.slice(0, -1).reverse();
+  const limits = [
+    prize.groupLabel ? `${prize.groupLabel} only` : null,
+    prize.quizId && prize.quizTop ? `top ${prize.quizTop} quiz players only` : null,
+  ].filter((limit): limit is string => limit !== null);
+
+  return (
+    <main key={`${prize.id}-${latest ? 'won' : 'waiting'}`} className="scene scene-enter scene-enter--room">
+      <div className="raffle__centre">
+        {latest ? (
+          <WinnerCard
+            key={latest.id}
+            name={latest.guestName}
+            groupLabel={latest.guestGroup}
+            prizeName={prize.name}
+            status={latest.status}
+            celebrate={played.has(latest.id)}
+          />
+        ) : (
+          <>
+            <h2 className="raffle__prize">
+              <FitText key={prize.id} className="write-in" text={prize.name} aspect={3.2} foil />
+            </h2>
+            <Ornament />
+            <p className="raffle__status">{remaining === 0 ? 'All given out' : 'The draw is about to start'}</p>
+          </>
+        )}
+      </div>
+      <p className="scene__foot raffle__foot">
+        <span>
+          Prize {onScreenIndex + 1} of {prizes.length}, {remaining} of {prize.quantity} left
+        </span>
+        {earlier.length > 0 ? (
+          <span className="raffle__earlier">
+            Also drawn:{' '}
+            {earlier.map((row, index) => (
+              <span key={row.id}>
+                {index > 0 ? ', ' : ''}
+                <span className={row.status === 'forfeited' ? 'raffle__no-show' : undefined}>{row.guestName}</span>
+              </span>
+            ))}
+          </span>
+        ) : null}
+        <span className="raffle__pool">
+          {eligible} {eligible === 1 ? 'person' : 'people'} in the draw{limits.length > 0 ? `, ${limits.join(', ')}` : ''}
+        </span>
+      </p>
+    </main>
   );
 }

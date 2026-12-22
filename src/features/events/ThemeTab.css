@@ -127,8 +127,8 @@
 }
 
 /*
- * A small piece of the evening in the draft theme: the main screen's arrivals scene on the
- * lit stage, then the guest's phone form and a winner beneath it.
+ * A small piece of the evening in the draft theme: the main screen's title card on its set,
+ * then the guest's phone form beneath it.
  */
 /* Two classes, to beat the event scope's full-screen height. */
 .event-scope.theme-preview {
@@ -140,89 +140,10 @@
   border-radius: var(--r-md);
 }
 
-/* A small copy of the main screen: the poster in the primary beside the stage. */
-.theme-preview__screen {
-  display: grid;
-  grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
+/* The main screen itself, at the size of a postcard. */
+.theme-preview__screen > .set {
+  height: auto;
   aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: var(--r-sm);
-}
-
-.theme-preview__poster {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: var(--s2);
-  min-width: 0;
-  padding: var(--s4);
-  border-radius: var(--r-md);
-  background: var(--ev-surface);
-  color: var(--ev-on-surface);
-}
-
-.theme-preview__title {
-  display: grid;
-  gap: var(--s2);
-  font-family: var(--ev-display);
-  font-size: var(--t-lg);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: var(--stage-track);
-  overflow-wrap: anywhere;
-}
-
-.theme-preview__logo {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-}
-
-.theme-preview__count {
-  display: grid;
-  gap: var(--s1);
-}
-
-.theme-preview__number {
-  font-size: clamp(2.25rem, 4vw, 3.5rem);
-  font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: var(--stage-track);
-  font-variant-numeric: tabular-nums lining-nums;
-}
-
-.theme-preview__caption {
-  font-size: var(--t-xs);
-}
-
-.theme-preview__names {
-  display: grid;
-  align-content: start;
-  min-width: 0;
-  margin: 0;
-  padding: var(--s4);
-  list-style: none;
-  font-size: var(--t-lg);
-  font-weight: 600;
-  letter-spacing: var(--stage-track);
-  color: var(--ev-text);
-}
-
-.theme-preview__names li {
-  padding: var(--s1) 0;
-  border-bottom: 1px solid var(--ev-border);
-}
-
-.theme-preview__names .theme-preview__newest {
-  font-size: var(--t-2xl);
-  line-height: 1;
-  color: var(--ev-primary);
-}
-
-.theme-preview__row {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-  gap: var(--s3);
 }
 
 .theme-preview__form {
@@ -238,32 +159,6 @@
   display: flex;
   align-items: center;
   font-weight: 400;
-}
-
-.theme-preview__winner {
-  display: grid;
-  align-content: center;
-  gap: var(--s2);
-  padding: var(--s4);
-}
-
-.theme-preview__prize {
-  justify-self: start;
-  padding: 2px var(--s3);
-  border-radius: 999px;
-  background: var(--ev-surface);
-  color: var(--ev-on-surface);
-  font-size: var(--t-xs);
-  font-weight: 600;
-}
-
-.theme-preview__winner-name {
-  font-size: var(--t-2xl);
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: var(--stage-track);
-  color: var(--ev-primary);
-  overflow-wrap: anywhere;
 }
 
 @media (max-width: 860px) {

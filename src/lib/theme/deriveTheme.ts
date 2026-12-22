@@ -51,10 +51,10 @@ export const STAGE_BACKGROUND = '#000000';
 export const STAGE_SURFACE = '#1d1d1f';
 
 /** Lighten a colour toward white until it reads as text on the black stage. */
-export function liftForStage(colour: string): string {
+export function liftForStage(colour: string, contrast = TEXT_CONTRAST): string {
   for (const amount of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]) {
     const candidate = mix(colour, '#ffffff', amount);
-    if (contrastRatio(candidate, STAGE_BACKGROUND) >= TEXT_CONTRAST) return candidate;
+    if (contrastRatio(candidate, STAGE_BACKGROUND) >= contrast) return candidate;
   }
   return '#ffffff';
 }
@@ -69,6 +69,23 @@ export function onStage(theme: EventTheme): EventTheme {
     background: STAGE_BACKGROUND,
     surface: STAGE_SURFACE,
     primary: liftForStage(theme.primary),
+  };
+}
+
+/** The set's card is a shade lighter than the black stage, so its lettering needs a little more. */
+export const SET_CONTRAST = 5;
+
+/**
+ * The theme as the main screen's set uses it: a card and panels in near-black with a little of
+ * the event's colour in them, so they belong to the sequin wall behind.
+ */
+export function onSet(theme: EventTheme): EventTheme {
+  const primary = liftForStage(theme.primary, SET_CONTRAST);
+  return {
+    ...theme,
+    background: mix(STAGE_BACKGROUND, primary, 0.045),
+    surface: mix(STAGE_BACKGROUND, primary, 0.2),
+    primary,
   };
 }
 

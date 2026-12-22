@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useReducedMotion } from '../../hooks/useReducedMotion';
 import type { AnimationId } from '../../lib/raffle/animationChoice';
 import { FadeReveal } from './animations/FadeReveal';
 import { ANIMATIONS } from './animations/registry';
@@ -21,23 +22,12 @@ const IMPACT_MS = 650;
 
 type Phase = 'intro' | 'play' | 'impact';
 
-function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  useEffect(() => {
-    const query = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const update = () => setReduced(query.matches);
-    query.addEventListener('change', update);
-    return () => query.removeEventListener('change', update);
-  }, []);
-  return reduced;
-}
-
 /**
- * One draw as a short stage show: the prize is announced, the animation plays under a
- * spotlight, and the landing hits with a flash. Reduced motion gets a plain fade instead.
+ * One draw as a short stage show: the prize is announced, the animation plays, and
+ * the landing hits with a flash. Reduced motion gets a plain fade instead.
  */
 export function RevealPlayer({ animation, winner, names, announce, onDone }: Props) {
-  const reduced = usePrefersReducedMotion();
+  const reduced = useReducedMotion();
   const done = useLatest(onDone);
   const [phase, setPhase] = useState<Phase>(() => (announce && !reduced ? 'intro' : 'play'));
   const Component = reduced ? FadeReveal : ANIMATIONS[animation].Component;
@@ -58,7 +48,6 @@ export function RevealPlayer({ animation, winner, names, announce, onDone }: Pro
 
   return (
     <div className={`reveal-area reveal-area--${phase}`}>
-      <div className="reveal-spotlight" aria-hidden="true" />
       {phase === 'intro' ? (
         <div className="reveal-intro" aria-hidden="true">
           <span className="reveal-intro__eyebrow">{announce?.eyebrow}</span>

@@ -17,28 +17,6 @@
   perspective: 1200px;
 }
 
-/* A soft pool of the event colour behind the draw, breathing while it runs. */
-.reveal-spotlight {
-  position: absolute;
-  inset: -10% -5%;
-  background: radial-gradient(closest-side, color-mix(in srgb, var(--ev-primary) 34%, transparent), transparent);
-  opacity: 0.55;
-  pointer-events: none;
-  animation: spotlight-breathe 2400ms ease-in-out infinite alternate;
-}
-
-.reveal-area--impact .reveal-spotlight {
-  opacity: 1;
-  transition: opacity 200ms ease-out;
-}
-
-@keyframes spotlight-breathe {
-  to {
-    transform: scale(1.12);
-    opacity: 0.85;
-  }
-}
-
 /* The announcement: the prize lands big, then the draw starts. */
 .reveal-intro {
   position: relative;
@@ -51,18 +29,18 @@
 .reveal-intro__eyebrow {
   font-size: clamp(1.1rem, 2.4vw, 2.2rem);
   font-weight: 600;
-  letter-spacing: 0.32em;
-  text-transform: uppercase;
-  color: var(--ev-text-muted);
   animation: intro-eyebrow 700ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
 .reveal-intro__prize {
-  max-width: 90vw;
-  font-size: clamp(3rem, 10vw, 9rem);
+  max-width: 80vw;
+  color: var(--ev-primary);
+  font-family: var(--ev-display);
+  font-size: clamp(3rem, 8vw, 9rem);
   font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
+  line-height: 1;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
   overflow-wrap: anywhere;
   animation: intro-prize 1900ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
@@ -71,7 +49,6 @@
   from {
     opacity: 0;
     transform: translateY(-0.6em);
-    letter-spacing: 0.6em;
   }
 }
 
@@ -812,4 +789,70 @@
   from {
     opacity: 0;
   }
+}
+
+/* --- On the main screen's set ------------------------------------------- */
+
+/* The set sizes everything against the screen, so each draw fills its card in any hall. */
+.set .slot {
+  font-size: calc(6.6 * var(--u));
+}
+
+.set .slot--long {
+  font-size: calc(4.8 * var(--u));
+}
+
+.set .wheel,
+.set .drum__body {
+  width: calc(37 * var(--u));
+}
+
+.set .lotto__chamber {
+  width: calc(36 * var(--u));
+}
+
+.set .lotto__name,
+.set .scratch__name,
+.set .drum__ticket-name {
+  font-size: calc(6 * var(--u));
+}
+
+.set .flap__cell {
+  width: calc(4.7 * var(--u));
+  height: calc(7 * var(--u));
+  font-size: calc(4.6 * var(--u));
+}
+
+.set .elim {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: calc(82 * var(--u));
+  gap: calc(0.9 * var(--u));
+}
+
+.set .elim__name {
+  font-size: calc(1.75 * var(--u));
+}
+
+.set .cards {
+  --card-w: calc(15.5 * var(--u));
+}
+
+.set .type {
+  width: calc(82 * var(--u));
+}
+
+.set .type__line {
+  font-size: calc(7 * var(--u));
+}
+
+.set .scratch__card {
+  width: calc(64 * var(--u));
+  height: calc(20 * var(--u));
+}
+
+.set .type__label,
+.set .scratch__hint {
+  font-size: calc(2 * var(--u));
+  letter-spacing: normal;
+  text-transform: none;
 }

@@ -1,39 +1,48 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { getWallState, type WallPoll, type WallQuestion, type WallQuiz } from '../../api/hub';
 import { Check } from 'lucide-react';
+import { getWallState, type WallPoll, type WallQuestion, type WallQuiz } from '../../api/hub';
+import { getPublicEvent, getRecentArrivals } from '../../api/public';
+import { assetUrl } from '../../api/storage';
+import { QrImage } from '../../components/QrImage';
+import { useResource } from '../../hooks/useResource';
+import { useWallPing } from '../../hooks/useWallPing';
 import { checkInUrl } from '../../lib/checkInLink';
 import { ordinal } from '../../lib/ordinal';
 import { resolveAnimation } from '../../lib/raffle/animationChoice';
+import { percent } from '../../lib/stats';
+import { PublicMessage } from '../checkin/PublicShell';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
-import { ArrivalsBoard } from './ArrivalsBoard';
+import { FitText } from '../stage/FitText';
+import { Ornament } from '../stage/Ornament';
+import { StageSet } from '../stage/StageSet';
 import { ArrivalSpotlight } from './ArrivalSpotlight';
 import { QuizTimer } from './QuizTimer';
-import { WallSpine } from './WallSpine';
+import { TitleCard } from './TitleCard';
 import { isFullScreenExtra, WallExtraView } from './WallExtras';
 import { wallSceneKey } from './wallScene';
-import { getPublicEvent, getRecentArrivals } from '../../api/public';
-import { assetUrl } from '../../api/storage';
-import { EventThemeScope } from '../../components/EventThemeScope';
-import { useResource } from '../../hooks/useResource';
-import { PublicMessage } from '../checkin/PublicShell';
-import { KineticText } from '../../components/KineticText';
-import { useWallPing } from '../../hooks/useWallPing';
-import { percent } from '../../lib/stats';
 import './WallPage.css';
 
+/** The title card names only the last few; the rest cover a burst of arrivals between resyncs. */
 const SHOWN = 10;
-/** More answers than this split into two columns so they all fit on the stage. */
+/** More answers than this split into two columns so they all fit on the card. */
 const ONE_COLUMN_MAX = 4;
-/** Questions longer than this are set a size smaller so their answers stay on the screen. */
-const LONG_QUESTION = 60;
-
-function questionClass(text: string): string {
-  return text.length > LONG_QUESTION ? 'wall__poll-question wall__poll-question--long' : 'wall__poll-question';
-}
 const PINGS = ['check_in', 'poll', 'poll_vote', 'wall_mode', 'qna', 'quiz', 'quiz_answer', 'bingo', 'teams', 'pick', 'timer', 'photos'];
 /** The ping is the fast path; this resync covers missed messages and reconnects. */
 const RESYNC_MS = 30_000;
+
+/** A question across the top of the card, as large as it goes. Keyed by its text to write in anew. */
+function Question({ text }: { text: string }) {
+  return (
+    <h2 className="scene__question">
+      <FitText key={text} className="write-in" text={text} aspect={5.6} />
+    </h2>
+  );
+}
+
+function shortUrl(url: string): string {
+  return url.replace(/^https?:\/\//, '');
+}
 
 /** Plays once per reveal (the parent keys it by the reveal time), then shows the winner. */
 function AwardReveal({ poll }: { poll: WallPoll }) {
@@ -44,20 +53,20 @@ function AwardReveal({ poll }: { poll: WallPoll }) {
 
   if (winner === undefined) {
     return (
-      <section className="wall__award">
-        <p className="wall__waiting">Nobody voted for “{poll.question}”.</p>
+      <section className="scene scene--centre">
+        <p className="scene__note">Nobody voted for “{poll.question}”.</p>
       </section>
     );
   }
   if (winners.length > 1) {
     return (
-      <section className="wall__award" aria-live="polite">
+      <section className="scene scene--centre" aria-live="polite">
         <WinnerCard name={winners.join(' & ')} groupLabel="It’s a tie" prizeName={poll.question} status="won" celebrate />
       </section>
     );
   }
   return (
-    <section className="wall__award" aria-live="polite">
+    <section className="scene scene--centre" aria-live="polite">
       {done ? (
         <WinnerCard name={winner} groupLabel={null} prizeName={poll.question} status="won" celebrate />
       ) : (
@@ -74,88 +83,86 @@ function AwardReveal({ poll }: { poll: WallPoll }) {
 
 function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
   if (poll.kind === 'award' && poll.revealedAt) return <AwardReveal key={poll.revealedAt} poll={poll} />;
+  const where = poll.status === 'open' ? `Vote on your phone at ${shortUrl(hubUrl)}` : 'Voting has closed';
+  const votes = `${poll.total} ${poll.total === 1 ? 'vote' : 'votes'}`;
   if (poll.kind === 'award') {
     return (
-      <section className="wall__poll" aria-live="polite">
-        <p className="wall__arrivals-title">{poll.status === 'open' ? 'Vote now' : 'Voting closed'}</p>
-        <h2 className={questionClass(poll.question)}>
-          <KineticText text={poll.question} delayMs={200} />
-        </h2>
-        <ul className="wall__nominees">
+      <section className="scene" aria-live="polite">
+        <Question text={poll.question} />
+        <Ornament />
+        <ul className={poll.options.length > ONE_COLUMN_MAX ? 'wall__nominees wall__nominees--three' : 'wall__nominees'}>
           {poll.options.map((option, index) => (
             <li key={`${index}-${option.label}`}>{option.label}</li>
           ))}
         </ul>
-        <p className="wall__poll-foot">
-          {poll.total} {poll.total === 1 ? 'vote' : 'votes'} so far · the winner is revealed here
-          {poll.status === 'open' ? ` · Vote on your phone at ${hubUrl.replace(/^https?:\/\//, '')}` : ''}
+        <p className="scene__foot">
+          <span>{where}</span>
+          <span>{votes} so far, winner revealed here</span>
         </p>
       </section>
     );
   }
   const top = Math.max(0, ...poll.options.map((option) => option.votes ?? 0));
   return (
-    <section className="wall__poll" aria-live="polite">
-      <p className="wall__arrivals-title">{poll.status === 'open' ? 'Live poll' : 'Final results'}</p>
-      <h2 className={questionClass(poll.question)}>
-        <KineticText text={poll.question} delayMs={200} />
-      </h2>
-      <ol
-        className={
-          poll.options.length > ONE_COLUMN_MAX ? 'wall__poll-options wall__poll-options--split' : 'wall__poll-options'
-        }
-      >
+    <section className="scene" aria-live="polite">
+      <Question text={poll.question} />
+      <Ornament />
+      <ol className={poll.options.length > ONE_COLUMN_MAX ? 'wall__options wall__options--split' : 'wall__options'}>
         {poll.options.map((option, index) => {
-          const votes = option.votes ?? 0;
-          const share = percent(votes, poll.total);
-          const leading = poll.total > 0 && votes === top;
+          const count = option.votes ?? 0;
+          const share = percent(count, poll.total);
+          const leading = poll.total > 0 && count === top;
           return (
             <li
               key={`${index}-${option.label}`}
-              className={leading ? 'wall__poll-option wall__poll-option--leading' : 'wall__poll-option'}
+              className={leading ? 'wall__option wall__option--leading' : 'wall__option'}
             >
-              <div className="wall__poll-row">
-                <span className="wall__poll-label">{option.label}</span>
-                <span className="wall__poll-share">{share}%</span>
-              </div>
-              <span className="wall__poll-bar" aria-hidden="true">
-                <span
-                  className="wall__poll-fill"
-                  style={{ transform: `scaleX(${share / 100})` }}
-                />
+              <span className="wall__option-label">{option.label}</span>
+              <span className="wall__option-share">{share}%</span>
+              <span className="wall__option-bar" aria-hidden="true">
+                <span className="wall__option-fill" style={{ transform: `scaleX(${share / 100})` }} />
               </span>
             </li>
           );
         })}
       </ol>
-      <p className="wall__poll-foot">
-        {poll.total} {poll.total === 1 ? 'vote' : 'votes'}
-        {poll.status === 'open' ? ` · Answer on your phone at ${hubUrl.replace(/^https?:\/\//, '')}` : ''}
+      <p className="scene__foot">
+        <span>{where}</span>
+        <span>{votes}</span>
       </p>
     </section>
   );
 }
 
 function TopQuestions({ questions, hubUrl }: { questions: WallQuestion[]; hubUrl: string }) {
+  const [first, ...rest] = questions;
+  const votes = (count: number) => `${count} ${count === 1 ? 'vote' : 'votes'}`;
   return (
-    <section className="wall__poll" aria-live="polite">
-      <p className="wall__arrivals-title">Questions for the host</p>
-      {questions.length === 0 ? (
-        <p className="wall__waiting">Questions appear here once the host approves them.</p>
+    <section className="scene" aria-live="polite">
+      {first ? (
+        <>
+          <Question text={first.body} />
+          <p className="wall__asked">{votes(first.votes)}</p>
+          <Ornament />
+          <ol className="wall__questions" start={2}>
+            {rest.map((question, index) => (
+              <li key={`${index}-${question.body}`}>
+                <span>{question.body}</span>
+                <span className="wall__asked">{votes(question.votes)}</span>
+              </li>
+            ))}
+          </ol>
+        </>
       ) : (
-        <ol className="wall__questions">
-          {questions.map((question, index) => (
-            <li key={`${index}-${question.body}`} className="wall__question">
-              <span className="wall__question-body">{question.body}</span>
-              <span className="wall__question-votes">
-                <span className="tabular">{question.votes}</span>
-                <span className="wall__question-unit">{question.votes === 1 ? 'vote' : 'votes'}</span>
-              </span>
-            </li>
-          ))}
-        </ol>
+        <>
+          <Question text="Ask the host anything" />
+          <Ornament />
+          <p className="scene__note">Questions appear here once the host approves them.</p>
+        </>
       )}
-      <p className="wall__poll-foot">Ask and upvote on your phone at {hubUrl.replace(/^https?:\/\//, '')}</p>
+      <p className="scene__foot">
+        <span>Ask and vote on your phone at {shortUrl(hubUrl)}</span>
+      </p>
     </section>
   );
 }
@@ -164,22 +171,36 @@ const LETTERS = ['A', 'B', 'C', 'D'];
 
 function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
   if (quiz.kind === 'finished') {
+    const [winner, ...rest] = quiz.leaderboard;
     return (
-      <section className="wall__poll" aria-live="polite">
-        <p className="wall__arrivals-title">{quiz.title} · Final scores</p>
-        {quiz.leaderboard.length === 0 ? (
-          <p className="wall__waiting">Nobody answered this time.</p>
+      <section className="scene" aria-live="polite">
+        {winner ? (
+          <>
+            <h2 className="wall__champion">
+              <FitText className="write-in" text={winner.name} aspect={5} maxLines={2} foil />
+            </h2>
+            <p className="wall__champion-score">Wins the quiz with {winner.score.toLocaleString('en-PH')} points</p>
+            <Ornament />
+            <ol className="wall__board" start={2}>
+              {rest.map((row) => (
+                <li key={`${row.rank}-${row.name}`}>
+                  <span className="wall__board-rank">{ordinal(row.rank)}</span>
+                  <span className="wall__board-name">{row.name}</span>
+                  <span className="tabular">{row.score.toLocaleString('en-PH')}</span>
+                </li>
+              ))}
+            </ol>
+          </>
         ) : (
-          <ol className="wall__board">
-            {quiz.leaderboard.map((row) => (
-              <li key={`${row.rank}-${row.name}`} className="wall__board-row">
-                <span className="wall__board-rank">{ordinal(row.rank)}</span>
-                <span className="wall__board-name">{row.name}</span>
-                <span className="wall__board-score tabular">{row.score.toLocaleString('en-PH')}</span>
-              </li>
-            ))}
-          </ol>
+          <>
+            <Question text={quiz.title} />
+            <Ornament />
+            <p className="scene__note">Nobody answered this time.</p>
+          </>
         )}
+        <p className="scene__foot">
+          <span>{winner ? quiz.title : ''}</span>
+        </p>
       </section>
     );
   }
@@ -187,41 +208,41 @@ function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
   const revealed = quiz.phase === 'reveal';
   const totalAnswers = quiz.counts?.reduce((sum, count) => sum + count, 0) ?? 0;
   return (
-    <section className="wall__poll" aria-live="polite">
-      <div className="wall__quiz-top">
-        <p className="wall__arrivals-title">
-          {quiz.title} · Question {quiz.index + 1} of {quiz.total}
-        </p>
-        {!revealed && quiz.secondsLeft !== null ? <QuizTimer key={quiz.index} seconds={quiz.secondsLeft} /> : null}
-      </div>
-      <h2 className={questionClass(quiz.prompt)}>
-        <KineticText key={quiz.prompt} text={quiz.prompt} delayMs={200} />
-      </h2>
-      <ol className={revealed ? 'wall__quiz-choices wall__quiz-choices--revealed' : 'wall__quiz-choices'}>
+    <section className="scene" aria-live="polite">
+      <Question text={quiz.prompt} />
+      {!revealed && quiz.secondsLeft !== null ? <QuizTimer key={quiz.index} seconds={quiz.secondsLeft} /> : <Ornament />}
+      <ol className={revealed ? 'wall__choices wall__choices--revealed' : 'wall__choices'}>
         {quiz.choices.map((choice, index) => {
           const isCorrect = revealed && quiz.correctIndex === index;
           const count = quiz.counts?.[index] ?? 0;
           const share = totalAnswers === 0 ? 0 : count / totalAnswers;
           return (
-            <li key={index} className={isCorrect ? 'wall__quiz-choice wall__quiz-correct' : 'wall__quiz-choice'}>
-              <span className="wall__quiz-letter">{LETTERS[index]}</span>
-              <span className="wall__quiz-text">{choice}</span>
+            <li key={index} className={isCorrect ? 'wall__choice wall__choice--correct' : 'wall__choice'}>
+              <span className="wall__choice-letter">
+                <span>{LETTERS[index]}</span>
+              </span>
+              <span className="wall__choice-text">{choice}</span>
               {revealed ? (
-                <span className="wall__quiz-count tabular">
-                  {isCorrect ? <Check size={32} aria-label="Correct answer" /> : null}
+                <span className="wall__choice-count tabular">
+                  {isCorrect ? <Check aria-label="Correct answer" /> : null}
                   {count}
                 </span>
               ) : null}
               {revealed ? (
-                <span className="wall__quiz-fill" aria-hidden="true" style={{ transform: `scaleX(${share})` }} />
+                <span className="wall__choice-fill" aria-hidden="true" style={{ transform: `scaleX(${share})` }} />
               ) : null}
             </li>
           );
         })}
       </ol>
-      <p className="wall__poll-foot">
-        {quiz.answers} {quiz.answers === 1 ? 'answer' : 'answers'}
-        {revealed ? '' : ` · Play on your phone at ${hubUrl.replace(/^https?:\/\//, '')}`}
+      <p className="scene__foot">
+        <span>
+          Question {quiz.index + 1} of {quiz.total}
+          {revealed ? '' : `, play on your phone at ${shortUrl(hubUrl)}`}
+        </span>
+        <span>
+          {quiz.answers} {quiz.answers === 1 ? 'answer' : 'answers'}
+        </span>
       </p>
     </section>
   );
@@ -275,57 +296,65 @@ export function WallView({
 
   const logo = assetUrl(event.logoPath);
   const hubUrl = `${window.location.origin}/e/${event.slug}/me`;
-  const venueQrUrl = checkInUrl(window.location.origin, event.slug, checkInCode);
   const canSelfCheckIn = event.status === 'open' && event.selfCheckinEnabled;
   // Opened without the host's link, the wall has no code, so it points to the printed sign.
-  const canShowQr = !event.checkinLocked || checkInCode !== null;
-  const arrivals = data.data.arrivals.map((arrival) => ({
-    key: `${arrival.checkedInAt}-${arrival.firstName}`,
-    firstName: arrival.firstName,
-    checkedInAt: arrival.checkedInAt,
-  }));
+  const canShowQr = canSelfCheckIn && (!event.checkinLocked || checkInCode !== null);
+  const qrUrl = canShowQr ? checkInUrl(window.location.origin, event.slug, checkInCode) : null;
+  const arrivals = data.data.arrivals;
   const newest = arrivals[0] ?? null;
   const wall = data.data.wall;
   const raffleOnScreen = wall.mode === 'raffle' && raffle !== undefined;
+  const onTitle = wall.mode === 'welcome' || (wall.mode === 'raffle' && !raffleOnScreen);
+  // Reveals and full-card scenes need the corner the check-in code stands in.
+  const fullCard =
+    raffleOnScreen ||
+    (wall.mode === 'poll' && wall.poll.kind === 'award' && wall.poll.revealedAt !== null) ||
+    (wall.mode === 'extra' && isFullScreenExtra(wall.extra));
 
   return (
-    <>
+    <StageSet theme={event.theme} card={onTitle ? 'title' : 'wide'}>
+      {onTitle ? null : (
+        <h1 className="wall__plate">
+          {logo ? <img src={logo} alt="" /> : null}
+          <span>{event.name}</span>
+        </h1>
+      )}
       {raffle ? raffle(raffleOnScreen) : null}
       {raffleOnScreen ? null : (
-        <EventThemeScope
+        <main
           key={wallSceneKey(wall)}
-          theme={event.theme}
-          className={`event-stage scene-enter scene-enter--room ${
-            wall.mode === 'welcome' || wall.mode === 'raffle'
-              ? 'wall wall--arrivals'
-              : (wall.mode === 'poll' && wall.poll.kind === 'award' && wall.poll.revealedAt) ||
-                  (wall.mode === 'extra' && isFullScreenExtra(wall.extra))
-                ? 'wall wall--reveal'
-                : 'wall wall--poll'
-          }`}
+          className={`wall__scene scene-enter scene-enter--room${qrUrl && !fullCard ? ' wall__scene--with-code' : ''}`}
         >
-          <WallSpine
-            event={event}
-            logo={logo}
-            qrUrl={canSelfCheckIn && canShowQr ? venueQrUrl : null}
-            showQrUrl={!event.checkinLocked}
-          />
-
-          <div className="wall__stage">
-            {wall.mode === 'welcome' || wall.mode === 'raffle' ? <ArrivalsBoard arrivals={arrivals} /> : null}
-            {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={hubUrl} /> : null}
-            {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={hubUrl} /> : null}
-            {wall.mode === 'quiz' ? <QuizWall quiz={wall.quiz} hubUrl={hubUrl} /> : null}
-            {wall.mode === 'extra' ? (
-              <WallExtraView extra={wall.extra} eventId={eventId} slug={slug} hubUrl={hubUrl} />
-            ) : null}
-          </div>
-
-          {wall.mode === 'welcome' || wall.mode === 'raffle' ? (
-            <ArrivalSpotlight newestKey={newest?.key ?? null} firstName={newest?.firstName ?? ''} />
+          {onTitle ? (
+            <>
+              <TitleCard event={event} logo={logo} latest={arrivals.map((arrival) => arrival.firstName)} qrUrl={qrUrl} />
+              <ArrivalSpotlight
+                newestKey={newest ? `${newest.checkedInAt}-${newest.firstName}` : null}
+                firstName={newest?.firstName ?? ''}
+              />
+            </>
           ) : null}
-        </EventThemeScope>
+          {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={hubUrl} /> : null}
+          {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={hubUrl} /> : null}
+          {wall.mode === 'quiz' ? <QuizWall quiz={wall.quiz} hubUrl={hubUrl} /> : null}
+          {wall.mode === 'extra' ? (
+            <WallExtraView extra={wall.extra} eventId={eventId} slug={slug} hubUrl={hubUrl} />
+          ) : null}
+          {!onTitle && !fullCard && qrUrl ? (
+            <aside className="wall__join">
+              <p>
+                <span>Scan to check in</span>
+                <span className="wall__join-count">
+                  {event.checkedInCount} {event.checkedInCount === 1 ? 'guest is' : 'guests are'} here
+                </span>
+              </p>
+              <span className="wall__code">
+                <QrImage value={qrUrl} size={280} label="QR code to the check-in page" />
+              </span>
+            </aside>
+          ) : null}
+        </main>
       )}
-    </>
+    </StageSet>
   );
 }

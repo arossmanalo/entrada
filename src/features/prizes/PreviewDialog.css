@@ -32,8 +32,17 @@
 
 .preview-dialog__stage {
   min-height: 0;
+  overflow: hidden;
+}
+
+/* The set fills the dialog here rather than the whole window. */
+.preview-dialog__stage > .set {
+  height: 100%;
+}
+
+.preview-dialog__card {
   display: grid;
   place-items: center;
-  padding: var(--s5);
-  overflow: hidden;
+  height: 100%;
+  padding: calc(3 * var(--u));
 }

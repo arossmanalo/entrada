@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
-import { EventThemeScope } from '../../components/EventThemeScope';
 import { ANIMATION_IDS, type AnimationId } from '../../lib/raffle/animationChoice';
 import type { EventTheme } from '../../lib/theme/eventTheme';
 import { Select } from '../../components/Select';
@@ -8,6 +7,7 @@ import { ANIMATIONS } from '../raffle/animations/registry';
 import { shuffle } from '../raffle/animations/shared';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
+import { StageSet } from '../stage/StageSet';
 import './PreviewDialog.css';
 
 interface Props {
@@ -60,7 +60,8 @@ export function PreviewDialog({ theme, names, onClose }: Props) {
           Close
         </button>
       </div>
-      <EventThemeScope theme={theme} className="preview-dialog__stage">
+      <StageSet theme={theme} className="preview-dialog__stage">
+        <div className="preview-dialog__card">
         {finished ? (
           <WinnerCard name={winner} groupLabel={null} prizeName="Practice draw" status="won" celebrate />
         ) : (
@@ -73,7 +74,8 @@ export function PreviewDialog({ theme, names, onClose }: Props) {
             onDone={() => setFinished(true)}
           />
         )}
-      </EventThemeScope>
+        </div>
+      </StageSet>
     </dialog>
   );
 }

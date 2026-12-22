@@ -3,8 +3,10 @@ import { contrastRatio, mix, parseHex } from './color';
 import {
   deriveTheme,
   liftForStage,
+  onSet,
   onStage,
   readableTextOn,
+  SET_CONTRAST,
   STAGE_BACKGROUND,
   TEXT_CONTRAST,
 } from './deriveTheme';
@@ -108,5 +110,23 @@ describe('onStage', () => {
       const primary = vars['--ev-primary'] ?? '';
       expect(contrastRatio(onPrimary, primary), preset.name).toBeGreaterThanOrEqual(TEXT_CONTRAST);
     }
+  });
+});
+
+describe('onSet', () => {
+  it('keeps every preset readable on the main screen’s card and panels', () => {
+    for (const preset of THEME_PRESETS) {
+      const { vars } = deriveTheme(onSet(preset.theme));
+      const ratio = (fg: string, bg: string) => contrastRatio(vars[fg] ?? '', vars[bg] ?? '');
+      expect(ratio('--ev-text', '--ev-bg'), preset.name).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+      expect(ratio('--ev-text-muted', '--ev-bg'), preset.name).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+      expect(ratio('--ev-primary', '--ev-bg'), preset.name).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+      expect(ratio('--ev-on-surface', '--ev-surface'), preset.name).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+      expect(ratio('--ev-on-primary', '--ev-primary'), preset.name).toBeGreaterThanOrEqual(TEXT_CONTRAST);
+    }
+  });
+
+  it('lifts a dark main colour until it reads on the card', () => {
+    expect(contrastRatio(onSet(DEFAULT_THEME).primary, STAGE_BACKGROUND)).toBeGreaterThanOrEqual(SET_CONTRAST);
   });
 });

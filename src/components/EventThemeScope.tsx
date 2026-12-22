@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
-import { deriveTheme, onStage } from '../lib/theme/deriveTheme';
+import { deriveTheme, onSet, onStage } from '../lib/theme/deriveTheme';
 import type { EventTheme } from '../lib/theme/eventTheme';
 import { googleFontUrl } from '../lib/theme/fonts';
 
@@ -17,14 +17,16 @@ export function useEventFont(family: string) {
 
 interface Props {
   theme: EventTheme;
+  /** `set` is the main screen's sequin set; everything else is the plain black stage. */
+  room?: 'stage' | 'set';
   className?: string;
   children: ReactNode;
 }
 
 /** Applies an event's derived colour and font tokens (`--ev-*`) to everything inside. */
-export function EventThemeScope({ theme, className, children }: Props) {
+export function EventThemeScope({ theme, room = 'stage', className, children }: Props) {
   const ref = useRef<HTMLDivElement>(null);
-  const vars = useMemo(() => deriveTheme(onStage(theme)).vars, [theme]);
+  const vars = useMemo(() => deriveTheme(room === 'set' ? onSet(theme) : onStage(theme)).vars, [theme, room]);
   useEventFont(theme.font);
 
   useLayoutEffect(() => {
