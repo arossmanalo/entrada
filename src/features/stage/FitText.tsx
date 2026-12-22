@@ -14,7 +14,7 @@ function fit(box: HTMLElement, inner: HTMLElement) {
  * Sets what's inside as large as its box allows, whatever the words or the event's font. The
  * box takes its size from the layout; everything inside must be sized in ems.
  */
-export function FitBox({ className, children }: { className?: string; children: ReactNode }) {
+function FitBox({ className, children }: { className: string; children: ReactNode }) {
   const boxRef = useRef<HTMLSpanElement>(null);
   const innerRef = useRef<HTMLSpanElement>(null);
 
@@ -38,19 +38,10 @@ export function FitBox({ className, children }: { className?: string; children: 
   }, []);
 
   return (
-    <span ref={boxRef} className={`fit${className ? ` ${className}` : ''}`}>
+    <span ref={boxRef} className={className}>
       <span ref={innerRef} className="fit__inner">
         {children}
       </span>
-    </span>
-  );
-}
-
-/** Lettering in the event's colour with the invitation's glitter on it. For very large words only. */
-export function Foil({ children }: { children: string }) {
-  return (
-    <span className="foil" data-text={children}>
-      {children}
     </span>
   );
 }
@@ -60,21 +51,21 @@ export function FitText({
   text,
   aspect,
   maxLines = 3,
-  foil = false,
+  align = 'centre',
   className,
 }: {
   text: string;
   /** About how many times wider than tall the box is; picks the line breaks. */
   aspect: number;
   maxLines?: number;
-  foil?: boolean;
+  align?: 'centre' | 'start';
   className?: string;
 }) {
   return (
-    <FitBox className={className}>
+    <FitBox className={['fit', align === 'start' ? 'fit--start' : null, className].filter(Boolean).join(' ')}>
       {linesForBox(text, aspect, maxLines).map((line, index, lines) => (
         <span key={index} className="fit__line">
-          {foil ? <Foil>{line}</Foil> : line}
+          {line}
           {/* The space the line break stands for, for screen readers and copied text. */}
           {index < lines.length - 1 ? ' ' : null}
         </span>

@@ -1,6 +1,7 @@
 import { contrastRatio, mix } from './color';
 import type { EventTheme } from './eventTheme';
 import { fontStack } from './fonts';
+import { metalFor, metalShade } from './metal';
 
 export const TEXT_CONTRAST = 4.5;
 export const LARGE_CONTRAST = 3;
@@ -50,11 +51,11 @@ function mutedTextOn(background: string, text: string): string {
 export const STAGE_BACKGROUND = '#000000';
 export const STAGE_SURFACE = '#1d1d1f';
 
-/** Lighten a colour toward white until it reads as text on the black stage. */
-export function liftForStage(colour: string, contrast = TEXT_CONTRAST): string {
+/** Lighten a colour toward white until it reads as text, on the black stage unless told otherwise. */
+export function liftForStage(colour: string, contrast = TEXT_CONTRAST, background = STAGE_BACKGROUND): string {
   for (const amount of [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8]) {
     const candidate = mix(colour, '#ffffff', amount);
-    if (contrastRatio(candidate, STAGE_BACKGROUND) >= contrast) return candidate;
+    if (contrastRatio(candidate, background) >= contrast) return candidate;
   }
   return '#ffffff';
 }
@@ -72,20 +73,21 @@ export function onStage(theme: EventTheme): EventTheme {
   };
 }
 
-/** The set's card is a shade lighter than the black stage, so its lettering needs a little more. */
+/** The main screen is read from the back of a hall, so its colour stands out a little more. */
 export const SET_CONTRAST = 5;
 
 /**
- * The theme as the main screen's set uses it: a card and panels in near-black with a little of
- * the event's colour in them, so they belong to the sequin wall behind.
+ * The theme as the main screen's set uses it: the event's main colour as the metal of the
+ * sunburst, with the dim room it throws its light into behind the words.
  */
 export function onSet(theme: EventTheme): EventTheme {
-  const primary = liftForStage(theme.primary, SET_CONTRAST);
+  const metal = metalFor(theme.primary);
+  const background = metalShade(metal, 1.6, 0.024);
   return {
     ...theme,
-    background: mix(STAGE_BACKGROUND, primary, 0.045),
-    surface: mix(STAGE_BACKGROUND, primary, 0.2),
-    primary,
+    background,
+    surface: metalShade(metal, 1.6, 0.05),
+    primary: liftForStage(metalShade(metal, 1.3), SET_CONTRAST, background),
   };
 }
 

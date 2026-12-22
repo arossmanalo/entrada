@@ -793,7 +793,30 @@
 
 /* --- On the main screen's set ------------------------------------------- */
 
-/* The set sizes everything against the screen, so each draw fills its card in any hall. */
+/* The set sizes everything against the screen, so each draw fills its stage in any hall. */
+.set .reveal-show {
+  font-family: var(--ev-display);
+}
+
+/* The scene moves in on its own layer, which would box the flash in; the set trims the excess. */
+.set .reveal-flash {
+  inset: -100vmax;
+}
+
+/* The sun stands right behind the draw, so nothing here may be grey or see-through. */
+.set :is(.type__label, .type__line, .scratch__hint) {
+  color: var(--ev-text);
+}
+
+.set .type__line--typing {
+  color: var(--set-title);
+}
+
+.set .lotto__chamber {
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.5);
+}
+
 .set .slot {
   font-size: calc(6.6 * var(--u));
 }

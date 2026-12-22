@@ -1,38 +1,8 @@
 /*
- * The scenes on the main screen's card (see StageSet.css for the set around them). Each one
- * is a headline, the ornament, what the room is watching, and a foot that says how to join in.
- * Sized in --u like the set, readable from the back of the room, never scrolling.
+ * The scenes on the main screen (see StageSet.css for the set behind them). Beside the sun the
+ * words keep to a column at the left; with the lights down they take the middle or the full
+ * width. Sized in --u like the set, readable from the back of the room, never scrolling.
  */
-
-/* The event's name on a plate let into the top of the frame, whatever is playing below it. */
-.wall__plate {
-  position: absolute;
-  z-index: 1;
-  top: 0;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: calc(1 * var(--u));
-  max-width: calc(66 * var(--u));
-  padding: 0 calc(2 * var(--u));
-  background: var(--ev-bg);
-  color: var(--ev-primary);
-  font-family: var(--ev-display);
-  font-size: calc(2.4 * var(--u));
-  line-height: 1.4;
-  white-space: nowrap;
-  transform: translate(-50%, -12%);
-}
-
-.wall__plate img {
-  height: calc(2.6 * var(--u));
-}
-
-.wall__plate span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .wall__scene {
   position: absolute;
   inset: 0;
@@ -43,47 +13,56 @@
   inset: 0;
   display: flex;
   flex-direction: column;
-  gap: calc(1.6 * var(--u));
-  padding: calc(4.4 * var(--u)) calc(4.6 * var(--u)) calc(2.6 * var(--u));
-  text-align: center;
+  gap: calc(1.8 * var(--u));
+  padding: calc(4.6 * var(--u)) calc(39 * var(--u)) calc(3.7 * var(--u)) calc(4.2 * var(--u));
+}
+
+.scene--wide,
+.scene--centre {
+  padding-right: calc(4.2 * var(--u));
 }
 
 .scene--centre {
   align-items: center;
   justify-content: center;
+  text-align: center;
 }
 
 .scene__question {
   flex: none;
   display: grid;
-  height: calc(12.5 * var(--u));
+  height: calc(12 * var(--u));
+  color: var(--set-title);
   font-family: var(--ev-display);
-  letter-spacing: -0.01em;
+  font-weight: 400;
 }
 
 .scene__question--short {
-  height: calc(6 * var(--u));
+  height: calc(5.6 * var(--u));
 }
 
 .scene__note {
   margin: auto;
   max-width: 34ch;
   font-size: calc(2.6 * var(--u));
+  font-weight: 500;
   line-height: 1.35;
   text-wrap: balance;
 }
 
-/* How to join in at the left, the check-in code at the right, along the foot of the card. */
+.scene__note--beside {
+  margin: 0;
+}
+
+/* How to join in, and how many have, along the foot. */
 .scene__foot {
   display: grid;
   align-content: end;
   gap: calc(0.2 * var(--u));
-  min-height: calc(3.4 * var(--u));
   margin-top: auto;
   font-size: calc(1.7 * var(--u));
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.35;
-  text-align: left;
   overflow-wrap: anywhere;
 }
 
@@ -91,41 +70,35 @@
   color: var(--ev-text-muted);
 }
 
-.wall__scene--with-code .scene__foot {
-  min-height: calc(7 * var(--u));
-  padding-right: calc(28 * var(--u));
-}
-
 .wall__join {
   position: absolute;
-  right: calc(4.6 * var(--u));
-  bottom: calc(2.6 * var(--u));
+  right: calc(4.2 * var(--u));
+  bottom: calc(3.7 * var(--u));
   display: flex;
   align-items: end;
   gap: calc(1.4 * var(--u));
   font-size: calc(1.7 * var(--u));
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.35;
   text-align: right;
+  animation: scene-arrive 750ms var(--enter) 580ms backwards;
 }
 
 .wall__join p {
   display: grid;
 }
 
-.wall__join-count {
-  color: var(--ev-text-muted);
-}
-
 /* Plain white for the scanners. */
 .wall__code {
-  --size: calc(7 * var(--u));
+  --size: calc(8 * var(--u));
   display: block;
+  flex: none;
   width: var(--size);
   height: var(--size);
   padding: calc(0.3 * var(--u));
   /* Holds its place while the code is being drawn. */
   overflow: hidden;
+  border-radius: calc(0.6 * var(--u));
   background: #fff;
 }
 
@@ -134,156 +107,189 @@
   height: auto;
 }
 
-/* --- A new arrival takes the card --------------------------------------------------------- */
+/* --- On the sun itself ------------------------------------------------------------------ */
+
+.scene > .sun-face {
+  position: absolute;
+  left: calc(50% + var(--game-sun-right) * var(--u));
+  top: calc(50% - var(--game-sun-up) * var(--u));
+  display: grid;
+  justify-items: center;
+  width: calc(var(--game-sun-radius) * 2 * var(--u));
+  color: #1c1006;
+  line-height: 1;
+  text-align: center;
+  /* A little above the centre, since the floor hides the foot of the sun. */
+  translate: -50% -57%;
+}
+
+.sun-face__number {
+  font-family: var(--ev-display);
+  font-size: calc(10.5 * var(--u));
+  line-height: 0.95;
+}
+
+.sun-face__caption {
+  font-size: calc(1.8 * var(--u));
+  font-weight: 600;
+}
+
+.sun-face__call {
+  display: grid;
+  justify-items: center;
+  animation: call-land 650ms cubic-bezier(0.3, 1.5, 0.5, 1) backwards;
+}
+
+.sun-face__letter {
+  font-family: var(--ev-display);
+  font-size: calc(4 * var(--u));
+}
+
+@keyframes call-land {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+/* --- A new arrival takes the stage ------------------------------------------------------ */
 
 .spotlight {
   position: absolute;
-  z-index: 2;
-  inset: calc(1.6 * var(--u));
+  inset: calc(9 * var(--u)) calc(6 * var(--u)) calc(17 * var(--u));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: calc(1 * var(--u));
-  background: var(--ev-bg);
-  animation: scene-fade 300ms var(--ease-out) both;
+  animation: scene-arrive 700ms var(--enter) 260ms backwards;
 }
 
 .spotlight[data-leaving] {
   opacity: 0;
-  transition: opacity 500ms var(--ease-out);
+  transition: opacity 400ms var(--ease-out);
 }
 
 .spotlight__caption {
   font-family: var(--ev-display);
   font-size: calc(4.4 * var(--u));
-  font-weight: 600;
   line-height: 1.1;
 }
 
 .spotlight__name {
-  width: 92%;
-  height: calc(26 * var(--u));
+  width: 100%;
+  height: calc(20 * var(--u));
+  color: var(--set-title);
   font-family: var(--ev-display);
-  font-weight: 600;
-  letter-spacing: -0.015em;
 }
 
-/* --- Polls and awards ------------------------------------------------------------------ */
+/* --- Polls and awards ------------------------------------------------------------------- */
 
-.wall__options {
+.wall__options,
+.wall__nominees,
+.wall__questions,
+.wall__choices,
+.wall__board {
   flex: 1;
   display: grid;
-  align-content: space-evenly;
-  gap: calc(0.6 * var(--u)) calc(4 * var(--u));
-  width: calc(74 * var(--u));
+  align-content: start;
   min-height: 0;
-  margin: 0 auto;
+  margin: 0;
   padding: 0;
+  overflow: hidden;
   list-style: none;
+  font-weight: 600;
 }
 
-.wall__options--split {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  width: 100%;
+.wall__options {
+  gap: calc(1.7 * var(--u));
+  font-size: calc(2.6 * var(--u));
+}
+
+.wall__options--close {
+  align-content: space-between;
+  gap: 0;
+  font-size: calc(1.9 * var(--u));
 }
 
 .wall__option {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: baseline;
-  gap: calc(0.3 * var(--u)) calc(2 * var(--u));
-  font-size: calc(2.5 * var(--u));
-  font-weight: 600;
+  gap: calc(0.45 * var(--u)) calc(2 * var(--u));
   line-height: 1.15;
-  text-align: left;
 }
 
-.wall__options--split .wall__option {
-  font-size: calc(2 * var(--u));
+.wall__options--close .wall__option {
+  row-gap: calc(0.3 * var(--u));
 }
 
 .wall__option-label {
+  display: -webkit-box;
   min-width: 0;
+  overflow: hidden;
   overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.wall__options--close .wall__option-label {
+  -webkit-line-clamp: 1;
 }
 
 .wall__option-share {
   font-variant-numeric: tabular-nums lining-nums;
 }
 
-.wall__option--leading .wall__option-share {
+.wall__option--leading {
   color: var(--ev-primary);
 }
 
 .wall__option-bar {
   grid-column: 1 / -1;
-  height: calc(0.9 * var(--u));
-  background: var(--ev-surface);
+  height: calc(0.6 * var(--u));
+  border-radius: calc(0.3 * var(--u));
+  background: rgb(0 0 0 / 0.35);
   overflow: hidden;
 }
 
 .wall__option-fill {
   display: block;
   height: 100%;
-  background: color-mix(in oklab, var(--ev-primary), var(--ev-bg) 38%);
+  border-radius: inherit;
+  background: currentcolor;
   transform-origin: left center;
-  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.wall__option--leading .wall__option-fill {
-  background: var(--foil, none) var(--ev-primary);
-  background-size: calc(15 * var(--u));
+  transition: transform 600ms var(--enter);
 }
 
 .wall__nominees {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: center;
-  align-items: center;
-  gap: calc(1.8 * var(--u)) calc(3 * var(--u));
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  list-style: none;
-  font-size: calc(3.4 * var(--u));
-  font-weight: 600;
-  line-height: 1.1;
+  gap: calc(1.6 * var(--u));
   overflow-wrap: anywhere;
+  font-size: calc(3.6 * var(--u));
+  line-height: 1.1;
 }
 
-.wall__nominees--three {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  font-size: calc(3.2 * var(--u));
+.wall__nominees--close {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(1.6 * var(--u)) calc(3 * var(--u));
+  font-size: calc(2.8 * var(--u));
 }
 
-/* --- Questions for the host ------------------------------------------------------------ */
+/* --- Questions for the host, and the quiz's final board --------------------------------- */
 
 .wall__asked {
   color: var(--ev-primary);
-  font-size: calc(2 * var(--u));
+  font-size: calc(2.2 * var(--u));
   font-weight: 600;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
 }
 
-.wall__questions {
-  flex: 1;
-  display: grid;
-  align-content: start;
-  gap: calc(0.9 * var(--u));
-  width: calc(74 * var(--u));
-  min-height: 0;
-  margin: 0 auto;
-  padding: 0;
-  overflow: hidden;
-  list-style: none;
+.wall__questions,
+.wall__board {
+  gap: calc(1 * var(--u));
   font-size: calc(2.1 * var(--u));
-  font-weight: 600;
   line-height: 1.25;
-  text-align: left;
 }
 
 .wall__questions li {
@@ -293,82 +299,69 @@
   gap: calc(3 * var(--u));
 }
 
+.wall__questions .wall__asked {
+  font-size: inherit;
+  white-space: nowrap;
+}
+
+.wall__board {
+  gap: calc(0.5 * var(--u));
+}
+
+.wall__board li {
+  display: grid;
+  grid-template-columns: 3em minmax(0, 1fr) auto;
+}
+
+.wall__board-rank {
+  color: var(--ev-primary);
+}
+
+.wall__board-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* --- The quiz --------------------------------------------------------------------------- */
 
-.quiz-timer .ornament__line {
-  width: calc(26 * var(--u));
-  height: calc(0.3 * var(--u));
-  transition: transform 200ms linear;
-}
-
-.quiz-timer .ornament__line:first-child {
-  transform-origin: right center;
-}
-
-.quiz-timer .ornament__line:last-child {
-  transform-origin: left center;
-}
-
-.quiz-timer__diamond {
-  display: grid;
-  place-items: center;
-  width: calc(4.2 * var(--u));
-  aspect-ratio: 1;
-  margin: calc(0.4 * var(--u)) calc(0.6 * var(--u));
-  background: var(--ev-primary);
-  color: var(--ev-on-primary);
-  font-size: calc(2.5 * var(--u));
-  font-weight: 600;
-  line-height: 1;
-  transform: rotate(45deg);
-}
-
-.quiz-timer__diamond > span {
-  transform: rotate(-45deg);
-}
-
 .wall__choices {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: stretch;
   grid-auto-rows: minmax(0, 1fr);
-  gap: calc(1.4 * var(--u));
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  gap: calc(0.9 * var(--u));
+  margin-bottom: calc(0.8 * var(--u));
+  font-size: calc(2.5 * var(--u));
+}
+
+.wall__choices--long {
+  font-size: calc(1.8 * var(--u));
 }
 
 .wall__choice {
   position: relative;
   display: flex;
   align-items: center;
-  gap: calc(2.2 * var(--u));
+  gap: calc(1.6 * var(--u));
   min-height: 0;
-  padding: 0 calc(2.4 * var(--u));
-  background: var(--ev-surface);
+  padding: 0 calc(2 * var(--u)) 0 calc(1.2 * var(--u));
+  border-radius: calc(0.6 * var(--u));
+  background: rgb(0 0 0 / 0.35);
   overflow: hidden;
   isolation: isolate;
-  font-size: calc(2.7 * var(--u));
-  font-weight: 600;
   line-height: 1.1;
-  text-align: left;
+  transition:
+    background-color 400ms var(--ease-out),
+    color 400ms var(--ease-out);
 }
 
 .wall__choice-letter {
-  display: grid;
-  place-items: center;
   flex: none;
-  width: calc(2.8 * var(--u));
-  aspect-ratio: 1;
-  background: var(--ev-primary);
-  color: var(--ev-on-primary);
-  font-size: calc(1.8 * var(--u));
-  transform: rotate(45deg);
-}
-
-.wall__choice-letter > span {
-  transform: rotate(-45deg);
+  width: 1.3em;
+  color: var(--ev-primary);
+  font-family: var(--ev-display);
+  font-size: calc(3 * var(--u));
+  font-weight: 400;
+  text-align: center;
 }
 
 .wall__choice-text {
@@ -389,14 +382,14 @@
   stroke-width: 3;
 }
 
-/* After the reveal each tile fills by its share of answers, and the wrong ones step back. */
+/* After the reveal each row fills by its share of answers, and the wrong ones step back. */
 .wall__choice-fill {
   position: absolute;
   z-index: -1;
   inset: 0;
-  background: color-mix(in oklab, var(--ev-primary), transparent 82%);
+  background: color-mix(in oklab, var(--ev-primary), transparent 80%);
   transform-origin: left center;
-  animation: choice-fill 700ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  animation: choice-fill 700ms var(--enter) backwards;
 }
 
 @keyframes choice-fill {
@@ -409,73 +402,23 @@
   color: var(--ev-text-muted);
 }
 
-.wall__choices--revealed .wall__choice:not(.wall__choice--correct) .wall__choice-letter {
-  background: color-mix(in oklab, var(--ev-primary), var(--ev-bg) 60%);
-  color: var(--ev-text);
+.wall__choice--correct,
+.wall__choice--correct .wall__choice-letter {
+  color: var(--ev-on-primary);
 }
 
 .wall__choice--correct {
   background: var(--ev-primary);
-  color: var(--ev-on-primary);
-}
-
-.wall__choice--correct .wall__choice-letter {
-  background: var(--ev-on-primary);
-  color: var(--ev-primary);
 }
 
 .wall__choice--correct .wall__choice-fill {
   display: none;
 }
 
-.wall__champion {
-  flex: none;
-  display: grid;
-  height: calc(11 * var(--u));
-  font-family: var(--ev-display);
-}
-
-.wall__champion-score {
-  font-size: calc(2.4 * var(--u));
-  font-weight: 600;
-  line-height: 1.2;
-}
-
-.wall__board {
-  flex: 1;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: center;
-  gap: calc(1 * var(--u)) calc(5 * var(--u));
-  min-height: 0;
-  margin: 0;
-  padding: 0;
-  overflow: hidden;
-  list-style: none;
-  font-size: calc(2.1 * var(--u));
-  font-weight: 600;
-  line-height: 1.25;
-  text-align: left;
-}
-
-.wall__board li {
-  display: grid;
-  grid-template-columns: 3em minmax(0, 1fr) auto;
-}
-
-.wall__board-rank {
-  color: var(--ev-primary);
-}
-
-.wall__board-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .wall__option-fill,
-  .quiz-timer .ornament__line {
-    transition: none;
+  .wall__join,
+  .spotlight,
+  .sun-face__call {
+    animation: none;
   }
 }

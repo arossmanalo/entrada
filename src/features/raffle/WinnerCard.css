@@ -1,7 +1,4 @@
-/*
- * The winner on the main screen's card: the name written across it as large as it goes, the
- * ornament, and the prize beneath. Sized in the set's --u.
- */
+/* The winner on the main screen: the name as large as the stage allows, the prize beneath. */
 .winner-card {
   display: flex;
   flex-direction: column;
@@ -15,21 +12,20 @@
 .winner-card__name {
   width: 100%;
   height: calc(25 * var(--u));
+  color: var(--set-title);
   font-family: var(--ev-display);
-  font-weight: 600;
-  letter-spacing: -0.015em;
 }
 
 .winner-card__group,
 .winner-card__note {
-  font-size: calc(1.9 * var(--u));
-  font-weight: 600;
+  font-size: calc(2 * var(--u));
+  font-weight: 500;
 }
 
 .winner-card__prize {
+  color: var(--ev-primary);
   font-family: var(--ev-display);
-  font-size: calc(3.6 * var(--u));
-  font-weight: 600;
+  font-size: calc(4 * var(--u));
   line-height: 1.1;
   text-wrap: balance;
 }

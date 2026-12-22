@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { listDraws } from '../../api/draws';
 import { getEvent } from '../../api/events';
 import { listGuests } from '../../api/guests';
@@ -13,7 +13,7 @@ import { pendingReveals, seededDecoys } from '../../lib/raffle/screenReveal';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
 import { FitText } from '../stage/FitText';
-import { Ornament } from '../stage/Ornament';
+import { SceneSwitch } from '../stage/SceneSwitch';
 import './RaffleScreen.css';
 
 const PINGS = ['raffle', 'wall_mode', 'check_in'];
@@ -72,12 +72,16 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
     [data.data],
   );
 
-  if (!onScreen) return null;
+  // Each picture has a name, so moving from one to the next plays as a change of scene.
+  const scene = (key: string, node: ReactNode) => <SceneSwitch sceneKey={key}>{node}</SceneSwitch>;
+
+  if (!onScreen) return scene('off', null);
   if (!data.data) {
-    return (
+    return scene(
+      'loading',
       <main className="scene scene--centre">
         <p className="scene__note">{data.error ? `Couldn’t load the raffle. ${data.error}` : 'Loading the raffle…'}</p>
-      </main>
+      </main>,
     );
   }
 
@@ -114,18 +118,20 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
   }
 
   if (!prize) {
-    return (
-      <main className="scene scene--centre scene-enter scene-enter--room">
+    return scene(
+      'soon',
+      <main className="scene scene--centre">
         <h2 className="raffle__prize">
-          <FitText className="write-in" text="The raffle is coming up" aspect={3.2} foil />
+          <FitText text="The raffle is coming up" aspect={3.4} />
         </h2>
-      </main>
+      </main>,
     );
   }
 
-  // During the reveal the card goes quiet: the animation has it to itself.
+  // During the reveal everything else is off the stage: the animation has it to itself.
   if (revealing) {
-    return (
+    return scene(
+      `draw:${revealing.id}`,
       <main className="scene scene--centre">
         <RevealPlayer
           key={revealing.id}
@@ -135,7 +141,7 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
           announce={{ eyebrow: 'Now drawing', title: prize.name }}
           onDone={() => finishReveal(revealing.id)}
         />
-      </main>
+      </main>,
     );
   }
 
@@ -145,8 +151,9 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
     prize.quizId && prize.quizTop ? `top ${prize.quizTop} quiz players only` : null,
   ].filter((limit): limit is string => limit !== null);
 
-  return (
-    <main key={`${prize.id}-${latest ? 'won' : 'waiting'}`} className="scene scene-enter scene-enter--room">
+  return scene(
+    `${prize.id}:${latest?.id ?? 'waiting'}`,
+    <main className="scene scene--wide">
       <div className="raffle__centre">
         {latest ? (
           <WinnerCard
@@ -160,9 +167,8 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
         ) : (
           <>
             <h2 className="raffle__prize">
-              <FitText key={prize.id} className="write-in" text={prize.name} aspect={3.2} foil />
+              <FitText text={prize.name} aspect={3.4} />
             </h2>
-            <Ornament />
             <p className="raffle__status">{remaining === 0 ? 'All given out' : 'The draw is about to start'}</p>
           </>
         )}
@@ -186,6 +192,6 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
           {eligible} {eligible === 1 ? 'person' : 'people'} in the draw{limits.length > 0 ? `, ${limits.join(', ')}` : ''}
         </span>
       </p>
-    </main>
+    </main>,
   );
 }

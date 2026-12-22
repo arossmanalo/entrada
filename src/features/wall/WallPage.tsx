@@ -7,6 +7,7 @@ import { QrImage } from '../../components/QrImage';
 import { useResource } from '../../hooks/useResource';
 import { useWallPing } from '../../hooks/useWallPing';
 import { checkInUrl } from '../../lib/checkInLink';
+import { eventNumber } from '../../lib/eventNumber';
 import { ordinal } from '../../lib/ordinal';
 import { resolveAnimation } from '../../lib/raffle/animationChoice';
 import { percent } from '../../lib/stats';
@@ -14,28 +15,30 @@ import { PublicMessage } from '../checkin/PublicShell';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
 import { FitText } from '../stage/FitText';
-import { Ornament } from '../stage/Ornament';
+import { SceneSwitch } from '../stage/SceneSwitch';
 import { StageSet } from '../stage/StageSet';
 import { ArrivalSpotlight } from './ArrivalSpotlight';
 import { QuizTimer } from './QuizTimer';
 import { TitleCard } from './TitleCard';
-import { isFullScreenExtra, WallExtraView } from './WallExtras';
-import { wallSceneKey } from './wallScene';
+import { WallExtraView } from './WallExtras';
+import { wallSceneKey, wallView } from './wallScene';
 import './WallPage.css';
 
-/** The title card names only the last few; the rest cover a burst of arrivals between resyncs. */
+/** Only the newest is greeted; the rest cover a burst of arrivals between resyncs. */
 const SHOWN = 10;
-/** More answers than this split into two columns so they all fit on the card. */
-const ONE_COLUMN_MAX = 4;
+/** More answers than this are set closer together so they all fit beside the sun. */
+const ROOMY_MAX = 4;
+/** An answer longer than this needs smaller type to keep to its row. */
+const LONG_CHOICE = 60;
 const PINGS = ['check_in', 'poll', 'poll_vote', 'wall_mode', 'qna', 'quiz', 'quiz_answer', 'bingo', 'teams', 'pick', 'timer', 'photos'];
 /** The ping is the fast path; this resync covers missed messages and reconnects. */
 const RESYNC_MS = 30_000;
 
-/** A question across the top of the card, as large as it goes. Keyed by its text to write in anew. */
+/** A question at the top beside the sun, as large as it goes. Keyed by its text to arrive anew. */
 function Question({ text }: { text: string }) {
   return (
     <h2 className="scene__question">
-      <FitText key={text} className="write-in" text={text} aspect={5.6} />
+      <FitText key={text} className="arrive" text={text} aspect={4.4} align="start" />
     </h2>
   );
 }
@@ -89,8 +92,7 @@ function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
     return (
       <section className="scene" aria-live="polite">
         <Question text={poll.question} />
-        <Ornament />
-        <ul className={poll.options.length > ONE_COLUMN_MAX ? 'wall__nominees wall__nominees--three' : 'wall__nominees'}>
+        <ul className={poll.options.length > ROOMY_MAX ? 'wall__nominees wall__nominees--close' : 'wall__nominees'}>
           {poll.options.map((option, index) => (
             <li key={`${index}-${option.label}`}>{option.label}</li>
           ))}
@@ -106,8 +108,7 @@ function PollResults({ poll, hubUrl }: { poll: WallPoll; hubUrl: string }) {
   return (
     <section className="scene" aria-live="polite">
       <Question text={poll.question} />
-      <Ornament />
-      <ol className={poll.options.length > ONE_COLUMN_MAX ? 'wall__options wall__options--split' : 'wall__options'}>
+      <ol className={poll.options.length > ROOMY_MAX ? 'wall__options wall__options--close' : 'wall__options'}>
         {poll.options.map((option, index) => {
           const count = option.votes ?? 0;
           const share = percent(count, poll.total);
@@ -143,7 +144,6 @@ function TopQuestions({ questions, hubUrl }: { questions: WallQuestion[]; hubUrl
         <>
           <Question text={first.body} />
           <p className="wall__asked">{votes(first.votes)}</p>
-          <Ornament />
           <ol className="wall__questions" start={2}>
             {rest.map((question, index) => (
               <li key={`${index}-${question.body}`}>
@@ -156,8 +156,7 @@ function TopQuestions({ questions, hubUrl }: { questions: WallQuestion[]; hubUrl
       ) : (
         <>
           <Question text="Ask the host anything" />
-          <Ornament />
-          <p className="scene__note">Questions appear here once the host approves them.</p>
+          <p className="scene__note scene__note--beside">Questions appear here once the host approves them.</p>
         </>
       )}
       <p className="scene__foot">
@@ -176,11 +175,8 @@ function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
       <section className="scene" aria-live="polite">
         {winner ? (
           <>
-            <h2 className="wall__champion">
-              <FitText className="write-in" text={winner.name} aspect={5} maxLines={2} foil />
-            </h2>
-            <p className="wall__champion-score">Wins the quiz with {winner.score.toLocaleString('en-PH')} points</p>
-            <Ornament />
+            <Question text={winner.name} />
+            <p className="wall__asked">Wins the quiz with {winner.score.toLocaleString('en-PH')} points</p>
             <ol className="wall__board" start={2}>
               {rest.map((row) => (
                 <li key={`${row.rank}-${row.name}`}>
@@ -194,8 +190,7 @@ function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
         ) : (
           <>
             <Question text={quiz.title} />
-            <Ornament />
-            <p className="scene__note">Nobody answered this time.</p>
+            <p className="scene__note scene__note--beside">Nobody answered this time.</p>
           </>
         )}
         <p className="scene__foot">
@@ -206,21 +201,24 @@ function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
   }
 
   const revealed = quiz.phase === 'reveal';
+  const long = quiz.choices.some((choice) => choice.length > LONG_CHOICE);
   const totalAnswers = quiz.counts?.reduce((sum, count) => sum + count, 0) ?? 0;
   return (
     <section className="scene" aria-live="polite">
       <Question text={quiz.prompt} />
-      {!revealed && quiz.secondsLeft !== null ? <QuizTimer key={quiz.index} seconds={quiz.secondsLeft} /> : <Ornament />}
-      <ol className={revealed ? 'wall__choices wall__choices--revealed' : 'wall__choices'}>
+      <ol
+        key={quiz.index}
+        className={['wall__choices arrive', revealed && 'wall__choices--revealed', long && 'wall__choices--long']
+          .filter(Boolean)
+          .join(' ')}
+      >
         {quiz.choices.map((choice, index) => {
           const isCorrect = revealed && quiz.correctIndex === index;
           const count = quiz.counts?.[index] ?? 0;
           const share = totalAnswers === 0 ? 0 : count / totalAnswers;
           return (
             <li key={index} className={isCorrect ? 'wall__choice wall__choice--correct' : 'wall__choice'}>
-              <span className="wall__choice-letter">
-                <span>{LETTERS[index]}</span>
-              </span>
+              <span className="wall__choice-letter">{LETTERS[index]}</span>
               <span className="wall__choice-text">{choice}</span>
               {revealed ? (
                 <span className="wall__choice-count tabular">
@@ -244,6 +242,7 @@ function QuizWall({ quiz, hubUrl }: { quiz: WallQuiz; hubUrl: string }) {
           {quiz.answers} {quiz.answers === 1 ? 'answer' : 'answers'}
         </span>
       </p>
+      {!revealed && quiz.secondsLeft !== null ? <QuizTimer key={`time-${quiz.index}`} seconds={quiz.secondsLeft} /> : null}
     </section>
   );
 }
@@ -300,61 +299,53 @@ export function WallView({
   // Opened without the host's link, the wall has no code, so it points to the printed sign.
   const canShowQr = canSelfCheckIn && (!event.checkinLocked || checkInCode !== null);
   const qrUrl = canShowQr ? checkInUrl(window.location.origin, event.slug, checkInCode) : null;
-  const arrivals = data.data.arrivals;
-  const newest = arrivals[0] ?? null;
+  const newest = data.data.arrivals[0] ?? null;
   const wall = data.data.wall;
   const raffleOnScreen = wall.mode === 'raffle' && raffle !== undefined;
-  const onTitle = wall.mode === 'welcome' || (wall.mode === 'raffle' && !raffleOnScreen);
-  // Reveals and full-card scenes need the corner the check-in code stands in.
-  const fullCard =
-    raffleOnScreen ||
-    (wall.mode === 'poll' && wall.poll.kind === 'award' && wall.poll.revealedAt !== null) ||
-    (wall.mode === 'extra' && isFullScreenExtra(wall.extra));
+  const number = eventNumber(event.name);
+  const onTitle = !raffleOnScreen && (wall.mode === 'welcome' || wall.mode === 'raffle');
+  const view = wallView(wall, raffleOnScreen, number !== null);
+  // Beside the sun there is a corner free for latecomers to check in from.
+  const showJoin = view === 'side' && qrUrl !== null;
 
   return (
-    <StageSet theme={event.theme} card={onTitle ? 'title' : 'wide'}>
-      {onTitle ? null : (
-        <h1 className="wall__plate">
-          {logo ? <img src={logo} alt="" /> : null}
-          <span>{event.name}</span>
-        </h1>
-      )}
+    <StageSet theme={event.theme} view={view} digits={number}>
+      {onTitle ? null : <h1 className="visually-hidden">{event.name}</h1>}
       {raffle ? raffle(raffleOnScreen) : null}
-      {raffleOnScreen ? null : (
-        <main
-          key={wallSceneKey(wall)}
-          className={`wall__scene scene-enter scene-enter--room${qrUrl && !fullCard ? ' wall__scene--with-code' : ''}`}
-        >
-          {onTitle ? (
-            <>
-              <TitleCard event={event} logo={logo} latest={arrivals.map((arrival) => arrival.firstName)} qrUrl={qrUrl} />
-              <ArrivalSpotlight
-                newestKey={newest ? `${newest.checkedInAt}-${newest.firstName}` : null}
-                firstName={newest?.firstName ?? ''}
-              />
-            </>
-          ) : null}
-          {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={hubUrl} /> : null}
-          {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={hubUrl} /> : null}
-          {wall.mode === 'quiz' ? <QuizWall quiz={wall.quiz} hubUrl={hubUrl} /> : null}
-          {wall.mode === 'extra' ? (
-            <WallExtraView extra={wall.extra} eventId={eventId} slug={slug} hubUrl={hubUrl} />
-          ) : null}
-          {!onTitle && !fullCard && qrUrl ? (
-            <aside className="wall__join">
-              <p>
-                <span>Scan to check in</span>
-                <span className="wall__join-count">
-                  {event.checkedInCount} {event.checkedInCount === 1 ? 'guest is' : 'guests are'} here
+      <SceneSwitch sceneKey={raffleOnScreen ? 'raffle' : wallSceneKey(wall)}>
+        {raffleOnScreen ? null : (
+          <main className={`wall__scene wall__scene--${view}${showJoin ? ' wall__scene--with-code' : ''}`}>
+            {onTitle ? (
+              <>
+                <TitleCard event={event} logo={logo} hasNumber={number !== null} qrUrl={qrUrl} />
+                <ArrivalSpotlight
+                  newestKey={newest ? `${newest.checkedInAt}-${newest.firstName}` : null}
+                  firstName={newest?.firstName ?? ''}
+                />
+              </>
+            ) : null}
+            {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={hubUrl} /> : null}
+            {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={hubUrl} /> : null}
+            {wall.mode === 'quiz' ? <QuizWall quiz={wall.quiz} hubUrl={hubUrl} /> : null}
+            {wall.mode === 'extra' ? (
+              <WallExtraView extra={wall.extra} eventId={eventId} slug={slug} hubUrl={hubUrl} />
+            ) : null}
+            {showJoin ? (
+              <aside className="wall__join">
+                <p>
+                  <span>Scan to check in</span>
+                  <span className="wall__join-count">
+                    {event.checkedInCount} {event.checkedInCount === 1 ? 'guest is' : 'guests are'} here
+                  </span>
+                </p>
+                <span className="wall__code">
+                  <QrImage value={qrUrl} size={280} label="QR code to the check-in page" />
                 </span>
-              </p>
-              <span className="wall__code">
-                <QrImage value={qrUrl} size={280} label="QR code to the check-in page" />
-              </span>
-            </aside>
-          ) : null}
-        </main>
-      )}
+              </aside>
+            ) : null}
+          </main>
+        )}
+      </SceneSwitch>
     </StageSet>
   );
 }

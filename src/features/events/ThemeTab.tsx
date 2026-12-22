@@ -4,6 +4,7 @@ import { updateEvent } from '../../api/events';
 import { errorMessage } from '../../api/errors';
 import { assetUrl } from '../../api/storage';
 import { EventThemeScope } from '../../components/EventThemeScope';
+import { eventNumber } from '../../lib/eventNumber';
 import { isHexColor } from '../../lib/theme/color';
 import { THEME_PRESETS, type EventTheme } from '../../lib/theme/eventTheme';
 import { EVENT_FONTS } from '../../lib/theme/fonts';
@@ -20,12 +21,10 @@ const COLOR_FIELDS: { key: ColorKey; label: string; hint: string }[] = [
   {
     key: 'primary',
     label: 'Main colour',
-    hint: 'The sequin wall and large lettering on the main screen, and the buttons on guests’ phones. Dark colours are lightened wherever they have to be read.',
+    hint: 'The metal of the sunburst on the main screen, and the buttons on guests’ phones. Dark colours are lightened wherever they have to be read.',
   },
-  { key: 'accent', label: 'Accent', hint: 'Confetti, and the brightest sequins on the wall.' },
+  { key: 'accent', label: 'Accent', hint: 'Confetti, and the trim on the raffle draws.' },
 ];
-
-const SAMPLE_ARRIVALS = ['Maria', 'Juan', 'Bea'];
 
 function sameTheme(a: EventTheme, b: EventTheme): boolean {
   return (Object.keys(a) as (keyof EventTheme)[]).every((key) => a[key].toLowerCase() === b[key].toLowerCase());
@@ -42,6 +41,7 @@ export function ThemeTab() {
   const [error, setError] = useState<string | null>(null);
   const dirty = !sameTheme(draft, event.theme);
   const logo = assetUrl(event.logoPath);
+  const number = eventNumber(event.name);
 
   function setColor(key: ColorKey, value: string) {
     setHexText((current) => ({ ...current, [key]: value }));
@@ -127,6 +127,9 @@ export function ThemeTab() {
               onChange={(font) => setDraft((current) => ({ ...current, font }))}
               options={EVENT_FONTS.map((font) => ({ value: font.family, label: font.family }))}
             />
+            <span className="field__hint">
+              For the event’s name on guests’ phones and the entrance sign. The main screen has its own lettering.
+            </span>
           </label>
         </section>
 
@@ -152,8 +155,18 @@ export function ThemeTab() {
 
       <div className="theme-tab__preview" aria-label="Preview">
         <EventThemeScope theme={draft} className="theme-preview event-stage">
-          <StageSet theme={draft} card="title" className="theme-preview__screen">
-            <TitleCard event={{ ...event, checkedInCount: 128 }} logo={logo} latest={SAMPLE_ARRIVALS} qrUrl={null} />
+          <StageSet
+            theme={draft}
+            view={number ? 'title' : 'show'}
+            digits={number}
+            className="theme-preview__screen"
+          >
+            <TitleCard
+              event={{ ...event, checkedInCount: 128 }}
+              logo={logo}
+              hasNumber={number !== null}
+              qrUrl={null}
+            />
           </StageSet>
           <div className="theme-preview__form">
             <span className="ev-label">

@@ -17,7 +17,7 @@ export function useEventFont(family: string) {
 
 interface Props {
   theme: EventTheme;
-  /** `set` is the main screen's sequin set; everything else is the plain black stage. */
+  /** `set` is the main screen's sunburst set; everything else is the plain black stage. */
   room?: 'stage' | 'set';
   className?: string;
   children: ReactNode;

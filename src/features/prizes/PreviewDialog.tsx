@@ -62,18 +62,18 @@ export function PreviewDialog({ theme, names, onClose }: Props) {
       </div>
       <StageSet theme={theme} className="preview-dialog__stage">
         <div className="preview-dialog__card">
-        {finished ? (
-          <WinnerCard name={winner} groupLabel={null} prizeName="Practice draw" status="won" celebrate />
-        ) : (
-          <RevealPlayer
-            key={run}
-            animation={animation}
-            winner={winner}
-            names={pick.slice(1, 31)}
-            announce={{ eyebrow: 'Now drawing', title: 'Practice draw' }}
-            onDone={() => setFinished(true)}
-          />
-        )}
+          {finished ? (
+            <WinnerCard name={winner} groupLabel={null} prizeName="Practice draw" status="won" celebrate />
+          ) : (
+            <RevealPlayer
+              key={run}
+              animation={animation}
+              winner={winner}
+              names={pick.slice(1, 31)}
+              announce={{ eyebrow: 'Now drawing', title: 'Practice draw' }}
+              onDone={() => setFinished(true)}
+            />
+          )}
         </div>
       </StageSet>
     </dialog>

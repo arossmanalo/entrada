@@ -1,6 +1,6 @@
-/** The room the teams share on the main screen's card, in hundredths of the screen's width. */
-const WIDTH = 82;
-const HEIGHT = 33;
+/** The room the teams share on the main screen, in hundredths of the picture's width. */
+const WIDTH = 91;
+const HEIGHT = 38;
 const GAP = 2.5;
 const LARGEST = 3;
 const SMALLEST = 0.9;
@@ -11,7 +11,7 @@ const LINE_HEIGHT = 1.25;
 const HEADING_LINES = 2;
 
 /**
- * The largest type, in hundredths of the screen's width, at which every team fits on the card
+ * The largest type, in hundredths of the screen's width, at which every team fits on the stage
  * with long names wrapping. The very largest splits stop at the smallest size still legible.
  */
 export function teamNameSize(teams: readonly (readonly string[])[], columns: number): number {

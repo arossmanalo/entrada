@@ -114,7 +114,7 @@ describe('onStage', () => {
 });
 
 describe('onSet', () => {
-  it('keeps every preset readable on the main screen’s card and panels', () => {
+  it('keeps every preset readable on the main screen’s stage and panels', () => {
     for (const preset of THEME_PRESETS) {
       const { vars } = deriveTheme(onSet(preset.theme));
       const ratio = (fg: string, bg: string) => contrastRatio(vars[fg] ?? '', vars[bg] ?? '');
@@ -126,7 +126,10 @@ describe('onSet', () => {
     }
   });
 
-  it('lifts a dark main colour until it reads on the card', () => {
-    expect(contrastRatio(onSet(DEFAULT_THEME).primary, STAGE_BACKGROUND)).toBeGreaterThanOrEqual(SET_CONTRAST);
+  it('lifts a dark main colour until it reads on the stage', () => {
+    for (const primary of ['#000080', '#4a0010', '#000000', DEFAULT_THEME.primary]) {
+      const set = onSet({ ...DEFAULT_THEME, primary });
+      expect(contrastRatio(set.primary, set.background), primary).toBeGreaterThanOrEqual(SET_CONTRAST);
+    }
   });
 });

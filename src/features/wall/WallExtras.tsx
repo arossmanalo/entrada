@@ -1,4 +1,4 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import { photoUrl, type WallExtra } from '../../api/extras';
 import { listApprovedPhotos } from '../../api/photos';
@@ -15,52 +15,56 @@ import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
 import { createStageSound, type StageSound } from '../raffle/sound';
 import { FitText } from '../stage/FitText';
-import { Ornament } from '../stage/Ornament';
-import { RippleContext } from '../stage/ripple';
+import { useRayCountdown, useStageLight } from '../stage/stageLight';
 import './WallExtras.css';
 
 function BingoWall({ extra, hubUrl }: { extra: Extract<WallExtra, { mode: 'bingo' }>; hubUrl: string }) {
   const called = new Set(extra.called);
   const last = extra.called[extra.called.length - 1];
+  const { flare } = useStageLight();
+  // The sun flares for each new call and each winner, but not for what was already up.
+  const moment = `${last ?? ''}-${extra.winners.length}`;
+  const [seen] = useState(moment);
+  useEffect(() => {
+    if (moment !== seen) flare();
+  }, [moment, seen, flare]);
+
   return (
     <section className="scene" aria-live="polite">
-      <div className="wall__bingo">
-        {last !== undefined ? (
-          <p className="wall__bingo-last">
-            <span className="visually-hidden">Last number: {bingoLabel(last)}</span>
-            <span className="wall__bingo-ball" key={last} aria-hidden="true">
-              <span>{BINGO_LETTERS[Math.floor((last - 1) / 15)]}</span>
-              <span className="wall__bingo-number">{last}</span>
-            </span>
-          </p>
-        ) : (
-          <p className="scene__note">The first number appears here when the host calls it.</p>
-        )}
-        <table className="wall__bingo-board" aria-label="Numbers called so far">
-          <tbody>
-            {BINGO_LETTERS.map((letter, row) => (
-              <tr key={letter}>
-                <th scope="row">{letter}</th>
-                {Array.from({ length: 15 }, (_, i) => row * 15 + i + 1).map((n) => (
-                  <td key={n} className={called.has(n) ? 'wall__bingo-cell wall__bingo-cell--called' : 'wall__bingo-cell'}>
-                    <span>{n}</span>
-                  </td>
-                ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <h2 className="scene__question scene__question--short">
+        <FitText text={extra.title} aspect={9} maxLines={1} align="start" />
+      </h2>
+      <table className="wall__bingo-board" aria-label="Numbers called so far">
+        <tbody>
+          {BINGO_LETTERS.map((letter, row) => (
+            <tr key={letter}>
+              <th scope="row">{letter}</th>
+              {Array.from({ length: 15 }, (_, i) => row * 15 + i + 1).map((n) => (
+                <td key={n} className={called.has(n) ? 'wall__bingo-cell wall__bingo-cell--called' : 'wall__bingo-cell'}>
+                  <span>{n}</span>
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <p className="scene__foot">
         <span className={extra.winners.length > 0 ? 'wall__bingo-winners' : undefined}>
           {extra.winners.length > 0
             ? `Bingo! ${extra.winners.join(', ')}`
             : `Play on your phone at ${hubUrl.replace(/^https?:\/\//, '')}`}
         </span>
-        <span>
-          {extra.title}, {extra.status === 'live' ? `${extra.called.length} called` : 'game over'}
-        </span>
+        <span>{extra.status === 'live' ? `${extra.called.length} called` : 'Game over'}</span>
       </p>
+      {last !== undefined ? (
+        <p className="sun-face sun-face--ball">
+          <span className="visually-hidden">Last number: {bingoLabel(last)}</span>
+          <span key={last} className="sun-face__call" aria-hidden="true">
+            <span className="sun-face__letter">{BINGO_LETTERS[Math.floor((last - 1) / 15)]}</span>
+            <span className="sun-face__number">{last}</span>
+          </span>
+        </p>
+      ) : null}
     </section>
   );
 }
@@ -71,11 +75,10 @@ const TEAM_COLUMNS = 5;
 function TeamsWall({ extra }: { extra: Extract<WallExtra, { mode: 'teams' }> }) {
   const columns = Math.min(TEAM_COLUMNS, Math.max(1, extra.teams.length));
   return (
-    <section className="scene" aria-live="polite">
+    <section className="scene scene--wide" aria-live="polite">
       <h2 className="scene__question scene__question--short">
-        <FitText className="write-in" text={extra.name} aspect={9} maxLines={1} />
+        <FitText text={extra.name} aspect={14} maxLines={1} />
       </h2>
-      <Ornament />
       <ol
         className="wall__teams"
         style={{
@@ -119,16 +122,24 @@ function PickReveal({ extra }: { extra: Extract<WallExtra, { mode: 'pick' }> }) 
 }
 
 function TimesUp({ sound }: { sound: StageSound | null }) {
-  const ripple = useContext(RippleContext);
+  const { flare } = useStageLight();
   useEffect(() => {
     sound?.fanfare();
   }, [sound]);
-  useEffect(() => ripple(), [ripple]);
-  return <FitText className="write-in" text="Time’s up" aspect={3} foil />;
+  useEffect(() => flare(), [flare]);
+  return <FitText className="arrive" text="Time’s up" aspect={3.4} />;
+}
+
+/** The time left across the stage, with the sun's rays going out one by one behind it. */
+function TimeLeft({ left, full, sound }: { left: number; full: number; sound: StageSound | null }) {
+  useRayCountdown(left <= 0 ? 1 : Math.min(left / full, 1));
+  if (left <= 0) return <TimesUp sound={sound} />;
+  return <FitText text={formatDuration(Math.ceil(left))} aspect={3.4} maxLines={1} />;
 }
 
 function TimerWall({ extra }: { extra: Extract<WallExtra, { mode: 'timer' }> }) {
   const [sound, setSound] = useState<StageSound | null>(null);
+  const full = Math.max(extra.seconds, 1);
 
   useEffect(
     () => () => {
@@ -137,26 +148,18 @@ function TimerWall({ extra }: { extra: Extract<WallExtra, { mode: 'timer' }> }) 
     [sound],
   );
 
-  const digits = (left: number) =>
-    left <= 0 ? (
-      <TimesUp sound={sound} />
-    ) : (
-      <FitText text={formatDuration(Math.ceil(left))} aspect={3} maxLines={1} foil />
-    );
-
   return (
     <section className="scene scene--centre" aria-live="off">
       {extra.label ? <p className="wall__timer-label">{extra.label}</p> : null}
       <div className="wall__timer">
         {extra.running ? (
           <Countdown key={`${extra.secondsLeft}`} seconds={extra.secondsLeft}>
-            {digits}
+            {(left) => <TimeLeft left={left} full={full} sound={sound} />}
           </Countdown>
         ) : (
-          digits(extra.secondsLeft)
+          <TimeLeft left={extra.secondsLeft} full={full} sound={sound} />
         )}
       </div>
-      <Ornament />
       {!extra.running && extra.secondsLeft > 0 ? <p className="wall__timer-label">Paused</p> : null}
       {!sound ? (
         <button className="wall__sound" type="button" onClick={() => setSound(createStageSound())}>
@@ -196,17 +199,18 @@ function PhotoWall({ eventId, slug, hubUrl }: { eventId: string; slug: string; h
     );
   }
   return (
-    <section className="scene scene--photos">
+    <section className="scene scene--wide">
       <div className="wall__drift">
         <DriftWall
           items={items}
           label={`Guests’ photos, ${items.length} in all`}
-          columns={6}
+          columns={8}
           tileWidth={300}
           tileHeight={210}
           gap={24}
           radius={0}
           speed={38}
+          fade={0.35}
         />
       </div>
       <p className="scene__foot">
@@ -214,11 +218,6 @@ function PhotoWall({ eventId, slug, hubUrl }: { eventId: string; slug: string; h
       </p>
     </section>
   );
-}
-
-/** Full-screen modes hide the arrivals count and QR. */
-export function isFullScreenExtra(extra: WallExtra): boolean {
-  return extra.mode !== 'bingo';
 }
 
 export function WallExtraView({

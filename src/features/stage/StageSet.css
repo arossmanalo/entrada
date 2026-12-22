@@ -1,8 +1,8 @@
 /*
- * The main screen's set: a wall of sequins in the event's colours with the invitation's black
- * evening card standing in front of it. Everything on the set is sized in --u, a hundredth of
- * the width of the largest 16:9 picture that fits, so a projector, a TV and the small preview in
- * the admin all show the same composition.
+ * The main screen's set: a sun on a polished stage with its rays behind it (drawn live by
+ * Sunburst, over a flat stand-in), and the scenes laid out in front. Everything is sized in --u,
+ * a hundredth of the width of the largest 16:9 picture that fits, so a projector, a TV and the
+ * small preview in the admin all show the same composition.
  */
 .event-scope.event-stage:has(> .set) {
   min-height: 0;
@@ -10,78 +10,160 @@
 
 .set {
   --u: min(1cqw, 1.7778cqh);
-  --card-x: calc(3 * var(--u));
-  --card-y: calc(2.6 * var(--u));
-  --frame: calc(0.24 * var(--u));
+  --ev-display: 'Righteous', var(--font-ui);
+  --enter: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Where the sun stands in this view; the numbers come from the scene's camera. */
+  --sun-x: calc(50% + var(--sun-right) * var(--u));
+  --sun-y: calc(50% - var(--sun-up) * var(--u));
   position: relative;
   height: 100dvh;
   container-type: size;
   overflow: hidden;
-  /* Shows through wherever the sequins can't be drawn. */
-  background: color-mix(in oklab, var(--ev-primary), #000 45%);
+  background: var(--ev-bg);
+  /* The lettering comes in one weight; never let the browser fatten it. */
+  font-synthesis: none;
 }
 
-.set__card,
-.set__content {
-  --inset-x: var(--card-x);
-  position: absolute;
-  inset: var(--card-y) var(--inset-x);
-}
-
-.set--title > :is(.set__card, .set__content) {
-  --inset-x: calc(11 * var(--u));
-}
-
-.set__wall {
+.set__light {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
+  opacity: 0;
 }
 
-/* The invitation's double frame, thick enough to survive a projector. */
-.set__card {
-  border: var(--frame) solid var(--ev-primary);
-  background: var(--ev-bg);
-  transition: inset 700ms cubic-bezier(0.22, 1, 0.36, 1);
+/* Fades in only: a canvas whose graphics card has gone turns white, so it must vanish at once. */
+.set[data-painting] > .set__light {
+  opacity: 1;
+  transition: opacity 600ms var(--ease-out);
 }
 
-.set__card::before {
-  content: '';
+/* A 16:9 picture's width of the stage, so words keep their place beside the sun on any screen. */
+.set__content {
   position: absolute;
-  inset: calc(0.9 * var(--u));
-  border: calc(0.1 * var(--u)) solid color-mix(in oklab, var(--ev-primary), var(--ev-bg) 45%);
+  inset-block: 0;
+  left: 50%;
+  width: calc(100 * var(--u));
+  transform: translateX(-50%);
 }
 
-.set__corner {
+/* --- The flat stand-in ------------------------------------------------------------------ */
+
+.set__flat,
+.set__flat > * {
   position: absolute;
-  width: calc(1.1 * var(--u));
+}
+
+.set__flat {
+  --floor: calc(50% - 4.9 * var(--u));
+  inset: 0;
+  overflow: hidden;
+}
+
+.set__flat-rays {
+  left: var(--sun-x);
+  top: var(--sun-y);
+  width: 260vmax;
   aspect-ratio: 1;
-  background: var(--ev-primary);
-  transform: rotate(45deg);
+  background: repeating-conic-gradient(from -3deg, var(--set-metal) 0 6deg, transparent 6deg 12.857deg);
+  transform: translate(-50%, -50%);
 }
 
-.set__corner:nth-child(1) {
-  top: calc(0.4 * var(--u));
-  left: calc(0.4 * var(--u));
+.set[data-view='side'] .set__flat-rays {
+  width: calc(48 * var(--u));
+  border-radius: 50%;
 }
 
-.set__corner:nth-child(2) {
-  top: calc(0.4 * var(--u));
-  right: calc(0.4 * var(--u));
+.set__flat-sun {
+  left: var(--sun-x);
+  top: var(--sun-y);
+  width: calc(var(--sun-radius) * 2 * var(--u));
+  aspect-ratio: 1;
+  border: calc(0.8 * var(--u)) solid var(--ev-bg);
+  border-radius: 50%;
+  box-sizing: content-box;
+  background: #f4dfae;
+  transform: translate(-50%, -50%);
 }
 
-.set__corner:nth-child(3) {
-  bottom: calc(0.4 * var(--u));
-  left: calc(0.4 * var(--u));
+.set__flat-floor {
+  inset: auto 0 0;
+  height: var(--floor);
+  background: var(--set-floor);
 }
 
-.set__corner:nth-child(4) {
-  bottom: calc(0.4 * var(--u));
-  right: calc(0.4 * var(--u));
+.set__flat-number {
+  inset: auto 0 calc(var(--floor) - 5 * var(--u));
+  color: var(--ev-primary);
+  font-family: var(--ev-display);
+  font-size: calc(36 * var(--u));
+  line-height: 0.8;
+  text-align: center;
+  -webkit-text-stroke: calc(0.5 * var(--u)) var(--ev-bg);
+  paint-order: stroke;
 }
 
-/* --- Lettering ------------------------------------------------------------------------- */
+.set:not([data-view='title']) .set__flat-number,
+.set[data-painting] .set__flat-number {
+  display: none;
+}
+
+.set:is([data-view='show'], [data-view='triumph']) :is(.set__flat-rays, .set__flat-sun) {
+  filter: brightness(0.45);
+}
+
+.set:is([data-view='show'], [data-view='triumph']) .set__flat-sun {
+  background: #d67a1c;
+}
+
+/* --- Changing scenes -------------------------------------------------------------------- */
+
+.scene-slot {
+  position: absolute;
+  inset: 0;
+}
+
+.scene-slot:empty {
+  display: none;
+}
+
+/* The old words slip away towards where the light is going, and the new ones follow it in. */
+.scene-slot[data-leaving] {
+  animation: scene-leave 380ms cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+.scene-slot:not([data-leaving]) :is(.scene, .title-card, .winner-card) > * {
+  animation: scene-arrive 750ms var(--enter) 420ms backwards;
+}
+
+.scene-slot:not([data-leaving]) :is(.scene, .title-card, .winner-card) > :nth-child(2) {
+  animation-delay: 500ms;
+}
+
+.scene-slot:not([data-leaving]) :is(.scene, .title-card, .winner-card) > :nth-child(n + 3) {
+  animation-delay: 580ms;
+}
+
+@keyframes scene-leave {
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1.6 * var(--u)));
+  }
+}
+
+@keyframes scene-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(calc(2.4 * var(--u)));
+  }
+}
+
+/* A new line in a scene that stays: the next question, another name. */
+.arrive {
+  animation: scene-arrive 700ms var(--enter) backwards;
+}
+
+/* --- Lettering -------------------------------------------------------------------------- */
 
 .fit {
   position: relative;
@@ -93,90 +175,29 @@
   contain: size;
 }
 
+.fit--start {
+  place-content: center start;
+}
+
 .fit__inner {
   display: block;
   width: max-content;
-  line-height: 1.02;
+  line-height: 1.04;
   text-align: center;
   white-space: nowrap;
+}
+
+.fit--start > .fit__inner {
+  text-align: left;
 }
 
 .fit__line {
   display: block;
 }
 
-/* The colour fills the letters even before (or without) its glitter. */
-.foil {
-  position: relative;
-  display: inline-block;
-  /* The colour stops at this box, so it reaches past the line for descenders and swashes. */
-  margin: -0.25em -0.1em;
-  padding: 0.25em 0.1em;
-  background: var(--foil, none) var(--ev-primary);
-  background-size: calc(15 * var(--u));
-  background-clip: text;
-  color: transparent;
-}
-
-.foil::after {
-  content: attr(data-text) / '';
-  position: absolute;
-  inset: 0;
-  padding: inherit;
-  background: var(--foil-glint, none);
-  background-size: calc(13 * var(--u));
-  background-clip: text;
-  animation: foil-glint 4200ms ease-in-out infinite;
-}
-
-@keyframes foil-glint {
-  50% {
-    opacity: 0.1;
-  }
-}
-
-/* Large words are written in from the left, the way the invitation writes its title. */
-.write-in {
-  animation: write-in 1000ms cubic-bezier(0.45, 0.05, 0.2, 1) 180ms backwards;
-}
-
-@keyframes write-in {
-  from {
-    clip-path: inset(-20% 100% -20% -5%);
-  }
-
-  to {
-    clip-path: inset(-20% -5% -20% -5%);
-  }
-}
-
-.ornament {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: calc(1.2 * var(--u));
-}
-
-.ornament__line {
-  width: calc(9 * var(--u));
-  height: calc(0.14 * var(--u));
-  background: var(--ev-primary);
-}
-
-.ornament__diamond {
-  width: calc(0.95 * var(--u));
-  aspect-ratio: 1;
-  background: var(--ev-primary);
-  transform: rotate(45deg);
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .set__card {
-    transition: none;
-  }
-
-  .foil::after,
-  .write-in {
-    animation: none;
+  .scene-slot :is(.scene, .title-card, .winner-card) > *,
+  .arrive {
+    animation: none !important;
   }
 }
