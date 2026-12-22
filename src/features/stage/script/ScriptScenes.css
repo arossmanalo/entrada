@@ -13,7 +13,6 @@
 
 .set--script .scene__question {
   height: calc(13.5 * var(--u));
-  letter-spacing: 0.02em;
 }
 
 .set--script .scene__question--short {
@@ -21,6 +20,7 @@
 }
 
 .set--script .scene__question .fit__inner {
+  letter-spacing: 0.02em;
   line-height: 1.12;
 }
 
@@ -336,6 +336,9 @@
   color: inherit;
   font-family: inherit;
   font-style: italic;
+}
+
+.set--script .reveal__prize .fit__inner {
   letter-spacing: 0.05em;
 }
 

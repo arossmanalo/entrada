@@ -49,8 +49,12 @@
 }
 
 /* These words have a loop that would reach into the check-in code. */
-.giant:is([data-word='first'], [data-word^='question']) > .giant__word {
+.giant[data-word^='question'] > .giant__word {
   left: calc(3.5 * var(--u));
+}
+
+.giant:is([data-word='first'], [data-word='bingo']) > .giant__word {
+  left: calc(1.2 * var(--u));
 }
 
 .giant__note {

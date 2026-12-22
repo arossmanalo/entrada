@@ -20,13 +20,20 @@
 .script-title__headline {
   height: calc(7.4 * var(--u));
   font-family: var(--ev-display);
-  letter-spacing: 0.26em;
+}
+
+/* On the fitted lettering itself, so the spacing grows and shrinks with it. */
+.script-title__headline .fit__inner {
+  letter-spacing: 0.16em;
 }
 
 .script-title__rest {
   height: calc(3.9 * var(--u));
   font-weight: 700;
-  letter-spacing: 0.42em;
+}
+
+.script-title__rest .fit__inner {
+  letter-spacing: 0.24em;
 }
 
 .script-title__day {
@@ -120,7 +127,8 @@
 }
 
 .script-title--name .script-title__line {
-  left: calc(4.2 * var(--u));
-  top: auto;
-  bottom: calc(4 * var(--u));
+  left: 0;
+  right: 0;
+  top: calc(42 * var(--u));
+  text-align: center;
 }

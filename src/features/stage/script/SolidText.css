@@ -9,7 +9,6 @@
 
 .solid--letter {
   font-family: 'Gupter', 'Crimson Pro Variable', serif;
-  letter-spacing: 0.09em;
 }
 
 /* The space after the last letter would push centred names to the left. */
@@ -18,6 +17,7 @@
 }
 
 .solid--letter .fit__inner {
+  letter-spacing: 0.09em;
   line-height: 1.02;
 }
 
