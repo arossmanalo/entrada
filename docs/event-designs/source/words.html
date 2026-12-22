@@ -1,0 +1,37 @@
+<!doctype html><meta charset=utf-8>
+<link rel=stylesheet href="https://fonts.googleapis.com/css2?family=Bellefair&family=Figtree:wght@500;600;700&family=Instrument+Serif:ital@0;1&family=Titan+One&family=Yeseva+One&family=Young+Serif&display=block">
+<style>
+*{margin:0;box-sizing:border-box}body{overflow:hidden;background:#000}
+#bg{position:fixed;inset:0;width:100vw;height:100vh;object-fit:cover}
+#ui{position:fixed;inset:0;color:var(--ink);font:600 1.8vw/1.3 Figtree}#ui>*{position:absolute}
+h1{font:400 var(--big)/.95 var(--face);letter-spacing:var(--track,-.01em);text-wrap:balance}
+.sub{font-size:2vw;margin-top:1.5vw}
+.foot{left:4vw;bottom:3.4vw}.join{right:4vw;bottom:3.4vw;display:flex;gap:1.3vw;align-items:flex-end;text-align:right}
+.join img{width:8vw;display:block;border-radius:.4vw;background:#fff}.join b{display:block;font:400 4.2vw/1 var(--face);margin-bottom:.4vw}
+.bar{color:var(--barink,var(--ink))}
+.poll h1{font-size:var(--ask,4.7vw);line-height:1.02}
+ol{list-style:none;padding:0;margin-top:2.6vw;display:grid;gap:1.35vw}li{display:grid;grid-template-columns:1fr auto;font-size:2.25vw;gap:.45vw 0}
+li span:nth-child(2){font-variant-numeric:tabular-nums}li i{grid-column:1/-1;height:.7vw;border-radius:.35vw;background:linear-gradient(90deg,var(--fill) var(--w),var(--rest) 0)}
+li:first-child{color:var(--lead)}li:first-child i{background:linear-gradient(90deg,var(--lead) var(--w),var(--rest) 0)}
+.side .join{left:4vw;right:auto;flex-direction:row-reverse;text-align:left}
+.capiz .join,.capiz .foot{bottom:1.7vw}.capiz .join img{width:7vw}.capiz .join b{font-size:2.6vw;margin-bottom:0}
+.capiz .poll h1{font-size:4vw}.capiz .poll ol{margin-top:1.8vw;gap:1.15vw}.capiz.busy{--barink:var(--ink)}.capiz.busy .foot,.capiz.busy .join{bottom:6.4vw}.capiz.busy .foot{left:10.5vw}.capiz.busy .join{right:10.5vw}
+.veil{--ink:#2f3a2a;--lead:#2f3a2a;--fill:#6f7d5f;--rest:rgb(47 58 42/.16);--face:Bellefair;--big:10vw}
+.capiz{--ink:#3d1d0c;--lead:#a03c0e;--fill:#8a5a38;--rest:rgb(61 29 12/.15);--face:'Young Serif';--big:6.6vw;--barink:#fff3dc;--track:-.025em}
+.popup{--ink:#173360;--lead:#d6332a;--fill:#173360;--rest:rgb(23 51 96/.16);--face:'Titan One';--big:9.4vw;--barink:#fff;--ask:4.1vw}
+.rose{--ink:#fbeadb;--lead:#ffd3a8;--fill:#d98a84;--rest:rgb(251 234 219/.17);--face:'Instrument Serif';--big:11.5vw;--ask:5.6vw;--track:-.03em}
+.parol{--ink:#fff2d6;--lead:#ffc65c;--fill:#e8604a;--rest:rgb(255 242 214/.17);--face:'Yeseva One';--big:6.9vw}
+</style><img id=bg><div id=ui></div><script>
+const q=new URLSearchParams(location.search),k=q.get('k'),busy=q.has('busy'),el=document.getElementById('ui');el.className=k+(busy?' busy':'')+(['rose','parol'].includes(k)&&(busy||k==='rose')?' side':'');
+const D={
+veil:{name:'Ana &amp; Miguel',sub:'Saturday, February 13 in Tagaytay',at:'left:0;right:0;top:8vw;text-align:center',ask:'Where should Ana and Miguel go first?',o:['Siargao','Kyoto','Batanes','Lisbon'],poll:'left:29vw;width:42vw;top:4.6vw',n:'142'},
+capiz:{name:'Bless this home',sub:'The Santos family, Saturday, March 6',at:'left:27vw;right:27vw;top:12.5vw;text-align:center',ask:'Which dish should come out first?',o:['Lechon','Kare-kare','Pancit Malabon','Lumpia'],poll:'left:22vw;width:56vw;top:11vw',n:'64'},
+popup:{name:'Theo is seven!',sub:'Sunday, May 9 at the clubhouse',at:'left:20vw;right:22vw;top:6.2vw;text-align:center',ask:'Which game should we play next?',o:['Pabitin','Stop dance','Bring me','Agawan panyo'],poll:'left:26vw;width:45vw;top:3.4vw',n:'38'},
+rose:{name:'Isabel<br><em>at eighteen</em>',sub:'Friday, April 16 at Casa Marikit',at:'left:4vw;top:7vw',ask:'What should the last dance be?',o:['Tadhana','Perfect','Ikaw at Ako','Moon River'],poll:'left:4vw;width:52vw;top:5vw',n:'118'},
+parol:{name:'Paskong Reyes',sub:'Saturday, December 19 at Lola’s house',at:'left:0;right:0;top:38vw;text-align:center',ask:'Who sang it best tonight?',o:['Lolo Ernesto','The cousins','Tita Baby','Kuya Mark'],poll:'left:4vw;width:46vw;top:5vw',n:'86'}}[k];
+if(q.has('at'))D.at=q.get('at');
+const join=(b)=>`<div class="join bar"><div>${b}</div><img src=qr.png></div>`,v=[46,28,17,9];
+el.innerHTML=busy?`<div class=poll style="${D.poll}"><h1>${D.ask}</h1><ol>${D.o.map((n,i)=>`<li style="--w:${v[i]}%"><span>${n}</span><span>${v[i]}%</span><i></i></li>`).join('')}</ol></div>${el.classList.contains('side')?join('Scan to vote<br>42 votes so far'):`<p class="foot bar">Vote on your phone<br>42 votes so far</p>`+join('Scan to join')}`
+:`<div style="${D.at}"><h1>${D.name}</h1><p class=sub>${D.sub}</p></div>${join(`<b>${D.n}</b>guests are here<br>Scan to check in`)}`;
+const bg=document.getElementById('bg');bg.src=`${k}-${busy?'busy':'hero'}.jpg`;Promise.all([bg.decode(),document.fonts.load('40px Figtree'),document.fonts.load('40px '+getComputedStyle(el).getPropertyValue('--face'))]).then(()=>document.fonts.ready).then(()=>window.ready=true);
+</script>
