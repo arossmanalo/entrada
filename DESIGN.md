@@ -54,6 +54,21 @@ typography:
   event-name:
     fontFamily: "the event's chosen font"
     fontWeight: 600
+  gold-script-number:
+    fontFamily: "Archivo Black, sans-serif"
+    fontWeight: 400
+    lineHeight: 1
+  gold-script-name:
+    fontFamily: "Gupter, Crimson Pro Variable, serif"
+    fontWeight: 400
+    lineHeight: 1.02
+    letterSpacing: "0.09em"
+  gold-script-text:
+    fontFamily: "Crimson Pro Variable, serif"
+    fontWeight: 400
+  gold-script-handwriting:
+    fontFamily: "Herr Von Muellerhoff, cursive"
+    fontWeight: 400
 rounded:
   sm: "10px"
   md: "28px"
