@@ -160,9 +160,11 @@ Sizes are in `--u`, one hundredth of the width of the largest 16:9 picture the s
 
 **Main screen.** One stage stays up all evening (`StageSet`): a retro sunburst, with a warm sun standing on a polished floor, rays of the event's metal turning slowly behind it, and everything mirrored below. Words stand straight on the stage; there is no card, frame or panel around them. The light moves between four views, and each scene picks one:
 - **Title** (arrivals): the sun in the middle with the event's number standing in front of it in 3D, black enamel set into polished metal. The event's name, date and place are at the lower left, the count and check-in code at the lower right. An event with no number in its name gets the name itself, large, in the show view.
-- **Side** (polls, quiz, bingo): the sun moves to the right and the words keep to a column at the left. The sun shows the seconds left or the ball just called, in near-black, and the check-in code sits under it.
-- **Show** (raffle, draws, teams, timer, photos, a guest's welcome): the lights go down to a sunset, so a line can cross the whole stage and still be read. The photo wall runs to the screen's edges.
-- **Triumph** (a winner): the sun rises, large, behind the name or behind the draw that found it.
+- **Side** (polls, quiz, trivia questions, bingo): the sun moves to the right and the words keep to a column at the left. The sun shows the seconds left, the question's number or the ball just called, in near-black, and the check-in code sits under it.
+- **Show** (raffle, draws, the guest answering a trivia question, teams, timer, photos, a guest's welcome): the lights go down to a sunset, so a line can cross the whole stage and still be read. The photo wall runs to the screen's edges.
+- **Triumph** (a winner, a right trivia answer): the sun rises, large, behind the name or behind the draw that found it.
+
+A trivia question strikes the stage with one flash of light, once per question and never repeated, because flicker can trigger seizures. The guest's name holds still through the verdict: right, the sun rises; wrong, the rays go out one after another and the name dims. Both also say so in a word and an icon.
 
 **The Gold Sun Rule.** The sun is always warm gold, whatever the event's colour, so a red event never reads as a Rising Sun flag.
 
