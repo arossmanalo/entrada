@@ -1,0 +1,194 @@
+import { CanvasTexture, CylinderGeometry, PlaneGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, CatmullRomCurve3, Vector3 } from 'three';
+import { fillers } from '../room/cast';
+import { at, clamp01, easeInOut, easeOut, lerp, range, span } from '../room/motion';
+import type { DrawBuilder } from '../room/room';
+import { LETTERING } from '../room/surfaces';
+
+const PAPER = { width: 9.4, height: 9 };
+const LINE = 0.98;
+const FINALE = 1.5;
+const TYPE_SECONDS = 0.085;
+const DETAIL = 210;
+/** Where each line is struck, from the middle of the paper's visible part. */
+const STRIKE_Y = 0.55;
+
+interface Stroke {
+  time: number;
+  line: number;
+  column: number;
+  letter: string;
+  /** Strikes a letter out instead of writing one. */
+  out: boolean;
+}
+
+/** A typewriter tries names and strikes them out, then types the winner's, key by key. */
+export const typewriter: DrawBuilder = (room, draw) => {
+  const { surfaces } = room;
+  const { random, seconds } = draw;
+  const end = seconds - FINALE;
+  const cellFor = (name: string) => Math.min(0.62, (PAPER.width - 1.6) / Math.max(1, name.length));
+  const cell = cellFor(draw.winner);
+
+  // The winner's name gets the slow, heavy keys; the tries before it fill what is left.
+  const slow = Math.min(end * 0.42, Math.max(2.2, draw.winner.length * 0.24));
+  const tryTime = end - slow - 0.9;
+  const hopefuls = fillers(draw, Math.max(1, Math.min(7, Math.round(tryTime / 2.5))));
+  const each = tryTime / hopefuls.length;
+  const strokes: Stroke[] = [];
+  const feeds: number[] = [];
+  hopefuls.forEach((name, line) => {
+    const begin = 0.5 + line * each;
+    const typing = each * 0.46;
+    const step = Math.min(TYPE_SECONDS * 1.3, typing / name.length);
+    [...name].forEach((letter, column) => {
+      strokes.push({ time: begin + column * step + random() * step * 0.4, line, column, letter, out: false });
+    });
+    const striking = begin + each * 0.68;
+    const quick = Math.min(0.045, (each * 0.18) / name.length);
+    [...name].forEach((letter, column) => {
+      if (letter !== ' ') strokes.push({ time: striking + column * quick, line, column, letter: 'X', out: true });
+    });
+    feeds.push(begin + each * 0.92);
+  });
+  const last = hopefuls.length;
+  const winnerFrom = end - slow;
+  [...draw.winner].forEach((letter, column) => {
+    const share = draw.winner.length < 2 ? 1 : column / (draw.winner.length - 1);
+    strokes.push({ time: winnerFrom + slow * share ** 1.25, line: last, column, letter, out: false });
+  });
+  const names = [...hopefuls, draw.winner];
+  const lineY = (line: number) => PAPER.height / 2 - 0.9 - line * LINE;
+  const columnX = (line: number, column: number) => (column - (at(names, line).length - 1) / 2) * Math.min(cell, cellFor(at(names, line)));
+
+  const canvas = document.createElement('canvas');
+  canvas.width = Math.round(PAPER.width * DETAIL);
+  canvas.height = Math.round(PAPER.height * DETAIL);
+  const context = canvas.getContext('2d');
+  if (!context) throw new Error('This browser can’t paint lettering.');
+  const ink = `#${surfaces.lacquer.color.getHexString(SRGBColorSpace)}`;
+  const blank = () => {
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.fillStyle = '#fff';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.setTransform(DETAIL, 0, 0, DETAIL, canvas.width / 2, canvas.height / 2);
+  };
+  const strike = ({ line, column, letter, out }: Stroke) => {
+    const size = Math.min(cell, cellFor(at(names, line)));
+    context.save();
+    context.translate(columnX(line, column), -lineY(line));
+    // No two keys land quite alike.
+    context.rotate((((column * 7 + line * 3) % 5) - 2) * 0.008);
+    context.scale(size / 100, size / 100);
+    context.font = `400 138px ${LETTERING}, sans-serif`;
+    context.textAlign = 'center';
+    context.fillStyle = ink;
+    context.globalAlpha = out ? 0.92 : 0.96 - ((column * 13) % 7) * 0.012;
+    context.fillText(letter, 0, 48);
+    context.restore();
+  };
+  blank();
+  const picture = new CanvasTexture(canvas);
+  picture.colorSpace = SRGBColorSpace;
+  picture.anisotropy = 8;
+  const sheetSurface = surfaces.ivory.clone();
+  sheetSurface.map = picture;
+
+  const carriage = room.group();
+  const paper = room.group(carriage);
+  const sheet = room.add(new PlaneGeometry(PAPER.width, PAPER.height), sheetSurface, paper);
+  sheet.receiveShadow = true;
+  const platen = room.add(new CylinderGeometry(0.42, 0.42, PAPER.width + 1, 64), surfaces.lacquer, carriage);
+  platen.rotation.z = Math.PI / 2;
+  platen.position.set(0, STRIKE_Y - 0.95, 0.3);
+  for (const side of [-1, 1]) {
+    const knob = room.add(new CylinderGeometry(0.5, 0.5, 0.3, 48), surfaces.gold, carriage);
+    knob.rotation.z = Math.PI / 2;
+    knob.position.set(side * (PAPER.width / 2 + 0.66), STRIKE_Y - 0.95, 0.3);
+  }
+  const bail = room.add(new CylinderGeometry(0.05, 0.05, PAPER.width + 0.8, 24), surfaces.gold, carriage);
+  bail.rotation.z = Math.PI / 2;
+  bail.position.set(0, STRIKE_Y + 0.52, 0.12);
+  for (const side of [-0.32, 0.32]) {
+    const roller = room.add(new CylinderGeometry(0.12, 0.12, 0.42, 32), surfaces.lacquer, carriage);
+    roller.rotation.z = Math.PI / 2;
+    roller.position.set(side * PAPER.width, STRIKE_Y + 0.52, 0.12);
+  }
+
+  // The housing the paper comes up out of. It stays where it is while the carriage runs.
+  const housing = room.slab(
+    { width: PAPER.width + 3.4, height: 4, depth: 0.8, round: 0.24 },
+    { edge: surfaces.gold, front: surfaces.lacquer },
+  );
+  housing.position.set(0, STRIKE_Y - 1.3 - 2, 0.42);
+
+  // The machine below: a gold guide where the keys land, and a fan of type bars.
+  const guide = room.add(new TorusGeometry(0.46, 0.05, 16, 60, Math.PI), surfaces.gold);
+  guide.rotation.z = Math.PI;
+  guide.position.set(0, STRIKE_Y + 0.02, 0.24);
+  const curve = new CatmullRomCurve3([new Vector3(0, 0, 0), new Vector3(0, 0.9, 0.16), new Vector3(0, 1.75, 0.02), new Vector3(0, 2.2, -0.2)]);
+  const barBody = new TubeGeometry(curve, 40, 0.05, 12);
+  const bars = range(17).map((index) => {
+    const pivot = room.group();
+    const fan = (index - 8) / 8;
+    pivot.position.set(fan * 1.5, -1.72, 1.35 - Math.abs(fan) * 0.35);
+    const arm = room.group(pivot);
+    room.add(barBody, surfaces.gold, arm);
+    const head = room.slab({ width: 0.32, height: 0.36, depth: 0.14, round: 0.03 }, { edge: surfaces.gold, front: surfaces.gold, parent: arm });
+    head.position.set(0, 2.2, -0.24);
+    arm.rotation.z = Math.atan2(fan * 1.5, 2.2);
+    return { pivot, arm, fan };
+  });
+
+  strokes.sort((a, b) => a.time - b.time);
+  let struck = 0;
+
+  return (time) => {
+    const due = strokes.findIndex((stroke) => stroke.time > time);
+    const count = due === -1 ? strokes.length : due;
+    if (count < struck) {
+      blank();
+      struck = 0;
+    }
+    if (count > struck) {
+      strokes.slice(struck, count).forEach(strike);
+      struck = count;
+      picture.needsUpdate = true;
+    }
+
+    const line = feeds.filter((feed) => time >= feed).length;
+    const fed = Math.min(line, last);
+    const feedShare = fed === 0 ? 1 : easeInOut(span(time, at(feeds, fed - 1), at(feeds, fed - 1) + 0.28), 2);
+    const feed = fed === 0 ? 0 : fed - 1 + feedShare;
+    // The paper steps up a line at a time, keeping the line being typed at the guide.
+    paper.position.set(0, STRIKE_Y - lerp(lineY(0), lineY(0) - LINE, feed), 0);
+
+    const next = strokes[count];
+    const latest = strokes[count - 1];
+    const targetX = (stroke: Stroke | undefined) => (stroke ? -columnX(stroke.line, stroke.column) * 0.62 : 0);
+    const after = latest ? time - latest.time : 0;
+    const wait = next && latest ? next.time - latest.time : 1;
+    const slide = clamp01(after / Math.min(0.32, Math.max(0.05, wait)));
+    const shift = latest ? lerp(targetX(latest), next ? targetX(next) : 0, easeInOut(slide, 2)) : targetX(next);
+    const done = easeInOut(span(time, end + 0.1, end + 1), 2.4);
+    carriage.position.x = lerp(shift, 0, done);
+
+    bars.forEach(({ arm, pivot, fan }, index) => {
+      const mine = latest && (latest.letter.toUpperCase().charCodeAt(0) * 5 + latest.column) % bars.length === index;
+      const hit = mine ? Math.exp(-(((after - 0.015) / 0.045) ** 2)) : 0;
+      arm.rotation.x = lerp(1.05, 0.02, hit);
+      // Every bar meets the paper at the same place, wherever the letter has moved to.
+      const aim = latest ? carriage.position.x + columnX(latest.line, latest.column) : 0;
+      arm.rotation.z = Math.atan2(fan * 1.5 - aim * hit, 2.2);
+      pivot.position.y = lerp(-1.72, -4.2, done);
+    });
+    guide.position.x = latest ? lerp(0, carriage.position.x + columnX(latest.line, latest.column), 1 - done) : 0;
+    guide.position.y = STRIKE_Y + 0.02 - done * 3;
+    const jolt = latest ? Math.exp(-after * 26) * 0.018 : 0;
+    carriage.position.y = -jolt;
+    const closer = easeInOut(span(time, winnerFrom, end + 0.8), 2);
+    const reach = Math.max(0.55, (draw.winner.length * cell) / (PAPER.width - 1));
+    room.camera.position.set(0, lerp(1.35, 0.85, closer), lerp(9.6, lerp(6.4, 9, reach), closer));
+    room.camera.lookAt(0, lerp(0.82, STRIKE_Y + 0.1, closer), 0);
+    room.dim(lerp(1, 1.06, easeOut(done)));
+  };
+};

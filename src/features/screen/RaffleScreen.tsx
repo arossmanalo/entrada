@@ -10,6 +10,7 @@ import { useWallPing } from '../../hooks/useWallPing';
 import { ANIMATION_IDS, isAnimationId } from '../../lib/raffle/animationChoice';
 import { eligibleGuestIds, prizeRemaining } from '../../lib/raffle/eligibility';
 import { pendingReveals, seededDecoys } from '../../lib/raffle/screenReveal';
+import { loadDraws } from '../raffle/animations/DrawStage';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
 import { FitText } from '../stage/FitText';
@@ -66,6 +67,13 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
     const timer = setInterval(() => void reload(), RESYNC_MS);
     return () => clearInterval(timer);
   }, [reload]);
+
+  // Fetched ahead of time, so a weak connection can't hold up the first draw.
+  useEffect(() => {
+    loadDraws().catch((error: unknown) => {
+      console.error('The 3D draws did not load; plain ones will play instead.', error);
+    });
+  }, []);
 
   const checkedInNames = useMemo(
     () => (data.data?.guests ?? []).filter((guest) => guest.checkedInAt !== null).map((guest) => guest.fullName),
@@ -138,7 +146,8 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
           animation={isAnimationId(revealing.animation) ? revealing.animation : ANIMATION_IDS[0]}
           winner={revealing.guestName}
           names={seededDecoys(checkedInNames, revealing.guestName, revealing.id, DECOYS)}
-          announce={{ eyebrow: 'Now drawing', title: prize.name }}
+          seconds={prize.drawSeconds}
+          announce={prize.name}
           onDone={() => finishReveal(revealing.id)}
         />
       </main>,

@@ -3,7 +3,7 @@ import '@fontsource/righteous/400.css';
 import { EventThemeScope } from '../../components/EventThemeScope';
 import type { EventTheme } from '../../lib/theme/eventTheme';
 import { metalFor, metalShade } from '../../lib/theme/metal';
-import { StageLightContext, type StageLight } from './stageLight';
+import { StageLightContext, StageMetalContext, type StageLight } from './stageLight';
 import { Sunburst } from './Sunburst';
 import { POSES, sunOnScreen, type StageView } from './sunburst/views';
 import './StageSet.css';
@@ -75,9 +75,11 @@ export function StageSet({ theme, view = 'show', digits = null, className, child
           flares={flares}
           onPainting={setPainting}
         />
-        <StageLightContext.Provider value={light}>
-          <div className="set__content">{children}</div>
-        </StageLightContext.Provider>
+        <StageMetalContext.Provider value={metal}>
+          <StageLightContext.Provider value={light}>
+            <div className="set__content">{children}</div>
+          </StageLightContext.Provider>
+        </StageMetalContext.Provider>
       </div>
     </EventThemeScope>
   );

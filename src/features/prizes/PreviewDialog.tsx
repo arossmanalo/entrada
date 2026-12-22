@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { ANIMATION_IDS, type AnimationId } from '../../lib/raffle/animationChoice';
+import { DRAW_SECONDS } from '../../lib/raffle/drawLength';
 import type { EventTheme } from '../../lib/theme/eventTheme';
 import { Select } from '../../components/Select';
 import { ANIMATIONS } from '../raffle/animations/registry';
-import { shuffle } from '../raffle/animations/shared';
+import { shuffled } from '../raffle/animations/room/motion';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
 import { StageSet } from '../stage/StageSet';
+import { DrawLengthField } from './DrawLengthField';
 import './PreviewDialog.css';
 
 interface Props {
@@ -21,9 +23,11 @@ interface Props {
 export function PreviewDialog({ theme, names, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
   const [animation, setAnimation] = useState<AnimationId>(ANIMATION_IDS[0]);
-  const [run, setRun] = useState(0);
+  const [seconds, setSeconds] = useState<number>(DRAW_SECONDS.usual);
+  // The length belongs to a run, so moving the slider leaves the draw on stage alone.
+  const [run, setRun] = useState({ id: 0, seconds });
   const [finished, setFinished] = useState(false);
-  const [pick, setPick] = useState(() => shuffle(names));
+  const [pick, setPick] = useState(() => shuffled(names, Math.random));
 
   useEffect(() => {
     ref.current?.showModal();
@@ -31,9 +35,9 @@ export function PreviewDialog({ theme, names, onClose }: Props) {
 
   function replay(next: AnimationId) {
     setAnimation(next);
-    setPick(shuffle(names));
+    setPick(shuffled(names, Math.random));
     setFinished(false);
-    setRun((count) => count + 1);
+    setRun(({ id }) => ({ id: id + 1, seconds }));
   }
 
   const winner = pick[0] ?? 'Sample Guest';
@@ -51,6 +55,7 @@ export function PreviewDialog({ theme, names, onClose }: Props) {
             options={ANIMATION_IDS.map((id) => ({ value: id, label: ANIMATIONS[id].name }))}
           />
         </label>
+        <DrawLengthField seconds={seconds} onChange={setSeconds} />
         <button className="btn" type="button" onClick={() => replay(animation)}>
           <RotateCcw size={16} aria-hidden="true" />
           Play again
@@ -66,11 +71,12 @@ export function PreviewDialog({ theme, names, onClose }: Props) {
             <WinnerCard name={winner} groupLabel={null} prizeName="Practice draw" status="won" celebrate />
           ) : (
             <RevealPlayer
-              key={run}
+              key={run.id}
               animation={animation}
               winner={winner}
               names={pick.slice(1, 31)}
-              announce={{ eyebrow: 'Now drawing', title: 'Practice draw' }}
+              seconds={run.seconds}
+              announce="Practice draw"
               onDone={() => setFinished(true)}
             />
           )}

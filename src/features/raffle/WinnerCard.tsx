@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { FitText } from '../stage/FitText';
 import { useStageLight, useStageMood } from '../stage/stageLight';
-import { themeColor } from './animations/shared';
 import './WinnerCard.css';
 
 interface Props {
@@ -12,6 +11,11 @@ interface Props {
   status: 'won' | 'claimed' | 'forfeited';
   /** Plays the entrance and confetti once per winner; marking the prize claimed must not repeat them. */
   celebrate: boolean;
+}
+
+/** Reads a theme colour (an `--ev-*` variable), which confetti can't look up for itself. */
+function themeColor(element: Element, name: string, fallback: string): string {
+  return getComputedStyle(element).getPropertyValue(name).trim() || fallback;
 }
 
 /** How long confetti keeps drifting down after the opening bursts. */

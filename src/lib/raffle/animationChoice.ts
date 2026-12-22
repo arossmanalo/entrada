@@ -8,6 +8,15 @@ export const ANIMATION_IDS = [
   'lotto-balls',
   'typewriter',
   'scratch-card',
+  'marble-drop',
+  'glass-wall',
+  'orbit',
+  'star-lock',
+  'record-crate',
+  'claw-machine',
+  'shrinking-ring',
+  'frequency-lock',
+  'sealed-envelope',
 ] as const;
 
 export type AnimationId = (typeof ANIMATION_IDS)[number];
