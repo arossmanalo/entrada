@@ -180,12 +180,12 @@
   height: calc(18 * var(--u));
 }
 
-/* The rest of the arrivals make room for the guest, all but the check-in code. */
+/* The rest of the arrivals make room for the guests, all but the check-in code. */
 .set--script .title-card > * {
   transition: opacity 400ms var(--ease-out);
 }
 
-.set--script:has(.spotlight:not([data-leaving])) .title-card > :not(.title-card__corner) {
+.set--script:has(.spotlight:not([data-leaving='stage'])) .title-card > :not(.title-card__corner) {
   opacity: 0;
 }
 

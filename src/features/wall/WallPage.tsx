@@ -29,8 +29,8 @@ import { WallExtraView } from './WallExtras';
 import { wallSceneKey, wallView } from './wallScene';
 import './WallPage.css';
 
-/** Only the newest is greeted; the rest cover a burst of arrivals between resyncs. */
-const SHOWN = 10;
+/** Everyone new is greeted, so this covers the biggest burst between two refetches (50 at most). */
+const LISTED = 50;
 /** More answers than this are set closer together so they all fit beside the sun. */
 const ROOMY_MAX = 4;
 /** An answer longer than this needs smaller type to keep to its row. */
@@ -264,7 +264,7 @@ export function WallView({
   const load = useCallback(async () => {
     const [event, arrivals, wall] = await Promise.all([
       getPublicEvent(slug),
-      getRecentArrivals(slug, SHOWN),
+      getRecentArrivals(slug, LISTED),
       getWallState(slug),
     ]);
     return { event, arrivals, wall };
@@ -298,7 +298,6 @@ export function WallView({
   // Opened without the host's link, the wall has no code, so it points to the printed sign.
   const canShowQr = canSelfCheckIn && (!event.checkinLocked || checkInCode !== null);
   const qrUrl = canShowQr ? checkInUrl(window.location.origin, event.slug, checkInCode) : null;
-  const newest = data.data.arrivals[0] ?? null;
   const wall = data.data.wall;
   const raffleOnScreen = wall.mode === 'raffle' && raffle !== undefined;
   const number = eventNumber(event.name);
@@ -323,10 +322,7 @@ export function WallView({
                   line={event.theme.line}
                   qrUrl={qrUrl}
                 />
-                <ArrivalSpotlight
-                  newestKey={newest ? `${newest.checkedInAt}-${newest.firstName}` : null}
-                  firstName={newest?.firstName ?? ''}
-                />
+                <ArrivalSpotlight arrivals={data.data.arrivals} />
               </>
             ) : null}
             {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={hubUrl} /> : null}
