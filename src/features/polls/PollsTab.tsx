@@ -175,7 +175,7 @@ export function PollsTab({ kind }: { kind: PollKind }) {
         </div>
       ) : null}
 
-      <ol className="poll-list">
+      <ol className="panel-list">
         {polls.map((poll) => {
           const pollVotes = votes.filter((vote) => vote.pollId === poll.id);
           const { tallies, total } = tallyVotes(
@@ -190,7 +190,7 @@ export function PollsTab({ kind }: { kind: PollKind }) {
                   <h3>{poll.question}</h3>
                   <p className="poll__meta">
                     <span className={`tag${poll.status === 'open' ? ' tag--ok' : ''}`}>{STATUS_TEXT[poll.status]}</span>
-                    {onWall ? <span className="tag tag--warn">On the main screen</span> : null}
+                    {onWall ? <span className="tag tag--ok">On the main screen</span> : null}
                     {poll.revealedAt ? <span className="tag tag--ok">Winner revealed</span> : null}
                     <span className="serial">
                       {total} {total === 1 ? 'vote' : 'votes'}

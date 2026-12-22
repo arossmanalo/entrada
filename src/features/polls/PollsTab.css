@@ -37,18 +37,9 @@
   cursor: default;
 }
 
-.poll-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--line);
-}
-
 .poll {
   display: grid;
-  gap: var(--s3);
-  padding: var(--s4) 0;
-  border-bottom: 1px solid var(--line);
+  gap: var(--s4);
 }
 
 .poll__top {

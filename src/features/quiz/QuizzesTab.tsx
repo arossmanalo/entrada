@@ -261,7 +261,7 @@ export function QuizzesTab() {
         </div>
       ) : null}
 
-      <ul className="quiz-list">
+      <ul className="panel-list">
         {quizzes.map((quiz) => {
           const onWall = wall.mode === 'quiz' && wall.quizId === quiz.id;
           return (
@@ -270,7 +270,7 @@ export function QuizzesTab() {
                 <h3>{quiz.title}</h3>
                 <p className="quiz-row__meta">
                   <span className={`tag${quiz.status === 'live' ? ' tag--ok' : ''}`}>{STATUS_TEXT[quiz.status]}</span>
-                  {onWall ? <span className="tag tag--warn">On the main screen</span> : null}
+                  {onWall ? <span className="tag tag--ok">On the main screen</span> : null}
                   <span>
                     {quiz.questions.length} {quiz.questions.length === 1 ? 'question' : 'questions'}
                   </span>

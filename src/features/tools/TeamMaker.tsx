@@ -134,7 +134,7 @@ export function TeamMaker({ eventId, timezone, checkedIn, splits, wallSplitId, o
       ) : null}
 
       {splits.length > 0 ? (
-        <ul className="tools__list">
+        <ul className="panel-list">
           {splits.map((split) => (
             <li key={split.id} className="tools__item">
               <div>
@@ -143,7 +143,7 @@ export function TeamMaker({ eventId, timezone, checkedIn, splits, wallSplitId, o
                   {' '}
                   · {split.teamCount} teams · {split.members.length} people · {formatClock(split.createdAt, timezone)}
                 </span>
-                {wallSplitId === split.id ? <span className="tag tag--warn">On the main screen</span> : null}
+                {wallSplitId === split.id ? <span className="tag tag--ok">On the main screen</span> : null}
                 <details className="tools__details">
                   <summary>See teams</summary>
                   <ol>

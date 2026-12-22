@@ -305,6 +305,21 @@ input[type='checkbox']:checked:disabled {
   font-variant-numeric: tabular-nums;
 }
 
+/* A list of things the host runs (prizes, polls, quizzes, games), each on its own panel. */
+.panel-list {
+  display: grid;
+  gap: var(--s2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.panel-list > li {
+  padding: var(--s5);
+  border-radius: var(--r-md);
+  background: var(--paper-0);
+}
+
 .tag {
   display: inline-block;
   padding: 2px var(--s2);

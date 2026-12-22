@@ -161,7 +161,7 @@ export function PrizesTab() {
         </div>
       ) : null}
 
-      <ol className="prize-list stagger">
+      <ol className="panel-list stagger">
         {prizes.map((prize, index) => {
           const winners = draws.filter((draw) => draw.prizeId === prize.id);
           const left = prizeRemaining(prize.quantity, prize.id, draws);
@@ -210,40 +210,42 @@ export function PrizesTab() {
                       Show on screen
                     </button>
                   ) : null}
-                  <button
-                    className="btn btn--small btn--quiet"
-                    type="button"
-                    aria-label={`Move ${prize.name} up`}
-                    disabled={index === 0 || busy}
-                    onClick={() => move(index, -1)}
-                  >
-                    <ArrowUp size={16} aria-hidden="true" />
-                  </button>
-                  <button
-                    className="btn btn--small btn--quiet"
-                    type="button"
-                    aria-label={`Move ${prize.name} down`}
-                    disabled={index === prizes.length - 1 || busy}
-                    onClick={() => move(index, 1)}
-                  >
-                    <ArrowDown size={16} aria-hidden="true" />
-                  </button>
-                  <button
-                    className="btn btn--small btn--quiet"
-                    type="button"
-                    aria-label={`Edit ${prize.name}`}
-                    onClick={() => setDialog({ kind: 'edit', prize })}
-                  >
-                    <Pencil size={16} aria-hidden="true" />
-                  </button>
-                  <button
-                    className="btn btn--small btn--quiet"
-                    type="button"
-                    aria-label={`Delete ${prize.name}`}
-                    onClick={() => setDialog({ kind: 'delete', prize })}
-                  >
-                    <Trash2 size={16} aria-hidden="true" />
-                  </button>
+                  <span className="prize__tools">
+                    <button
+                      className="btn btn--small btn--quiet"
+                      type="button"
+                      aria-label={`Move ${prize.name} up`}
+                      disabled={index === 0 || busy}
+                      onClick={() => move(index, -1)}
+                    >
+                      <ArrowUp size={16} aria-hidden="true" />
+                    </button>
+                    <button
+                      className="btn btn--small btn--quiet"
+                      type="button"
+                      aria-label={`Move ${prize.name} down`}
+                      disabled={index === prizes.length - 1 || busy}
+                      onClick={() => move(index, 1)}
+                    >
+                      <ArrowDown size={16} aria-hidden="true" />
+                    </button>
+                    <button
+                      className="btn btn--small btn--quiet"
+                      type="button"
+                      aria-label={`Edit ${prize.name}`}
+                      onClick={() => setDialog({ kind: 'edit', prize })}
+                    >
+                      <Pencil size={16} aria-hidden="true" />
+                    </button>
+                    <button
+                      className="btn btn--small btn--quiet"
+                      type="button"
+                      aria-label={`Delete ${prize.name}`}
+                      onClick={() => setDialog({ kind: 'delete', prize })}
+                    >
+                      <Trash2 size={16} aria-hidden="true" />
+                    </button>
+                  </span>
                 </div>
               </div>
               {winners.length > 0 ? (

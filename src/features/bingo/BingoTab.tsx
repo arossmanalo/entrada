@@ -199,7 +199,7 @@ export function BingoTab() {
           <p>Add a game, then start it when the room is ready.</p>
         </div>
       ) : (
-        <ul className="bingo__list">
+        <ul className="panel-list">
           {games.map((game) => (
             <li key={game.id} className="bingo__row">
               <div>

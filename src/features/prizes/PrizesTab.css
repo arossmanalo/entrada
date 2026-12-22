@@ -17,21 +17,9 @@
   gap: var(--s2);
 }
 
-/* Each prize is its own white panel, its name large and its draw button in reach. */
-.prize-list {
-  display: grid;
-  gap: var(--s2);
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
 .prize {
   display: grid;
   gap: var(--s4);
-  padding: var(--s5);
-  border-radius: var(--r-md);
-  background: var(--paper-0);
 }
 
 .prize__main {
@@ -83,6 +71,10 @@
   gap: var(--s1);
 }
 
+.prize__tools {
+  display: flex;
+}
+
 .prize__on-screen {
   margin-left: var(--s2);
   vertical-align: middle;
@@ -92,6 +84,10 @@
 .table.prize__winners {
   margin-left: calc(32px + var(--s4));
   width: auto;
+}
+
+.prize__winners tr:last-child td {
+  border-bottom: 0;
 }
 
 .prize__winner--forfeited {
@@ -109,21 +105,42 @@
     grid-template-columns: auto 1fr;
   }
 
-  /* Mark claimed and No-show stack under each other rather than push past the edge. */
-  .prize__winner-actions {
-    white-space: normal;
-  }
-
-  .prize__winner-actions .btn {
-    margin: 2px 0;
-  }
-
   .prize__buttons {
     grid-column: 1 / -1;
+    justify-content: flex-start;
   }
 
+  /* Each winner becomes a block: the name on its own line, then the status and what to do. */
   .table.prize__winners {
+    display: block;
     margin-left: 0;
+  }
+
+  .prize__winners tbody {
+    display: block;
+  }
+
+  .prize__winners tr {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s1) var(--s2);
+    padding: var(--s3) 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .prize__winners tr:last-child {
+    padding-bottom: 0;
+  }
+
+  .table.prize__winners td {
+    padding: 0;
+    border: 0;
+  }
+
+  .prize__winners td:first-child {
+    flex-basis: 100%;
   }
 }
 

@@ -85,21 +85,12 @@
   gap: var(--s3);
 }
 
-.tools__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  border-top: 1px solid var(--line);
-}
-
 .tools__item {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--s3);
-  padding: var(--s3) 0;
-  border-bottom: 1px solid var(--line);
 }
 
 .tools__details {
