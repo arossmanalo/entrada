@@ -61,6 +61,17 @@ describe('coast', () => {
     }
   });
 
+  it('nearly stops now and then in a long run, but not in a short one', () => {
+    const speeds = (length: number) => {
+      const { atSpeed, share } = coast(length, 8, 3);
+      const seconds = Array.from({ length: length - 10 }, (_, index) => index + 1);
+      return seconds.map((time) => atSpeed * (share(time + 0.5) - share(time - 0.5)));
+    };
+    expect(Math.min(...speeds(60))).toBeLessThan(0.3);
+    expect(Math.max(...speeds(60))).toBeGreaterThan(0.95);
+    expect(Math.min(...speeds(16))).toBeGreaterThan(0.6);
+  });
+
   it('slows down over the same last stretch however long the run is', () => {
     const wayLeft = (length: number) => {
       const { atSpeed, share } = coast(length, 8, 3);

@@ -39,19 +39,33 @@ export function overshoot(share: number, amount = 1.4): number {
 }
 
 const GETTING_GOING = 0.7;
+/** About how often a long run nearly stops, in seconds, and how much of its speed it loses. */
+const LULL_EVERY = 12;
+const LULL = 0.88;
 
 export interface Coast {
-  /** How long the same distance would take at full speed: longer runs go further, not slower. */
+  /** How long the same distance would take at full speed. */
   atSpeed: number;
   /** The share of the way covered after this many seconds, 0 to 1. */
   share: (time: number) => number;
 }
 
-/** Gets going, runs at one speed, then slows to a crawl and stops over the last `slowing` seconds. */
+/**
+ * Gets going, runs at full speed, then slows to a crawl and stops over the last `slowing`
+ * seconds. A long run nearly stops and picks up again on the way, so the room keeps guessing.
+ */
 export function coast(length: number, slowing: number, power: number): Coast {
   const cruise = length - slowing;
+  const lulls = Math.floor(cruise / LULL_EVERY);
+  // The distance lost to lulls by `time`: the speed dips by a squared cosine wave, added up.
+  const lost = (time: number) => {
+    if (lulls === 0) return 0;
+    const turn = (2 * Math.PI * lulls) / cruise;
+    const wave = Math.sin(2 * turn * time) / 16 - Math.sin(turn * time) / 2;
+    return LULL * ((3 / 8) * time + wave / turn);
+  };
   const run = (time: number) =>
-    time < GETTING_GOING ? time ** 2 / (2 * GETTING_GOING) : time - GETTING_GOING / 2;
+    (time < GETTING_GOING ? time ** 2 / (2 * GETTING_GOING) : time - GETTING_GOING / 2) - lost(time);
   const atSpeed = run(cruise) + slowing / power;
   return {
     atSpeed,

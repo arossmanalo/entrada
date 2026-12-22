@@ -158,7 +158,8 @@ export const recordCrate: DrawBuilder = (room, draw) => {
         hinge.rotation.x = lerp(hinge.rotation.x, 0, rise);
       }
     });
-    const slide = easeOut(span(time, end + 0.95, end + 1.75), 3);
+    // Not before the sleeve has settled, or the record shows in front of the name.
+    const slide = easeOut(span(time, end + 1.15, end + 1.85), 3);
     record.visible = slide > 0;
     record.scale.setScalar(SCALE);
     record.position.set(lerp(-0.9, 1.05, slide), (0.15 + SLEEVE / 2) * SCALE, 0.4 + 1.6 * SCALE);
