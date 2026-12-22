@@ -22,6 +22,12 @@
   flex: 0 0 9rem;
 }
 
+/* Centred on the field beside it. */
+.seating__filters .check {
+  align-items: center;
+  min-height: 44px;
+}
+
 .seating__tables {
   display: grid;
   gap: var(--s2);
@@ -60,5 +66,14 @@
 @media (max-width: 640px) {
   .seating__table {
     grid-template-columns: 1fr 6rem;
+    padding-bottom: var(--s2);
+  }
+
+  .seating__count {
+    padding-left: var(--s4);
+  }
+
+  .seating__row-actions {
+    justify-self: end;
   }
 }

@@ -214,7 +214,7 @@ input[type='checkbox']:checked:disabled {
 }
 
 .check input {
-  margin: 2px 0 0;
+  margin: 1px 0 0;
 }
 
 /* Numbers are typed, or stepped with the arrow keys; the browser's tiny spinners go. */

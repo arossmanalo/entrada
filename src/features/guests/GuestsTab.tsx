@@ -125,10 +125,12 @@ export function GuestsTab() {
   return (
     <div className="guests">
       <div className="guests__summary">
-        <p>
-          <strong className="serial">{all.length}</strong> guests ·{' '}
-          <strong className="serial">{checkedIn}</strong> checked in
-        </p>
+        {guests.data ? (
+          <p>
+            <strong className="serial">{all.length}</strong> guests ·{' '}
+            <strong className="serial">{checkedIn}</strong> checked in
+          </p>
+        ) : null}
         <div className="guests__actions">
           <button className="btn btn--primary" type="button" onClick={() => setDialog({ kind: 'add' })}>
             <UserPlus size={18} aria-hidden="true" />

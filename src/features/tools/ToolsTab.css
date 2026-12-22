@@ -24,6 +24,12 @@
   flex: 0 0 6.5rem;
 }
 
+/* Centred on the field beside it. */
+.tools__row .check {
+  align-items: center;
+  min-height: 44px;
+}
+
 .tools__actions {
   display: flex;
   flex-wrap: wrap;

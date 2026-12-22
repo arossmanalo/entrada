@@ -1,5 +1,6 @@
 .arrivals-chart {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--s3);
   margin: 0;
 }
@@ -11,13 +12,11 @@
 
 .arrivals-chart__plot {
   position: relative;
-  overflow-x: auto;
 }
 
 .arrivals-chart svg {
   display: block;
   width: 100%;
-  min-width: 320px;
   height: auto;
 }
 

@@ -11,6 +11,10 @@
   gap: var(--s5);
 }
 
+.qna__controls .choice-cards {
+  flex: 1 1 28rem;
+}
+
 .qna__wall {
   display: grid;
   justify-items: start;

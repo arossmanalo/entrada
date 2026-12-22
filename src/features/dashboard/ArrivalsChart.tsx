@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { countTicks, type Bucket } from '../../lib/stats';
 import { formatClock } from '../../lib/time';
 import './ArrivalsChart.css';
@@ -15,19 +15,35 @@ const GAP = 2;
 /** Room for the count labels on the left, and so the last time label isn't cut off. */
 const LEFT = 32;
 const RIGHT = 8;
+/** The narrowest room a time label needs under the bars. */
+const LABEL_ROOM = 80;
 /** Headroom so the top count label isn't cut off. */
 const TOP = 12;
 
 /** Check-ins per time window: one series, one colour, hover a bar for its count. */
 export function ArrivalsChart({ buckets, minutes, timeZone }: Props) {
   const [hover, setHover] = useState<number | null>(null);
+  const plotRef = useRef<HTMLDivElement>(null);
+  const [room, setRoom] = useState(720);
+
+  // Drawn at the size it's shown, so the labels stay readable on a phone instead of shrinking.
+  useLayoutEffect(() => {
+    const plot = plotRef.current;
+    if (!plot) return;
+    const fit = () => setRoom(plot.clientWidth);
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(plot);
+    return () => observer.disconnect();
+  }, []);
+
   const max = Math.max(1, ...buckets.map((bucket) => bucket.count));
   const { top, ticks } = countTicks(max);
-  const width = Math.max(320, buckets.length * 24);
+  const width = Math.max(240, room - LEFT - RIGHT);
   const fullWidth = LEFT + width + RIGHT;
   const barWidth = width / buckets.length;
   const yOf = (count: number) => HEIGHT - (count / top) * (HEIGHT - TOP);
-  const labelEvery = Math.ceil(buckets.length / 8);
+  const labelEvery = Math.ceil(buckets.length / Math.max(1, Math.floor(width / LABEL_ROOM)));
   const label = (bucket: Bucket) => formatClock(new Date(bucket.start).toISOString(), timeZone);
   const hovered = hover === null ? null : buckets[hover];
 
@@ -36,7 +52,7 @@ export function ArrivalsChart({ buckets, minutes, timeZone }: Props) {
       <figcaption className="arrivals-chart__caption">
         Guests checking in per {minutes} minutes · busiest {max}
       </figcaption>
-      <div className="arrivals-chart__plot">
+      <div ref={plotRef} className="arrivals-chart__plot">
         <svg
           viewBox={`0 0 ${fullWidth} ${HEIGHT + AXIS}`}
           role="img"

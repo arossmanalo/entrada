@@ -10,6 +10,13 @@ export function useActiveInView(rowRef: RefObject<HTMLElement | null>, selector:
     const row = rowRef.current;
     const active = row?.querySelector(selector);
     if (!row || !(active instanceof HTMLElement)) return;
-    row.scrollLeft = active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
+    const centre = () => {
+      row.scrollLeft = active.offsetLeft - (row.clientWidth - active.offsetWidth) / 2;
+    };
+    centre();
+    // The option grows when the font arrives, which can push it back over the edge.
+    const observer = new ResizeObserver(centre);
+    observer.observe(active);
+    return () => observer.disconnect();
   }, [rowRef, selector, activeKey]);
 }
