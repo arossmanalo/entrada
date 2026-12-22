@@ -1,0 +1,40 @@
+/* Trivia shares the quiz's panels and dialog; only the turn and its verdict are its own. */
+.trivia-host__line {
+  max-width: 65ch;
+  color: var(--ink-2);
+}
+
+.trivia-host__name {
+  display: block;
+  color: var(--ink);
+  font-size: var(--t-xl);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.trivia-host__answer {
+  display: grid;
+  gap: var(--s1);
+  font-size: var(--t-lg);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.trivia-host__answer .host__key {
+  margin-left: 0;
+  font-weight: 400;
+}
+
+/* Tapped in a hurry, from a phone in one hand: two halves that are hard to mix up. */
+.trivia-host__verdict {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s2);
+  max-width: 32rem;
+}
+
+.trivia-host__verdict .btn {
+  min-height: 72px;
+  padding-inline: var(--s2);
+  font-size: var(--t-lg);
+}

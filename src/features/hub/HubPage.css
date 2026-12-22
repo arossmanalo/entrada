@@ -411,3 +411,69 @@
   font-size: var(--t-xs);
   color: var(--ev-on-surface-muted);
 }
+
+/* A race: the button and the choices stay in the same place near the top, never below the fold. */
+.hub-story__now > .hub-trivia {
+  min-height: 0;
+  align-content: start;
+}
+
+/* The one thing on the page while a trivia question is open: hard to miss without looking. */
+.hub-trivia__button {
+  width: 100%;
+  min-height: 11rem;
+  border: 0;
+  border-radius: var(--r-md);
+  background: var(--ev-primary);
+  color: var(--ev-on-primary);
+  font: inherit;
+  font-size: clamp(2.25rem, 11vw, 3rem);
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  /* No double-tap zoom, and no wait for one, when every moment counts. */
+  touch-action: manipulation;
+  transition: transform 120ms var(--ease-out);
+}
+
+.hub-trivia__button:active {
+  transform: scale(0.97);
+}
+
+.hub-trivia__button:focus-visible {
+  outline: 3px solid var(--ev-text);
+  outline-offset: 3px;
+}
+
+.hub-trivia__button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+.hub-trivia__outcome {
+  display: grid;
+  gap: var(--s1);
+}
+
+.hub-trivia__headline {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.hub-trivia__headline svg {
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  stroke-width: 3;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hub-trivia__button {
+    transition: none;
+  }
+}

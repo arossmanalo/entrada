@@ -23,6 +23,7 @@ export function ScreenTally({ eventId, slug, data }: { eventId: string; slug: st
   const awards = data.polls.length - polls;
   const ready = [
     { label: plural(data.quizzes.length, 'quiz', 'quizzes'), count: data.quizzes.length },
+    { label: plural(data.trivias.length, 'trivia', 'trivias'), count: data.trivias.length },
     { label: plural(polls, 'poll', 'polls'), count: polls },
     { label: plural(awards, 'award', 'awards'), count: awards },
     { label: plural(data.prizes.length, 'raffle prize', 'raffle prizes'), count: data.prizes.length },

@@ -4,8 +4,9 @@ import { Check } from 'lucide-react';
 import { errorMessage } from '../../api/errors';
 import { getHubBingo, getHubExtras } from '../../api/extras';
 import { castVote, getHubQuiz, getHubState, getWallState, type HubPoll } from '../../api/hub';
+import { getHubTrivia } from '../../api/trivia';
 import { useResource } from '../../hooks/useResource';
-import { useWallPing } from '../../hooks/useWallPing';
+import { QUICK_GAP_MS, useWallPing } from '../../hooks/useWallPing';
 import { PublicMessage, PublicShell } from '../checkin/PublicShell';
 import { forgetTicket, rememberedTicket } from '../checkin/rememberedTicket';
 import { usePublicEvent } from '../checkin/usePublicEvent';
@@ -14,12 +15,15 @@ import { BingoCard } from './BingoCard';
 import { CertificateDownload, PhotoShare, SeatAndTeam, SurveyForm } from './ExtrasSections';
 import { QnaSection } from './QnaSection';
 import { QuizCard } from './QuizCard';
+import { TriviaCard } from './TriviaCard';
 import './HubPage.css';
 
 const PINGS = ['poll', 'wall_mode', 'qna', 'quiz', 'bingo', 'teams', 'photos', 'pick', 'timer'];
+/** Pressing first is a race, so the button can't wait for other pings to gather. */
+const TRIVIA_PINGS = ['trivia'];
 /** Pings are the fast path; this covers missed messages. */
 const RESYNC_MS = 30_000;
-/** A timed quiz question can't wait 30 seconds for a missed ping. */
+/** A timed quiz question or an open trivia button can't wait 30 seconds for a missed ping. */
 const QUIZ_RESYNC_MS = 8_000;
 
 function PollCard({ poll, slug, token, onVoted }: { poll: HubPoll; slug: string; token: string; onVoted: () => void }) {
@@ -104,6 +108,10 @@ export function HubPage() {
   const reloadQuiz = quiz.reload;
   const quizLive = quiz.data?.kind === 'live';
 
+  const loadTrivia = useCallback(async () => (token ? getHubTrivia(slug, token) : null), [slug, token]);
+  const trivia = useResource(loadTrivia);
+  const reloadTrivia = trivia.reload;
+
   const loadExtras = useCallback(async () => (token ? getHubExtras(slug, token) : null), [slug, token]);
   const extras = useResource(loadExtras);
   const reloadExtras = extras.reload;
@@ -115,6 +123,7 @@ export function HubPage() {
   const loadScreen = useCallback(() => getWallState(slug), [slug]);
   const screen = useResource(loadScreen);
   const reloadScreen = screen.reload;
+  const triviaOnScreen = screen.data?.mode === 'trivia';
 
   useWallPing(slug, PINGS, (kinds) => {
     if (kinds.has('quiz')) void reloadQuiz();
@@ -123,6 +132,7 @@ export function HubPage() {
     if (kinds.has('poll') || kinds.has('wall_mode') || kinds.has('qna')) void reload();
     if (kinds.has('wall_mode') || kinds.has('poll') || kinds.has('pick') || kinds.has('timer')) void reloadScreen();
   });
+  useWallPing(slug, TRIVIA_PINGS, () => void reloadTrivia(), QUICK_GAP_MS);
   useEffect(() => {
     const timer = setInterval(() => {
       void reload();
@@ -142,19 +152,27 @@ export function HubPage() {
     const timer = setInterval(() => void reloadQuiz(), QUIZ_RESYNC_MS);
     return () => clearInterval(timer);
   }, [quizLive, reloadQuiz]);
+  // From the moment the screen turns to it, so a phone that missed the start still gets the button.
+  useEffect(() => {
+    if (!triviaOnScreen) return;
+    void reloadTrivia();
+    const timer = setInterval(() => void reloadTrivia(), QUIZ_RESYNC_MS);
+    return () => clearInterval(timer);
+  }, [triviaOnScreen, reloadTrivia]);
   // A phone that was locked missed every ping; catch up as soon as it's looked at again.
   useEffect(() => {
     const onVisible = () => {
       if (document.visibilityState !== 'visible') return;
       void reload();
       void reloadQuiz();
+      void reloadTrivia();
       void reloadExtras();
       void reloadBingo();
       void reloadScreen();
     };
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
-  }, [reload, reloadQuiz, reloadExtras, reloadBingo, reloadScreen]);
+  }, [reload, reloadQuiz, reloadTrivia, reloadExtras, reloadBingo, reloadScreen]);
 
   if (event.data === null) {
     if (event.status === 'loading') return <PublicMessage title="Loading…" />;
@@ -257,6 +275,12 @@ export function HubPage() {
           ) : (
             watch('The quiz is on the main screen', 'Look up for the questions.')
           );
+        case 'trivia':
+          return trivia.data ? (
+            <TriviaCard trivia={trivia.data} slug={slug} token={token} onChanged={reloadTrivia} />
+          ) : (
+            watch('Trivia is on the main screen', 'Look up for the questions.')
+          );
         case 'extra':
           if (wall.extra.mode === 'bingo' && bingo.data) {
             return <BingoCard bingo={bingo.data} slug={slug} token={token} onClaimed={() => void reloadBingo()} />;
@@ -281,9 +305,10 @@ export function HubPage() {
       <div className="hub-story">
         {/* The welcome card already greets the guest by name. */}
         {wall.mode !== 'welcome' ? <p className="hub__greeting">You’re checked in, {state.firstName}.</p> : null}
-        {/* Follows the main screen: each new activity eases in rather than swapping in place. */}
+        {/* Follows the main screen: each new activity eases in rather than swapping in place.
+            Trivia moves on by itself, so a phone mid-answer isn't started over. */}
         {scene ? (
-          <div key={wallSceneKey(wall)} className="hub-story__now scene-enter">
+          <div key={wall.mode === 'trivia' ? 'trivia' : wallSceneKey(wall)} className="hub-story__now scene-enter">
             {scene}
           </div>
         ) : null}

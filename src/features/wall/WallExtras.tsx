@@ -8,6 +8,7 @@ import { useWallPing } from '../../hooks/useWallPing';
 import { scatter } from '../../lib/stableOrder';
 import { Countdown } from '../../components/Countdown';
 import { bingoLabel, BINGO_LETTERS } from '../../lib/bingo';
+import { shortUrl } from '../../lib/shortUrl';
 import { teamNameSize } from '../../lib/teamNameSize';
 import { formatDuration } from '../../lib/time';
 import { resolveAnimation, SHUFFLE } from '../../lib/raffle/animationChoice';
@@ -51,7 +52,7 @@ function BingoWall({ extra, hubUrl }: { extra: Extract<WallExtra, { mode: 'bingo
         <span className={extra.winners.length > 0 ? 'wall__bingo-winners' : undefined}>
           {extra.winners.length > 0
             ? `Bingo! ${extra.winners.join(', ')}`
-            : `Play on your phone at ${hubUrl.replace(/^https?:\/\//, '')}`}
+            : `Play on your phone at ${shortUrl(hubUrl)}`}
         </span>
         <span>{extra.status === 'live' ? `${extra.called.length} called` : 'Game over'}</span>
       </p>
@@ -182,7 +183,7 @@ function PhotoWall({ eventId, slug, hubUrl }: { eventId: string; slug: string; h
     [photos.data],
   );
 
-  const share = `Share yours from your phone at ${hubUrl.replace(/^https?:\/\//, '')}`;
+  const share = `Share yours from your phone at ${shortUrl(hubUrl)}`;
   if (items.length === 0) {
     return (
       <section className="scene scene--centre">

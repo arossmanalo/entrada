@@ -1,4 +1,5 @@
 import type { WallState } from '../../api/hub';
+import { triviaMoment } from '../../lib/trivia';
 import type { StageView } from '../stage/sunburst/views';
 
 /** An award whose winner is out: its draw and the winner take the whole stage. */
@@ -18,6 +19,13 @@ export function wallSceneKey(wall: WallState): string {
       return `poll:${wall.poll.kind}:${wall.poll.question}${isRevealed(wall) ? ':revealed' : ''}`;
     case 'quiz':
       return `quiz:${wall.quiz.title}${wall.quiz.kind === 'finished' ? ':finished' : ''}`;
+    case 'trivia': {
+      const { trivia } = wall;
+      if (trivia.kind !== 'live') return `trivia:${trivia.title}:${trivia.kind}`;
+      // Each question, each guest's turn and each answer is a scene of its own. A turn keeps its
+      // name on stage through the verdict; `attempts` tells it from the next guest's.
+      return `trivia:${trivia.title}:${trivia.index}:${triviaMoment(trivia)}:${trivia.attempts}`;
+    }
     default:
       return wall.mode;
   }
@@ -32,6 +40,8 @@ export function wallView(wall: WallState, raffleOnScreen: boolean, hasNumber: bo
   switch (wall.mode) {
     case 'extra':
       return wall.extra.mode === 'bingo' ? 'side' : 'show';
+    case 'trivia':
+      return wall.trivia.kind === 'live' && triviaMoment(wall.trivia) !== 'question' ? 'show' : 'side';
     case 'poll':
     case 'questions':
     case 'quiz':

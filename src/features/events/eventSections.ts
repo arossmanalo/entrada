@@ -1,5 +1,6 @@
 import {
   Armchair,
+  BellRing,
   ChartColumn,
   ChartPie,
   ClipboardList,
@@ -57,6 +58,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { to: 'polls', label: 'Polls', icon: ChartColumn },
       { to: 'questions', label: 'Q&A', icon: MessageCircleQuestionMark },
       { to: 'quiz', label: 'Quiz', icon: Lightbulb },
+      { to: 'trivia', label: 'Trivia', icon: BellRing },
       { to: 'awards', label: 'Awards', icon: Trophy },
       { to: 'bingo', label: 'Bingo', icon: Grid3x3 },
       { to: 'photos', label: 'Photos', icon: Image },

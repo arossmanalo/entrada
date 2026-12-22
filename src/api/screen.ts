@@ -37,11 +37,12 @@ function textOr(o: Obj, key: string, fallback: string): string {
 
 /** Everything the main screen control needs: what can be shown and what is on now. */
 export async function loadScreenData(eventId: string): Promise<ScreenData> {
-  const [eventResult, polls, quizzes, games, splits, prizes] = await Promise.all([
+  const [eventResult, polls, quizzes, trivias, games, splits, prizes] = await Promise.all([
     // `*` so a column a newer migration adds is simply absent on an older database.
     supabase.from('events').select('*').eq('id', eventId).single(),
     rowsOf('polls', eventId, 'sort_order'),
     rowsOf('quizzes', eventId, 'created_at'),
+    rowsOf('trivias', eventId, 'created_at'),
     rowsOf('bingo_games', eventId, 'created_at'),
     rowsOf('team_splits', eventId, 'created_at'),
     rowsOf('prizes', eventId, 'sort_order'),
@@ -54,6 +55,7 @@ export async function loadScreenData(eventId: string): Promise<ScreenData> {
       mode: str(event, 'wall_mode'),
       pollId: strOrNull(event, 'wall_poll_id'),
       quizId: strOrNull(event, 'wall_quiz_id'),
+      triviaId: strOrNull(event, 'wall_trivia_id'),
       splitId: strOrNull(event, 'wall_split_id'),
       prizeId: strOrNull(event, 'wall_prize_id'),
     },
@@ -66,6 +68,7 @@ export async function loadScreenData(eventId: string): Promise<ScreenData> {
       status: str(poll, 'status'),
     })),
     quizzes: quizzes.map((quiz) => ({ id: str(quiz, 'id'), title: str(quiz, 'title'), status: str(quiz, 'status') })),
+    trivias: trivias.map((trivia) => ({ id: str(trivia, 'id'), title: str(trivia, 'title'), status: str(trivia, 'status') })),
     bingo: bingo ? { title: str(bingo, 'title'), status: str(bingo, 'status') } : null,
     splits: splits.map((split) => ({ id: str(split, 'id'), name: str(split, 'name') })),
     prizes: prizes.map((prize) => ({ id: str(prize, 'id'), name: str(prize, 'name') })),

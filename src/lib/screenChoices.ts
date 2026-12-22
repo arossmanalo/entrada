@@ -4,6 +4,7 @@ export type ScreenTarget =
   | { mode: 'poll'; pollId: string }
   | { mode: 'questions' }
   | { mode: 'quiz'; quizId: string }
+  | { mode: 'trivia'; triviaId: string }
   | { mode: 'bingo' }
   | { mode: 'teams'; splitId: string }
   | { mode: 'pick' }
@@ -16,6 +17,7 @@ export interface ScreenNow {
   mode: string;
   pollId: string | null;
   quizId: string | null;
+  triviaId: string | null;
   splitId: string | null;
   prizeId: string | null;
 }
@@ -26,6 +28,7 @@ export interface ScreenData {
   photosOn: boolean;
   polls: { id: string; question: string; kind: 'poll' | 'award'; status: string }[];
   quizzes: { id: string; title: string; status: string }[];
+  trivias: { id: string; title: string; status: string }[];
   bingo: { title: string; status: string } | null;
   splits: { id: string; name: string }[];
   prizes: { id: string; name: string }[];
@@ -50,6 +53,8 @@ export function isOnScreen(target: ScreenTarget, now: ScreenNow, firstPrizeId: s
       return target.pollId === now.pollId;
     case 'quiz':
       return target.quizId === now.quizId;
+    case 'trivia':
+      return target.triviaId === now.triviaId;
     case 'teams':
       return target.splitId === now.splitId;
     case 'raffle':
@@ -67,6 +72,8 @@ export function screenPatch(target: ScreenTarget): Record<string, string> {
       return { wall_mode: 'poll', wall_poll_id: target.pollId };
     case 'quiz':
       return { wall_mode: 'quiz', wall_quiz_id: target.quizId };
+    case 'trivia':
+      return { wall_mode: 'trivia', wall_trivia_id: target.triviaId };
     case 'teams':
       return { wall_mode: 'teams', wall_split_id: target.splitId };
     case 'raffle':
@@ -135,6 +142,17 @@ export function buildScreenGroups(data: ScreenData): ScreenGroup[] {
         })),
     },
     {
+      title: 'Trivia',
+      items: data.trivias
+        .filter((trivia) => trivia.status !== 'draft')
+        .map((trivia) => ({
+          key: `trivia:${trivia.id}`,
+          label: trivia.title,
+          detail: STATUS_WORDS[trivia.status] ?? null,
+          target: { mode: 'trivia', triviaId: trivia.id },
+        })),
+    },
+    {
       title: 'Games and tools',
       items: [
         ...(data.bingo && data.bingo.status !== 'draft'
@@ -173,6 +191,7 @@ export function buildScreenGroups(data: ScreenData): ScreenGroup[] {
 export const SCREEN_ACTIVITIES = [
   { id: 'overview', label: 'Everything' },
   { id: 'quiz', label: 'Quiz' },
+  { id: 'trivia', label: 'Trivia' },
   { id: 'polls', label: 'Polls' },
   { id: 'awards', label: 'Awards' },
   { id: 'questions', label: 'Q&A' },
@@ -189,6 +208,8 @@ export function activityOnScreen(now: ScreenNow, polls: ScreenData['polls']): Sc
   switch (now.mode) {
     case 'quiz':
       return 'quiz';
+    case 'trivia':
+      return 'trivia';
     case 'poll':
       return polls.find((poll) => poll.id === now.pollId)?.kind === 'award' ? 'awards' : 'polls';
     case 'questions':

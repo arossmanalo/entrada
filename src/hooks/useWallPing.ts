@@ -5,6 +5,9 @@ import { supabase } from '../api/supabase';
 /** Refetches are spaced at least this far apart, however many pings arrive. */
 const MIN_GAP_MS = 800;
 
+/** For moments the room is waiting on, whose pings only the host or one guest can cause. */
+export const QUICK_GAP_MS = 60;
+
 /** A channel with no listeners left stays open this long, in case another page part joins. */
 const CLOSE_DELAY_MS = 2000;
 
@@ -55,7 +58,12 @@ function listen(slug: string, listener: Listener): () => void {
  * publishable key can send to it: the message body is never shown, it only prompts a
  * refetch through the database.
  */
-export function useWallPing(slug: string, events: readonly string[], onChange: (kinds: Set<string>) => void) {
+export function useWallPing(
+  slug: string,
+  events: readonly string[],
+  onChange: (kinds: Set<string>) => void,
+  gapMs = MIN_GAP_MS,
+) {
   const handler = useRef(onChange);
   useEffect(() => {
     handler.current = onChange;
@@ -75,11 +83,11 @@ export function useWallPing(slug: string, events: readonly string[], onChange: (
         const batch = kinds;
         kinds = new Set();
         handler.current(batch);
-      }, MIN_GAP_MS);
+      }, gapMs);
     });
     return () => {
       if (timer) clearTimeout(timer);
       stop();
     };
-  }, [slug, eventKey]);
+  }, [slug, eventKey, gapMs]);
 }

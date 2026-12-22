@@ -14,7 +14,7 @@ import { ScreenPreview } from '../screen/ScreenPreview';
 import { useEventContext } from './eventContext';
 import './OverviewTab.css';
 
-const SCREEN_PINGS = ['wall_mode', 'poll', 'quiz', 'bingo', 'teams', 'photos', 'qna', 'raffle'];
+const SCREEN_PINGS = ['wall_mode', 'poll', 'quiz', 'trivia', 'bingo', 'teams', 'photos', 'qna', 'raffle'];
 const CHECK_IN_PINGS = ['check_in'];
 const RAFFLE_PINGS = ['raffle'];
 

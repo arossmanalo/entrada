@@ -23,17 +23,20 @@ import { PrizesTab } from '../prizes/PrizesTab';
 import { QuestionsTab } from '../questions/QuestionsTab';
 import { QuizzesTab } from '../quiz/QuizzesTab';
 import { ToolsTab } from '../tools/ToolsTab';
+import { TriviasTab } from '../trivia/TriviasTab';
 import { ScreenPreview } from './ScreenPreview';
 import { ScreenTally } from './ScreenTally';
 import './ScreenControlTab.css';
 
-const PINGS = ['wall_mode', 'poll', 'quiz', 'bingo', 'teams', 'photos', 'qna', 'raffle'];
+const PINGS = ['wall_mode', 'poll', 'quiz', 'trivia', 'bingo', 'teams', 'photos', 'qna', 'raffle'];
 
 /** Each activity's own controls, the same ones its tab shows. */
 function ActivityControls({ activity }: { activity: Exclude<ScreenActivity, 'overview'> }) {
   switch (activity) {
     case 'quiz':
       return <QuizzesTab />;
+    case 'trivia':
+      return <TriviasTab />;
     case 'polls':
       return <PollsTab kind="poll" />;
     case 'awards':

@@ -22,6 +22,7 @@ import { PrizesTab } from './features/prizes/PrizesTab';
 import { PollsTab } from './features/polls/PollsTab';
 import { QuestionsTab } from './features/questions/QuestionsTab';
 import { QuizzesTab } from './features/quiz/QuizzesTab';
+import { TriviasTab } from './features/trivia/TriviasTab';
 import { BingoTab } from './features/bingo/BingoTab';
 import { PhotosTab } from './features/photos/PhotosTab';
 import { ReportPage } from './features/report/ReportPage';
@@ -76,6 +77,7 @@ const router = createBrowserRouter([
           { path: 'awards', element: <PollsTab kind="award" /> },
           { path: 'questions', element: <QuestionsTab /> },
           { path: 'quiz', element: <QuizzesTab /> },
+          { path: 'trivia', element: <TriviasTab /> },
           { path: 'bingo', element: <BingoTab /> },
           { path: 'tools', element: <ToolsTab /> },
           { path: 'main-screen', element: <ScreenControlTab /> },

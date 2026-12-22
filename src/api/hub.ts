@@ -3,6 +3,7 @@ import { EXTRA_WALL_MODES, parseWallExtra, type WallExtra } from './extras';
 import { numOrNull, textList } from './quiz';
 import { DataShapeError, arr, bool, num, obj, oneOf, str, strOrNull } from './parse';
 import { supabase, unwrap } from './supabase';
+import { parseWallTrivia, type WallTrivia } from './trivia';
 import { EVENT_STATUSES, type EventStatus } from './types';
 
 export interface HubPollOption {
@@ -226,6 +227,7 @@ export type WallState =
   | { mode: 'poll'; poll: WallPoll }
   | { mode: 'questions'; questions: WallQuestion[] }
   | { mode: 'quiz'; quiz: WallQuiz }
+  | { mode: 'trivia'; trivia: WallTrivia }
   | { mode: 'raffle' };
 
 function parseWallQuiz(value: unknown): WallQuiz {
@@ -268,13 +270,14 @@ export async function getWallState(slug: string): Promise<WallState> {
   const data: unknown = unwrap(result);
   if (data === null) return { mode: 'welcome' };
   const o = obj(data, 'wall');
-  const mode = oneOf(o, 'mode', ['welcome', 'poll', 'questions', 'quiz', 'raffle', ...EXTRA_WALL_MODES] as const);
+  const mode = oneOf(o, 'mode', ['welcome', 'poll', 'questions', 'quiz', 'trivia', 'raffle', ...EXTRA_WALL_MODES] as const);
   if (mode === 'welcome') return { mode: 'welcome' };
   if (mode === 'raffle') return { mode: 'raffle' };
   if (mode === 'bingo' || mode === 'teams' || mode === 'pick' || mode === 'timer' || mode === 'photos') {
     return { mode: 'extra', extra: parseWallExtra(mode, o.extra) };
   }
   if (mode === 'quiz') return { mode: 'quiz', quiz: parseWallQuiz(o.quiz) };
+  if (mode === 'trivia') return { mode: 'trivia', trivia: parseWallTrivia(o.trivia) };
   if (mode === 'questions') {
     return {
       mode: 'questions',

@@ -5,21 +5,23 @@ import { getPublicEvent, getRecentArrivals } from '../../api/public';
 import { assetUrl } from '../../api/storage';
 import { QrImage } from '../../components/QrImage';
 import { useResource } from '../../hooks/useResource';
-import { useWallPing } from '../../hooks/useWallPing';
+import { QUICK_GAP_MS, useWallPing } from '../../hooks/useWallPing';
 import { checkInUrl } from '../../lib/checkInLink';
 import { eventNumber } from '../../lib/eventNumber';
 import { ordinal } from '../../lib/ordinal';
+import { shortUrl } from '../../lib/shortUrl';
 import { resolveAnimation } from '../../lib/raffle/animationChoice';
 import { percent } from '../../lib/stats';
 import { PublicMessage } from '../checkin/PublicShell';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
-import { FitText } from '../stage/FitText';
 import { SceneSwitch } from '../stage/SceneSwitch';
 import { StageSet } from '../stage/StageSet';
 import { ArrivalSpotlight } from './ArrivalSpotlight';
+import { Question } from './Question';
 import { QuizTimer } from './QuizTimer';
 import { TitleCard } from './TitleCard';
+import { TriviaWall } from './TriviaWall';
 import { WallExtraView } from './WallExtras';
 import { wallSceneKey, wallView } from './wallScene';
 import './WallPage.css';
@@ -31,21 +33,10 @@ const ROOMY_MAX = 4;
 /** An answer longer than this needs smaller type to keep to its row. */
 const LONG_CHOICE = 60;
 const PINGS = ['check_in', 'poll', 'poll_vote', 'wall_mode', 'qna', 'quiz', 'quiz_answer', 'bingo', 'teams', 'pick', 'timer', 'photos'];
+/** The room is watching for who pressed first, so these don't wait to be gathered up. */
+const TRIVIA_PINGS = ['trivia'];
 /** The ping is the fast path; this resync covers missed messages and reconnects. */
 const RESYNC_MS = 30_000;
-
-/** A question at the top beside the sun, as large as it goes. Keyed by its text to arrive anew. */
-function Question({ text }: { text: string }) {
-  return (
-    <h2 className="scene__question">
-      <FitText key={text} className="arrive" text={text} aspect={4.4} align="start" />
-    </h2>
-  );
-}
-
-function shortUrl(url: string): string {
-  return url.replace(/^https?:\/\//, '');
-}
 
 /** Plays once per reveal (the parent keys it by the reveal time) and stays up with the winner. */
 function AwardReveal({ poll }: { poll: WallPoll }) {
@@ -275,6 +266,7 @@ export function WallView({
   }, [reload]);
 
   useWallPing(slug, PINGS, () => void reload());
+  useWallPing(slug, TRIVIA_PINGS, () => void reload(), QUICK_GAP_MS);
 
   if (!data.data) {
     return <PublicMessage title={data.error ? 'Couldn’t load the wall' : 'Loading…'}>{data.error ? <p>{data.error}</p> : null}</PublicMessage>;
@@ -322,6 +314,7 @@ export function WallView({
             {wall.mode === 'poll' ? <PollResults poll={wall.poll} hubUrl={hubUrl} /> : null}
             {wall.mode === 'questions' ? <TopQuestions questions={wall.questions} hubUrl={hubUrl} /> : null}
             {wall.mode === 'quiz' ? <QuizWall quiz={wall.quiz} hubUrl={hubUrl} /> : null}
+            {wall.mode === 'trivia' ? <TriviaWall trivia={wall.trivia} hubUrl={hubUrl} /> : null}
             {wall.mode === 'extra' ? (
               <WallExtraView extra={wall.extra} eventId={eventId} slug={slug} hubUrl={hubUrl} />
             ) : null}
