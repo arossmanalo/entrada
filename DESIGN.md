@@ -172,7 +172,7 @@ Where the graphics card can't draw it, a flat sunburst in the same colours and p
 
 **Guest pages and the entrance sign.** Black stage. Guest pages are a single 30rem column under the event name, with charcoal panels, pill inputs and pill buttons in the event's colour. The sign puts the event name, the headline and numbered steps at left and the code on white at right.
 
-**Admin.** A 76px graphite strip down the left (a top row under 720px), beside the page. Inside an event: the head, then a sticky section bar of pill zones and tabs. The Overview leads with the main screen as a black tile with a keyline, guests and raffle beside it. The Main screen desk shows a live copy of the room's screen beside the "On screen now" tile. Spacing is the 4px scale (4 to 64). Breakpoints: 640, 720, 960, 1200px.
+**Admin.** A 76px graphite strip down the left (a top row under 720px), beside the page. Inside an event: the head, then a sticky section bar of pill zones and tabs. The Overview leads with the live main screen in a black tile with a keyline, guests and raffle beside it; a phone leaves the live picture to the Main screen desk. The Main screen desk shows a live copy of the room's screen beside the "On screen now" tile. Spacing is the 4px scale (4 to 64). Breakpoints: 640, 720, 960, 1200px.
 
 ## Elevation & Depth
 
@@ -180,7 +180,7 @@ Flat. Charcoal on black does the separating; a black tile on black takes a 1px #
 
 ## Shapes
 
-28px on panels, tiles, dialogs and event rows; 10px on checkboxes, strip items, notices and text areas; pills on every button, tag and single-line input. The main screen's few tiles (quiz answers, photos) are square; its round shapes are the sun and the called bingo numbers.
+28px on panels, tiles, dialogs and event rows; 10px on strip items, notices, choice cards and text areas; 5px on checkboxes, which 10px would round into radio buttons; pills on every button, filter, tag and single-line input. The main screen's few tiles (quiz answers, photos) are square; its round shapes are the sun and the called bingo numbers.
 
 ## Components
 
@@ -188,15 +188,21 @@ Flat. Charcoal on black does the separating; a black tile on black takes a 1px #
 Pills, at least 44px tall (52px on guest phones). **Primary:** Apple Blue with white text, one per view. **Secondary:** carbon with a Steel keyline. **Danger:** red text, red outline. **Quiet:** no fill until hover. **Focus:** a 3px Electric Link ring at 60%. On event screens the primary is the event's main colour with its computed readable text.
 
 ### Panels
-Carbon, 28px corners, 24px padding, no border, no shadow.
+Carbon, 28px corners, 24px padding, no border, no shadow. Everything the host runs (prizes, polls, awards, quizzes, bingo games, teams) is a `panel-list`: one panel per item.
 
 ### Inputs
 Carbon pills, 44px tall (52px on guest phones), 1px Slate outline; focus adds the blue ring. Dropdowns and the date picker are our own floating panels.
 
+### Choices
+A state with consequences (event status, Q&A, the survey) is a row of `ChoiceCards`: name, one line saying what it does, a blue outline and soft blue fill on the chosen one. A plain filter or preset is a pill. Green means live or on the main screen, yellow means closed or a no-show.
+
 ### Navigation
 - **Strip:** graphite, full height, with the logo tile, Events and Jump to, and sign out at the foot.
 - **Jump to:** Ctrl+K (Cmd+K) floating search over every page and event.
-- **Section bar:** zones as pills with a white highlight that slides to the current one; the zone's pages as tabs beneath.
+- **Section bar:** zones as pills with a white highlight that slides to the current one; the zone's pages as tabs beneath. On a phone both rows scroll sideways to the screen's edges and bring the current page into view.
+
+### Print
+The event report prints as dark ink on white by turning the tokens over in its print styles.
 
 ### Theme presets
 Forest ledger, Night gala, Fiesta, Campus blue, Seaside, Arcade, and **Rosalie at 50**: the gold (#a8812e), pale gold (#f1dfa8) and Bodoni Moda of the invitation site rosalie-at-50.vercel.app.
