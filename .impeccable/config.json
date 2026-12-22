@@ -11,6 +11,24 @@
         ],
         "createdAt": "2026-12-19T20:59:53.517Z",
         "reason": "Claude triage: remaining hits are the slot payline (::after, square, two thin rules marking the winning row), not an accent border on a rounded card"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "docs/event-designs/source/words.html"
+        ],
+        "createdAt": "2026-12-22T14:50:59.955Z",
+        "reason": "agent: mock-up page, its script sets the image source before showing it"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "*",
+        "files": [
+          "docs/event-designs/source/words.html"
+        ],
+        "createdAt": "2026-12-22T14:51:00.272Z",
+        "reason": "agent: mock-up of proposed event designs, not app UI; fonts join DESIGN.md if a design is built"
       }
     ]
   }
