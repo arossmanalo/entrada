@@ -205,7 +205,7 @@ export function SeatingTab() {
             <thead>
               <tr>
                 <th>Guest</th>
-                <th>Group</th>
+                <th className="seating__col-group">Group</th>
                 <th>Table</th>
               </tr>
             </thead>
@@ -213,7 +213,7 @@ export function SeatingTab() {
               {shown.map((guest) => (
                 <tr key={guest.id}>
                   <td>{guest.fullName}</td>
-                  <td>{guest.groupLabel ?? '—'}</td>
+                  <td className="seating__col-group">{guest.groupLabel ?? '—'}</td>
                   <td>
                     <Select
                       label={`Table for ${guest.fullName}`}

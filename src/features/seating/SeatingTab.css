@@ -69,6 +69,16 @@
     padding-bottom: var(--s2);
   }
 
+  /* Leaves the room to the table each guest sits at. */
+  .seating__col-group {
+    display: none;
+  }
+
+  .table.seating__guests td,
+  .table.seating__guests th {
+    padding-inline: 0;
+  }
+
   .seating__count {
     padding-left: var(--s4);
   }

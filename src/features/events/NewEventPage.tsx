@@ -25,7 +25,7 @@ export function NewEventPage() {
 
   return (
     <main className="admin-page">
-      <Link className="btn btn--quiet btn--small back-link" to="/admin">
+      <Link className="back-link" to="/admin">
         <ArrowLeft size={16} aria-hidden="true" />
         All events
       </Link>
