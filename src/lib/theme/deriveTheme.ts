@@ -1,7 +1,7 @@
 import { contrastRatio, mix } from './color';
 import type { EventTheme, ThemeLook } from './eventTheme';
 import { fontStack } from './fonts';
-import { metalFor, metalShade } from './metal';
+import { champagne, metalFor, metalShade } from './metal';
 
 export const TEXT_CONTRAST = 4.5;
 export const LARGE_CONTRAST = 3;
@@ -90,7 +90,7 @@ export const SET_CONTRAST = 5;
 
 /** The event's metal as the pale, polished gold of the handwriting, readable on this wall. */
 function scriptGold(colour: string, wall: string): string {
-  return liftForStage(metalShade(metalFor(colour), 0.85, 0.7), SET_CONTRAST, wall);
+  return liftForStage(metalShade(champagne(metalFor(colour)), 0.85, 0.7), SET_CONTRAST, wall);
 }
 
 /**

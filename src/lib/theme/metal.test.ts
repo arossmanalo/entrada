@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { metalFor, metalShade } from './metal';
+import { champagne, metalFor, metalShade } from './metal';
 
 describe('metalFor', () => {
   it('polishes a dark and a light shade of one hue to the same metal', () => {
@@ -26,5 +26,18 @@ describe('metalShade', () => {
     expect(metalShade([1, 0.5, 0.25], 1)).toBe('#ffbc89');
     expect(metalShade([1, 0.5, 0.25], 2)).toBe('#ff8947');
     expect(metalShade([1, 1, 1], 1, 0)).toBe('#000000');
+  });
+});
+
+describe('champagne', () => {
+  it('brings up only the colour a gold lacks', () => {
+    const gold = metalFor('#a8812e');
+    const soft = champagne(gold);
+    expect(soft.slice(0, 2)).toEqual(gold.slice(0, 2));
+    expect(soft[2]).toBeGreaterThan(gold[2]);
+  });
+
+  it('leaves silver as it is', () => {
+    expect(champagne(metalFor('#000000'))).toEqual([1, 1, 1]);
   });
 });

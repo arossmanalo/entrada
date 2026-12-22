@@ -32,3 +32,13 @@ export function metalShade(metal: LinearRgb, power: number, strength = 1): strin
   const channel = (value: number) => fromLinear(value ** power * strength);
   return toHex({ r: channel(metal[0]), g: channel(metal[1]), b: channel(metal[2]) });
 }
+
+/** How much of its missing colour champagne metal gets back; 1 would leave it as it was. */
+const CHAMPAGNE = 0.87;
+
+/** The metal softened as champagne gold is from yellow gold: the colour it lacks most comes up. */
+export function champagne(metal: LinearRgb): LinearRgb {
+  const least = Math.min(...metal);
+  const soften = (value: number) => (value === least ? value ** CHAMPAGNE : value);
+  return [soften(metal[0]), soften(metal[1]), soften(metal[2])];
+}

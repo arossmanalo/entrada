@@ -2,7 +2,7 @@
 .script-title__event {
   position: absolute;
   left: calc(59 * var(--u));
-  top: calc(9.8 * var(--u));
+  top: calc(10.7 * var(--u));
   width: calc(37.4 * var(--u));
 }
 
@@ -18,22 +18,22 @@
 }
 
 .script-title__headline {
-  height: calc(8.4 * var(--u));
+  height: calc(7.4 * var(--u));
   font-family: var(--ev-display);
-  letter-spacing: 0.15em;
+  letter-spacing: 0.26em;
 }
 
 .script-title__rest {
-  height: calc(4.5 * var(--u));
+  height: calc(3.9 * var(--u));
   font-weight: 700;
-  letter-spacing: 0.3em;
+  letter-spacing: 0.42em;
 }
 
 .script-title__day {
   display: flex;
   align-items: center;
   gap: calc(2 * var(--u));
-  margin-top: calc(4 * var(--u));
+  margin-top: calc(4.7 * var(--u));
 }
 
 .script-title__date {

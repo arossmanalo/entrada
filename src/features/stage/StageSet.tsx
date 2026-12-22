@@ -2,7 +2,7 @@ import { useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import '@fontsource/righteous/400.css';
 import { EventThemeScope } from '../../components/EventThemeScope';
 import type { EventTheme } from '../../lib/theme/eventTheme';
-import { metalFor, metalShade } from '../../lib/theme/metal';
+import { champagne, metalFor, metalShade } from '../../lib/theme/metal';
 import { ScriptSet } from './script/ScriptSet';
 import { StageDesignContext, StageLightContext, StageMetalContext, type StageLight } from './stageLight';
 import { Sunburst } from './Sunburst';
@@ -38,7 +38,10 @@ const LEAST_DUST = 0.25;
 export function StageSet({ theme, view = 'show', digits = null, className, children }: Props) {
   const { primary, design } = theme;
   // By colour, not by theme object: each resync brings a new object with the same colours.
-  const metal = useMemo(() => metalFor(primary), [primary]);
+  const metal = useMemo(() => {
+    const plain = metalFor(primary);
+    return design === 'gold-script' ? champagne(plain) : plain;
+  }, [primary, design]);
   const [painting, setPainting] = useState(false);
   const [flares, setFlares] = useState(0);
   const [countdown, setCountdown] = useState<number | null>(null);

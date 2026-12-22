@@ -33,12 +33,12 @@
 
 .wall-number__digits {
   --size: calc(46.35 * var(--u));
-  right: calc(44.1 * var(--u));
+  right: calc(46.3 * var(--u));
   /* The digits stand on one line whatever their size: a little over half way down. */
   top: calc(31.6 * var(--u) - 0.86 * var(--size));
   font-size: var(--size);
   line-height: 1;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.045em;
   white-space: nowrap;
 }
 
@@ -62,7 +62,7 @@
 
 /* The family's own handwriting, exactly where it runs on their welcome sign. */
 .wall-number__word--fifty {
-  left: calc(-2.92 * var(--u));
+  left: calc(-4.3 * var(--u));
   top: calc(0.52 * var(--u));
   font-size: calc(44.79 * var(--u));
 }
