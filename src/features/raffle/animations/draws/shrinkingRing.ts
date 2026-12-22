@@ -2,7 +2,6 @@ import { CylinderGeometry, ExtrudeGeometry, Path, Shape, Vector3 } from 'three';
 import { exitTimes } from '../room/cast';
 import { at, easeIn, easeInOut, lerp, overshoot, range, seededRandom, span } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
-import { writeWords } from '../room/surfaces';
 
 const PUCK = 0.52;
 const STEP = 1 / 120;
@@ -171,7 +170,7 @@ export const shrinkingRing: DrawBuilder = (room, draw) => {
     room.add(body, surfaces.gold, puck);
     const top = surfaces.face('', PUCK * 1.8, PUCK * 1.8, {
       finish: (index + survivor) % 2 === 0 ? 'ivory' : 'lacquer',
-      decorate: (pen) => writeWords(pen, name, 0.8, 0.5, { maxLines: 3 }),
+      decorate: (pen) => surfaces.write(pen, name, 0.8, 0.5, { maxLines: 3 }),
       detail: index === survivor ? 900 : 480,
     });
     const lid = room.add(cap, [surfaces.gold, top, surfaces.gold], puck);

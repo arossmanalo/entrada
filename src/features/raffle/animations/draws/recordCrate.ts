@@ -1,9 +1,9 @@
 import { CylinderGeometry, TorusGeometry, type Mesh } from 'three';
 import { fillers } from '../room/cast';
-import { drawSunburst } from '../room/artwork';
 import { at, coast, easeIn, easeInOut, easeOut, lerp, range, shuffled, span } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
-import { writeWords, type Finish } from '../room/surfaces';
+import type { Emblem } from '../room/artwork';
+import type { Finish } from '../room/surfaces';
 
 const SLEEVE = 2.75;
 const FINALE = 2.5;
@@ -16,7 +16,7 @@ const SCALE = 1.14;
 /** How far back the crate goes once the right record is out of it. */
 const AWAY = 9;
 
-type Cover = (pen: CanvasRenderingContext2D) => void;
+type Cover = (pen: CanvasRenderingContext2D, emblem: Emblem) => void;
 
 const circles: Cover = (pen) => {
   range(5).forEach((index) => {
@@ -26,12 +26,12 @@ const circles: Cover = (pen) => {
     pen.stroke();
   });
 };
-const sunrise: Cover = (pen) => {
+const sunrise: Cover = (pen, emblem) => {
   pen.save();
   pen.beginPath();
   pen.rect(-SLEEVE / 2, -0.5, SLEEVE, SLEEVE / 2 + 0.38);
   pen.clip();
-  drawSunburst(pen, SLEEVE - 0.34, SLEEVE - 0.2, 26);
+  emblem(pen, SLEEVE - 0.34, SLEEVE - 0.2, 26);
   pen.restore();
 };
 const stripes: Cover = (pen) => {
@@ -87,12 +87,12 @@ export const recordCrate: DrawBuilder = (room, draw) => {
         // The name runs along the top of the sleeve, where it shows above the crate.
         pen.save();
         pen.translate(0, -SLEEVE / 2 + 0.6);
-        writeWords(pen, name, SLEEVE - 0.34, 0.86);
+        surfaces.write(pen, name, SLEEVE - 0.34, 0.86);
         pen.restore();
         pen.fillStyle = ink;
         pen.save();
         pen.translate(0, 0.34);
-        cover.art(pen);
+        cover.art(pen, surfaces.look.emblem);
         pen.restore();
       },
     });

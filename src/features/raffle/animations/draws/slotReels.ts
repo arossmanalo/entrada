@@ -15,7 +15,6 @@ import {
 } from 'three';
 import { at, coast, easeInOut, lerp, overshoot, range, span } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
-import { writeWords } from '../room/surfaces';
 import { fillers } from '../room/cast';
 
 const REEL = 1.5;
@@ -87,7 +86,7 @@ export const slotReels: DrawBuilder = (room, draw) => {
             for (const smear of smears) {
               pen.save();
               pen.translate(0, smear * ROW);
-              writeWords(pen, word, across - gap - 0.22, ROW * 0.8, { maxLines: 1, largest: 0.66 });
+              surfaces.write(pen, word, across - gap - 0.22, ROW * 0.8, { maxLines: 1, largest: 0.66 });
               pen.restore();
             }
             pen.restore();

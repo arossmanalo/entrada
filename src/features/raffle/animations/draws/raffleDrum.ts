@@ -14,7 +14,6 @@ import {
 } from 'three';
 import { easeInOut, easeOut, lerp, overshoot, range, smooth, span, stepper } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
-import { writeWords } from '../room/surfaces';
 
 const DRUM = 1.36;
 const LONG = 4.4;
@@ -186,7 +185,7 @@ export const raffleDrum: DrawBuilder = (room, draw) => {
         pen.stroke();
       }
       pen.setLineDash([]);
-      writeWords(pen, draw.winner, size.width - 1.36, size.height - 0.8);
+      surfaces.write(pen, draw.winner, size.width - 1.36, size.height - 0.8);
     },
   });
   const winner = room.add(ticketGeometry(size.width, size.height), [face, surfaces.brushed]);

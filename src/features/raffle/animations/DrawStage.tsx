@@ -1,9 +1,10 @@
 import { useContext, useEffect, useRef } from 'react';
 import { useLatest } from '../../../hooks/useLatest';
 import type { AnimationId } from '../../../lib/raffle/animationChoice';
-import type { LinearRgb } from '../../../lib/theme/metal';
-import { StageMetalContext } from '../../stage/stageLight';
+import { StageMetalContext, useStageDesign } from '../../stage/stageLight';
+import { LOOKS, type RoomLook } from './room/looks';
 import { REST_SECONDS, settled } from './room/motion';
+import type { StageStyle } from './room/room';
 
 /** Waiting longer than this for a font would hold up the show; the fallback letters do. */
 const FONT_WAIT_MS = 1500;
@@ -28,8 +29,8 @@ interface Props {
   onFail: () => void;
 }
 
-async function lettering(): Promise<void> {
-  const font = document.fonts.load('400 100px Righteous').catch(() => []);
+async function loadLettering({ lettering, weight }: RoomLook): Promise<void> {
+  const font = document.fonts.load(`${weight} 100px ${lettering}`).catch(() => []);
   await Promise.race([font, new Promise((resolve) => setTimeout(resolve, FONT_WAIT_MS))]);
 }
 
@@ -40,7 +41,9 @@ async function lettering(): Promise<void> {
 export function DrawStage(props: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
   const latest = useLatest(props);
-  const metal = useLatest<LinearRgb>(useContext(StageMetalContext));
+  const metal = useContext(StageMetalContext);
+  const design = useStageDesign();
+  const style = useLatest<StageStyle>({ design, metal });
   const { animation } = props;
 
   useEffect(() => {
@@ -51,12 +54,15 @@ export function DrawStage(props: Props) {
     let close = () => {};
 
     const play = async () => {
-      const [{ openDraw }] = await Promise.all([loadDraws(), lettering()]);
+      const [{ openDraw }] = await Promise.all([
+        loadDraws(),
+        loadLettering(LOOKS[style.current.design]),
+      ]);
       if (ended) return;
       const canvas = document.createElement('canvas');
       canvas.className = 'draw__canvas';
       const { winner, names, seconds } = latest.current;
-      const theatre = openDraw(canvas, metal.current, animation, { winner, names, seconds, seed: Date.now() });
+      const theatre = openDraw(canvas, style.current, animation, { winner, names, seconds, seed: Date.now() });
 
       let sharpness = 0;
       let judged = 0;
@@ -116,7 +122,7 @@ export function DrawStage(props: Props) {
       cancelAnimationFrame(frame);
       close();
     };
-  }, [animation, latest, metal]);
+  }, [animation, latest, style]);
 
   return <div ref={hostRef} className="draw" aria-hidden="true" />;
 }

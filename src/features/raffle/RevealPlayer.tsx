@@ -4,7 +4,9 @@ import { useReducedMotion } from '../../hooks/useReducedMotion';
 import type { AnimationId } from '../../lib/raffle/animationChoice';
 import { DRAW_SECONDS } from '../../lib/raffle/drawLength';
 import { FitText } from '../stage/FitText';
-import { useStageMood } from '../stage/stageLight';
+import { GoldWord } from '../stage/script/GoldWord';
+import { StageName } from '../stage/StageName';
+import { useStageDesign, useStageMood } from '../stage/stageLight';
 import { DrawStage } from './animations/DrawStage';
 import { PlainReveal } from './animations/PlainReveal';
 import { useCelebration } from './useCelebration';
@@ -84,6 +86,7 @@ function MovingReveal(props: Props) {
   const { animation, winner, groupLabel = null, names, prizeName, announce = false, claimed = false, onDone } = props;
   const ref = useRef<HTMLDivElement>(null);
   const done = useLatest(onDone);
+  const design = useStageDesign();
   const [seconds] = useState(props.seconds ?? DRAW_SECONDS.usual);
   const [show, cue] = useReducer(direct, {
     introOver: !announce,
@@ -155,7 +158,7 @@ function MovingReveal(props: Props) {
       )}
       {announce ? (
         <div className="reveal__intro" data-over={startedAt === null ? undefined : ''} aria-hidden="true">
-          <FitText className="reveal__name" text={prizeName} aspect={3.4} />
+          <StageName className="reveal__name" text={prizeName} aspect={3.4} />
           <p>Now drawing</p>
         </div>
       ) : null}
@@ -164,6 +167,7 @@ function MovingReveal(props: Props) {
           <span className="visually-hidden">Winner: {winner}</span>
           <FitText className="reveal__prize" text={prizeName} aspect={18} maxLines={1} />
           <span className="reveal__note">{[groupLabel, claimed ? 'Prize claimed' : null].filter(Boolean).join(', ')}</span>
+          {design === 'gold-script' ? <GoldWord text="congratulations" className="reveal__script" /> : null}
         </div>
       ) : null}
     </div>

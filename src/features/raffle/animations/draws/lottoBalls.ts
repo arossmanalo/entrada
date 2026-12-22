@@ -1,7 +1,6 @@
 import { BackSide, CylinderGeometry, LatheGeometry, SphereGeometry, TorusGeometry, Vector2, Vector3 } from 'three';
 import { easeInOut, easeOut, lerp, range, smooth, span, stepper } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
-import { writeWords } from '../room/surfaces';
 
 const GLOBE = 1.62;
 const HEIGHT = 2.06;
@@ -62,10 +61,10 @@ export const lottoBalls: DrawBuilder = (room, draw) => {
           pen.strokeStyle = ink;
           pen.beginPath();
           pen.ellipse(0, 0, 0.5, 0.5, 0, 0, Math.PI * 2);
-          if (wins && side === -1) writeWords(pen, draw.winner, 1.12, 0.92, { maxLines: 3 });
+          if (wins && side === -1) surfaces.write(pen, draw.winner, 1.12, 0.92, { maxLines: 3 });
           else {
             pen.stroke();
-            writeWords(pen, number, 0.7, 0.66, { maxLines: 1 });
+            surfaces.write(pen, number, 0.7, 0.66, { maxLines: 1 });
           }
           pen.restore();
         }

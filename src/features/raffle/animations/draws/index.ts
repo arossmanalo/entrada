@@ -1,7 +1,6 @@
 import type { AnimationId } from '../../../../lib/raffle/animationChoice';
-import type { LinearRgb } from '../../../../lib/theme/metal';
 import { seededRandom } from '../room/motion';
-import { openTheatre, type DrawBuilder } from '../room/room';
+import { openTheatre, type DrawBuilder, type StageStyle } from '../room/room';
 import { cardShuffle } from './cardShuffle';
 import { clawMachine } from './clawMachine';
 import { frequencyLock } from './frequencyLock';
@@ -59,11 +58,11 @@ export interface OpenDraw {
 /** Sets a draw up on its own see-through canvas, ready to lay over the stage. */
 export function openDraw(
   canvas: HTMLCanvasElement,
-  metal: LinearRgb,
+  style: StageStyle,
   animation: AnimationId,
   { winner, names, seconds, seed }: DrawRequest,
 ): OpenDraw {
-  const theatre = openTheatre(canvas, metal);
+  const theatre = openTheatre(canvas, style);
   // An award's list of names has its winner in it, and any list can repeat a name.
   const others = [...new Set(names)].filter((name) => name !== winner);
   const move = DRAWS[animation](theatre.room, { winner, others, seconds, random: seededRandom(seed) });

@@ -3,7 +3,6 @@ import { exitTimes } from '../room/cast';
 import { scatterFlakes, type Flake } from '../room/flakes';
 import { at, easeIn, easeInOut, easeOut, lerp, overshoot, range, seededRandom, shuffled, span } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
-import { writeWords } from '../room/surfaces';
 
 const FINALE = 3.4;
 const COVER = { width: 1.72, height: 1.12 };
@@ -100,7 +99,7 @@ export const sealedEnvelope: DrawBuilder = (room, draw) => {
         detail: 1200,
         decorate: (pen) => {
           pen.translate(0, -0.15);
-          writeWords(pen, draw.winner, CARD.width - 0.3, 0.66, { maxLines: 3 });
+          surfaces.write(pen, draw.winner, CARD.width - 0.3, 0.66, { maxLines: 3 });
           pen.translate(0, 0.15);
         },
       }),

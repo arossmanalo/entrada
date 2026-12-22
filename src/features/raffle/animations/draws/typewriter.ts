@@ -2,7 +2,6 @@ import { CanvasTexture, CylinderGeometry, LinearFilter, PlaneGeometry, SRGBColor
 import { fillers } from '../room/cast';
 import { at, clamp01, easeInOut, easeOut, lerp, range, span } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
-import { LETTERING } from '../room/surfaces';
 
 const PAPER_WIDTH = 9.4;
 /** Paper above the first line, and below the last, which stays behind the roller. */
@@ -86,7 +85,7 @@ export const typewriter: DrawBuilder = (room, draw) => {
     // No two keys land quite alike.
     context.rotate((((column * 7 + line * 3) % 5) - 2) * 0.008);
     context.scale(size / 100, size / 100);
-    context.font = `400 138px ${LETTERING}, sans-serif`;
+    context.font = `${surfaces.look.weight} 138px ${surfaces.look.lettering}, sans-serif`;
     context.textAlign = 'center';
     context.fillStyle = ink;
     context.globalAlpha = out ? 0.92 : 0.96 - ((column * 13) % 7) * 0.012;

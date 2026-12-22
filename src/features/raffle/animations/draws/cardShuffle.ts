@@ -1,7 +1,6 @@
 import { castOf } from '../room/cast';
 import { at, beats, easeInOut, easeOut, lerp, overshoot, range, smooth, span } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
-import { drawSunburst } from '../room/artwork';
 
 const FINALE = 2.4;
 const CARD = { width: 1.62, height: 2.3 };
@@ -25,7 +24,7 @@ export const cardShuffle: DrawBuilder = (room, draw) => {
     finish: 'lacquer',
     keyline: 0.08,
     detail: 400,
-    decorate: (pen) => drawSunburst(pen, CARD.width - 0.28, CARD.height - 0.28),
+    decorate: (pen) => surfaces.look.emblem(pen, CARD.width - 0.28, CARD.height - 0.28),
   });
   const cards = cast.names.map((name, index) => {
     const holder = room.group(table);

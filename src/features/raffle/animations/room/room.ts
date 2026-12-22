@@ -18,9 +18,11 @@ import {
 } from 'three';
 import { Reflector } from 'three/addons/objects/Reflector.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import type { StageDesign } from '../../../../lib/theme/eventTheme';
 import type { LinearRgb } from '../../../../lib/theme/metal';
 import { CAMERA } from '../../../stage/sunburst/views';
 import { studioReflections } from './light';
+import { LOOKS } from './looks';
 import type { Random } from './motion';
 import { createSurfaces, type Surfaces } from './surfaces';
 
@@ -44,6 +46,13 @@ const RESULT_MIDDLE = 0.0436;
 /** How high a winner should stand at this depth, seen from the stage's own camera. */
 export function resultHeight(z: number): number {
   return CAMERA.y + (CAMERA.z - z) * RESULT_MIDDLE;
+}
+
+/** The main screen a draw plays on. */
+export interface StageStyle {
+  design: StageDesign;
+  /** The event's colour as the stage's metal. */
+  metal: LinearRgb;
 }
 
 /** Sets up a draw on the stage and returns what moves it to a given second. */
@@ -109,6 +118,7 @@ const MIRROR = {
     }`,
   fragmentShader: `
     uniform sampler2D tDiffuse;
+    uniform float strength;
     varying vec4 seenAt;
     varying vec3 place;
     void main() {
@@ -119,14 +129,15 @@ const MIRROR = {
           sum += texture2D( tDiffuse, at + vec2( float( i ) * .0016, float( j ) * .0034 ) );
         }
       }
-      sum *= .04 * .3 * smoothstep( 5.5, 1.5, place.z );
+      sum *= .04 * strength * smoothstep( 5.5, 1.5, place.z );
       gl_FragColor = vec4( CustomToneMapping( sum.rgb ), sum.a );
       #include <colorspace_fragment>
     }`,
 };
 
 /** Throws where there is no graphics card to draw with, so a plainer reveal can take over. */
-export function openTheatre(canvas: HTMLCanvasElement, metal: LinearRgb): Theatre {
+export function openTheatre(canvas: HTMLCanvasElement, { metal, design }: StageStyle): Theatre {
+  const look = LOOKS[design];
   const context = canvas.getContext('webgl2', {
     alpha: true,
     antialias: true,
@@ -142,14 +153,14 @@ export function openTheatre(canvas: HTMLCanvasElement, metal: LinearRgb): Theatr
   renderer.shadowMap.type = PCFShadowMap;
 
   const scene = new Scene();
-  const studio = studioReflections(renderer, metal);
+  const studio = studioReflections(renderer, metal, look.dusk);
   const camera = new PerspectiveCamera(34, 16 / 9, 0.1, 80);
   camera.position.set(0, CAMERA.y, CAMERA.z);
   camera.lookAt(0, CAMERA.lookY, 0);
 
-  const surfaces = createSurfaces(metal, studio, Math.min(8, renderer.capabilities.getMaxAnisotropy()));
+  const surfaces = createSurfaces(metal, look, studio, Math.min(8, renderer.capabilities.getMaxAnisotropy()));
   // One big lamp high on the left: it falls away towards the edges, as a follow spot does.
-  const key = new SpotLight(surfaces.tint(0.24), 3.9, 0, 0.44, 1, 0);
+  const key = new SpotLight(surfaces.tint(look.lamp), 3.9, 0, 0.44, 1, 0);
   key.position.set(-4.5, 9, 10.5);
   key.target.position.set(0, 0.9, 0);
   key.castShadow = true;
@@ -159,8 +170,8 @@ export function openTheatre(canvas: HTMLCanvasElement, metal: LinearRgb): Theatr
   key.shadow.normalBias = 0.02;
   key.shadow.camera.near = 4;
   key.shadow.camera.far = 30;
-  // The low sun behind draws a warm line along the edges of whatever stands before it.
-  const sun = new DirectionalLight(0xffa858, 1);
+  // The low light behind draws a line along the edges of whatever stands before it.
+  const sun = new DirectionalLight(look.rim, 1);
   sun.position.set(0, 1.2, -6);
   const fill = new AmbientLight(surfaces.tint(0.5), 0.12);
   scene.add(key, key.target, sun, fill);
@@ -192,7 +203,8 @@ export function openTheatre(canvas: HTMLCanvasElement, metal: LinearRgb): Theatr
       return add(geometry, [edge, edge, edge, edge, front, back], parent);
     },
     floor: () => {
-      mirror = new Reflector(new PlaneGeometry(40, 16), { shader: MIRROR, multisample: 0, clipBias: 0.002 });
+      const shader = { ...MIRROR, uniforms: { ...MIRROR.uniforms, strength: { value: look.mirror } } };
+      mirror = new Reflector(new PlaneGeometry(40, 16), { shader, multisample: 0, clipBias: 0.002 });
       mirror.rotation.x = -Math.PI / 2;
       mirror.renderOrder = -1;
       if (!Array.isArray(mirror.material)) {

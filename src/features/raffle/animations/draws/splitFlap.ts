@@ -1,7 +1,6 @@
 import { Float32BufferAttribute, PlaneGeometry, type Mesh } from 'three';
 import { at, easeIn, easeInOut, lerp, range, shuffled, span } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
-import { writeWords } from '../room/surfaces';
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 const LONGEST_ROW = 13;
@@ -59,7 +58,7 @@ export const splitFlap: DrawBuilder = (room, draw) => {
           ((index % across) + 0.5 - across / 2) * CELL.width,
           (Math.floor(index / across) + 0.5 - down / 2) * CELL.height,
         );
-        if (symbol !== ' ') writeWords(pen, symbol, CELL.width * 0.86, CELL.height * 0.9, { maxLines: 1 });
+        if (symbol !== ' ') surfaces.write(pen, symbol, CELL.width * 0.86, CELL.height * 0.9, { maxLines: 1 });
         pen.restore();
       });
     },

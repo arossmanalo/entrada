@@ -20,11 +20,11 @@ function smoothstep(from: number, to: number, value: number): number {
 }
 
 /**
- * The light arriving from one direction. It is the studio the sunburst's metal mirrors, with its
+ * The light arriving from one direction, with `dusk` low behind. It is the studio the sunburst's metal mirrors, with its
  * front light split into tall panels: things here turn and tumble, and the dark between the
  * panels is what runs along their edges and makes metal look like metal.
  */
-function studio(metal: LinearRgb, x: number, y: number, z: number): [number, number, number] {
+function studio(metal: LinearRgb, dusk: LinearRgb, x: number, y: number, z: number): [number, number, number] {
   const base = 0.1 * (0.35 + 0.65 * smoothstep(-0.2, 0.9, y));
   const top = 1.3 * smoothstep(0.72, 0.92, y) * smoothstep(0.25, -0.5, Math.abs(x) - 0.55);
   const rise = 0.12 + 0.88 * smoothstep(-0.3, 0.35, y);
@@ -36,7 +36,6 @@ function studio(metal: LinearRgb, x: number, y: number, z: number): [number, num
   const sides = 2.2 * smoothstep(0.76, 0.9, Math.abs(x)) * smoothstep(-0.12, 0.25, y);
   const sun = 1.8 * smoothstep(0.55, 1, -z) * smoothstep(-0.5, 0.1, y);
   const ceiling = [2.6, 2.1, 1.5] as const;
-  const dusk = [1, 0.42, 0.08] as const;
   const channel = (index: 0 | 1 | 2) =>
     (base + sides) * metal[index] ** 0.75 +
     top * ceiling[index] +
@@ -47,14 +46,14 @@ function studio(metal: LinearRgb, x: number, y: number, z: number): [number, num
 }
 
 /** The studio as a picture for solid things to reflect, sharp or blurred to suit their polish. */
-export function studioReflections(renderer: WebGLRenderer, metal: LinearRgb): Texture {
+export function studioReflections(renderer: WebGLRenderer, metal: LinearRgb, dusk: LinearRgb): Texture {
   const data = new Uint16Array(WIDTH * HEIGHT * 4);
   for (let row = 0; row < HEIGHT; row += 1) {
     const up = ((row + 0.5) / HEIGHT - 0.5) * Math.PI;
     for (let column = 0; column < WIDTH; column += 1) {
       const around = ((column + 0.5) / WIDTH - 0.5) * 2 * Math.PI;
       const flat = Math.cos(up);
-      const light = studio(metal, Math.cos(around) * flat, Math.sin(up), Math.sin(around) * flat);
+      const light = studio(metal, dusk, Math.cos(around) * flat, Math.sin(up), Math.sin(around) * flat);
       const pixel = (row * WIDTH + column) * 4;
       light.forEach((value, channel) => {
         data[pixel + channel] = DataUtils.toHalfFloat(value);

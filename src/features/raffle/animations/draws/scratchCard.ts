@@ -2,7 +2,6 @@ import { CanvasTexture, CircleGeometry, CylinderGeometry, PlaneGeometry } from '
 import { at, easeInOut, easeOut, lerp, range, seededRandom, shuffled, span } from '../room/motion';
 import { scatterFlakes } from '../room/flakes';
 import type { DrawBuilder } from '../room/room';
-import { drawSunburst } from '../room/artwork';
 
 const CARD = { width: 8.4, height: 4.5 };
 const FOIL = { width: 7.3, height: 2.7 };
@@ -37,7 +36,7 @@ export const scratchCard: DrawBuilder = (room, draw) => {
     detail: 200,
     decorate: (brush) => {
       brush.globalAlpha = 0.16;
-      drawSunburst(brush, FOIL.width, FOIL.height, 40);
+      surfaces.look.emblem(brush, FOIL.width, FOIL.height, 40);
       brush.globalAlpha = 1;
     },
   });
@@ -98,7 +97,7 @@ export const scratchCard: DrawBuilder = (room, draw) => {
     surfaces.face('', 1, 1, {
       finish: 'gold',
       detail: 300,
-      decorate: (brush) => drawSunburst(brush, 1, 1, 18),
+      decorate: (brush) => surfaces.look.emblem(brush, 1, 1, 18),
     }),
     coin,
   );

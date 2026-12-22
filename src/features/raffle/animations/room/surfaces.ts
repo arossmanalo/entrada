@@ -13,9 +13,7 @@ import {
 } from 'three';
 import { linesForBox } from '../../../../lib/fitLines';
 import type { LinearRgb } from '../../../../lib/theme/metal';
-
-/** The set's lettering; `StageSet` loads it. */
-export const LETTERING = 'Righteous';
+import type { RoomLook } from './looks';
 
 export type Finish = 'ivory' | 'lacquer' | 'deep' | 'gold';
 
@@ -52,6 +50,15 @@ export interface Surfaces {
     height: number,
     options: Pick<FaceOptions, 'maxLines' | 'largest' | 'detail'> & { ink: 'gold' | 'black' },
   ) => MeshStandardMaterial;
+  /** Writes words as large as the box allows, centred on the pen's origin. */
+  write: (
+    pen: CanvasRenderingContext2D,
+    words: string,
+    width: number,
+    height: number,
+    options?: Pick<FaceOptions, 'maxLines' | 'largest'>,
+  ) => void;
+  look: RoomLook;
   /** The metal raised to a power, as in the stage's shaders, for lights and one-off parts. */
   tint: (power: number, strength?: number) => Color;
 }
@@ -59,8 +66,6 @@ export interface Surfaces {
 /** No picture is painted larger than this, whatever its size and detail. */
 const MOST_PIXELS_ACROSS = 2048;
 const LINE_HEIGHT = 1.06;
-/** From the middle of a line down to where its letters stand, so capitals look centred. */
-const BASELINE = 0.355;
 
 function penFor(width: number, height: number): CanvasRenderingContext2D {
   const canvas = document.createElement('canvas');
@@ -71,36 +76,12 @@ function penFor(width: number, height: number): CanvasRenderingContext2D {
   return pen;
 }
 
-/** Writes words as large as the box allows, centred on the pen's origin. */
-export function writeWords(
-  pen: CanvasRenderingContext2D,
-  words: string,
-  width: number,
-  height: number,
-  { maxLines = 2, largest = Infinity }: { maxLines?: number; largest?: number } = {},
-): void {
-  const lines = linesForBox(words, width / height, maxLines);
-  pen.font = `400 100px ${LETTERING}, sans-serif`;
-  const widest = Math.max(1, ...lines.map((line) => pen.measureText(line).width));
-  const size = Math.min((width / widest) * 100, height / (lines.length * LINE_HEIGHT), largest);
-  // Fonts are set in whole pixels, and a face is measured in units, so the pen is scaled instead.
-  const scale = size / 100;
-  pen.save();
-  pen.scale(scale, scale);
-  pen.textAlign = 'center';
-  lines.forEach((line, index) => {
-    const middle = (index - (lines.length - 1) / 2) * LINE_HEIGHT * 100;
-    pen.fillText(line, 0, middle + BASELINE * 100);
-  });
-  pen.restore();
-}
-
 /** How much of the studio each finish picks up. Pale parts are lit by the key light instead. */
 const STUDIO: Record<Finish, number> = { gold: 1, ivory: 0.4, lacquer: 1, deep: 1 };
 /** Black lacquer mirrors faintly, as on the stage's number; full strength would turn it grey. */
 const LACQUER_MIRROR = 0.3;
 
-export function createSurfaces(metal: LinearRgb, studio: Texture, sharpness: number): Surfaces {
+export function createSurfaces(metal: LinearRgb, look: RoomLook, studio: Texture, sharpness: number): Surfaces {
   const tint = (power: number, strength = 1) =>
     new Color().setRGB(
       metal[0] ** power * strength,
@@ -110,9 +91,9 @@ export function createSurfaces(metal: LinearRgb, studio: Texture, sharpness: num
     );
   const colours: Record<Finish, Color> = {
     gold: tint(1),
-    ivory: tint(0.2, 0.92),
-    lacquer: tint(1.4, 0.004),
-    deep: tint(1.7, 0.085),
+    ivory: tint(...look.ivory),
+    lacquer: tint(...look.lacquer),
+    deep: tint(...look.deep),
   };
   const glass = new MeshStandardMaterial({
     color: 0x000000,
@@ -130,6 +111,23 @@ export function createSurfaces(metal: LinearRgb, studio: Texture, sharpness: num
   glass.blendDst = OneFactor;
   glass.blendSrcAlpha = ZeroFactor;
   glass.blendDstAlpha = OneFactor;
+
+  const write: Surfaces['write'] = (pen, words, width, height, { maxLines = 2, largest = Infinity } = {}) => {
+    const lines = linesForBox(words, width / height, maxLines);
+    pen.font = `${look.weight} 100px ${look.lettering}, sans-serif`;
+    const widest = Math.max(1, ...lines.map((line) => pen.measureText(line).width));
+    const size = Math.min((width / widest) * 100, height / (lines.length * LINE_HEIGHT), largest);
+    // Fonts are set in whole pixels, and a face is measured in units, so the pen is scaled instead.
+    const scale = size / 100;
+    pen.save();
+    pen.scale(scale, scale);
+    pen.textAlign = 'center';
+    lines.forEach((line, index) => {
+      const middle = (index - (lines.length - 1) / 2) * LINE_HEIGHT * 100;
+      pen.fillText(line, 0, middle + look.baseline * 100);
+    });
+    pen.restore();
+  };
 
   const face: Surfaces['face'] = (words, width, height, options) => {
     const { finish, margin = height * 0.14, keyline, maxLines, largest, detail = 230, decorate } = options;
@@ -150,7 +148,7 @@ export function createSurfaces(metal: LinearRgb, studio: Texture, sharpness: num
       }
       decorate?.(pen, ink);
       pen.fillStyle = ink;
-      if (words) writeWords(pen, words, width - margin * 2, height - margin * 2, { maxLines, largest });
+      if (words) write(pen, words, width - margin * 2, height - margin * 2, { maxLines, largest });
       const picture = new CanvasTexture(pen.canvas);
       picture.anisotropy = sharpness;
       return picture;
@@ -177,7 +175,7 @@ export function createSurfaces(metal: LinearRgb, studio: Texture, sharpness: num
     pen.translate(pen.canvas.width / 2, pen.canvas.height / 2);
     pen.scale(scale, scale);
     pen.fillStyle = '#fff';
-    writeWords(pen, text, width, height, { maxLines, largest });
+    write(pen, text, width, height, { maxLines, largest });
     const map = new CanvasTexture(pen.canvas);
     map.colorSpace = SRGBColorSpace;
     map.anisotropy = sharpness;
@@ -214,6 +212,8 @@ export function createSurfaces(metal: LinearRgb, studio: Texture, sharpness: num
     glass,
     face,
     words,
+    write,
+    look,
     tint,
   };
 }

@@ -2,7 +2,6 @@ import { Color, SphereGeometry, TorusGeometry, Vector3 } from 'three';
 import { castOf, exitTimes } from '../room/cast';
 import { at, easeIn, easeInOut, easeOut, lerp, overshoot, smooth, span } from '../room/motion';
 import { resultHeight, type DrawBuilder } from '../room/room';
-import { writeWords } from '../room/surfaces';
 
 const FINALE = 2.4;
 const HEIGHT = 0.95;
@@ -41,8 +40,9 @@ export const orbit: DrawBuilder = (room, draw) => {
   glow.roughness = 0.6;
   const sun = room.add(new SphereGeometry(0.72, 64, 48), glow, system);
   sun.castShadow = false;
-  const dusk = new Color(0.85, 0.3, 0.05);
-  const noon = new Color(2.6, 1.6, 0.7);
+  const [calm, bright] = surfaces.look.sun;
+  const dusk = new Color(...calm);
+  const noon = new Color(...bright);
   const plane = room.group(system);
   plane.rotation.set(TILT, 0, 0.09);
   const tracks = RINGS.map((radius) => {
@@ -61,7 +61,7 @@ export const orbit: DrawBuilder = (room, draw) => {
         // The sheet wraps the whole sphere, and its front is a quarter of the way along.
         pen.translate(-1, 0);
         pen.fillStyle = ink;
-        writeWords(pen, draw.winner, 1.16, 0.8, { maxLines: 3 });
+        surfaces.write(pen, draw.winner, 1.16, 0.8, { maxLines: 3 });
         pen.translate(1, 0);
       },
     }),

@@ -13,8 +13,8 @@ import { drawOnStage, pendingReveals, seededDecoys, type LandedDraw } from '../.
 import { loadDraws } from '../raffle/animations/DrawStage';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
-import { FitText } from '../stage/FitText';
 import { SceneSwitch } from '../stage/SceneSwitch';
+import { StageName } from '../stage/StageName';
 import './RaffleScreen.css';
 
 const PINGS = ['raffle', 'wall_mode', 'check_in'];
@@ -143,7 +143,7 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
       'soon',
       <main className="scene scene--centre">
         <h2 className="raffle__prize">
-          <FitText text="The raffle is coming up" aspect={3.4} />
+          <StageName text="The raffle is coming up" aspect={3.4} />
         </h2>
       </main>,
     );
@@ -216,7 +216,7 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
         ) : (
           <>
             <h2 className="raffle__prize">
-              <FitText text={prize.name} aspect={3.4} />
+              <StageName text={prize.name} aspect={3.4} />
             </h2>
             <p className="raffle__status">{remaining === 0 ? 'All given out' : 'The draw is about to start'}</p>
           </>
