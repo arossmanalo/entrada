@@ -80,7 +80,8 @@ export function ThemeTab() {
               <button
                 key={preset.name}
                 type="button"
-                className={`preset${sameTheme(preset.theme, draft) ? ' preset--on' : ''}`}
+                className="preset"
+                aria-pressed={sameTheme(preset.theme, draft)}
                 onClick={() => applyTheme(preset.theme)}
               >
                 <span className="preset__swatches" aria-hidden="true">

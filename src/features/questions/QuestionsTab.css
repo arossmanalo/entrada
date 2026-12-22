@@ -11,40 +11,6 @@
   gap: var(--s5);
 }
 
-.qna__status {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.qna__choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s4);
-  margin-top: var(--s2);
-}
-
-.qna__choice {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--s2);
-  max-width: 15rem;
-  cursor: pointer;
-}
-
-.qna__choice input {
-  margin: 2px 0 0;
-}
-
-.qna__choice > span {
-  display: grid;
-}
-
-.qna__hint {
-  font-size: var(--t-sm);
-  color: var(--ink-3);
-}
-
 .qna__wall {
   display: grid;
   justify-items: start;

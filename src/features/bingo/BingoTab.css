@@ -33,7 +33,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.bingo-host__button {
+.bingo-host .bingo-host__button {
   min-height: 52px;
   padding-inline: var(--s5);
 }

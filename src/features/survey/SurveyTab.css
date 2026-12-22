@@ -3,40 +3,6 @@
   gap: var(--s6);
 }
 
-.survey__status {
-  margin: 0 0 var(--s2);
-  padding: 0;
-  border: 0;
-}
-
-.survey__choices {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s4);
-  margin-top: var(--s2);
-}
-
-.survey__choice {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--s2);
-  max-width: 16rem;
-  cursor: pointer;
-}
-
-.survey__choice input {
-  margin: 2px 0 0;
-}
-
-.survey__choice > span {
-  display: grid;
-}
-
-.survey__hint {
-  font-size: var(--t-sm);
-  color: var(--ink-3);
-}
-
 .survey__questions {
   display: grid;
   gap: var(--s4);

@@ -9,63 +9,6 @@
   grid-column: 1 / -1;
 }
 
-.event-form__status {
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.event-form__status-options {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--s2);
-}
-
-.event-form__status legend {
-  margin-bottom: var(--s1);
-}
-
-.status-option {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: 2px;
-  padding: var(--s3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-  cursor: pointer;
-}
-
-.status-option input {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.status-option:has(input:focus-visible) {
-  box-shadow: var(--focus-ring);
-}
-
-.status-option--on {
-  border-color: var(--accent);
-}
-
-/* The soft fill behind the chosen status, which slides between them. */
-.status-option__mark {
-  border-radius: var(--r-sm);
-  background: var(--accent-soft);
-}
-
-.status-option__name {
-  font-weight: 600;
-}
-
-.status-option__help {
-  font-size: var(--t-xs);
-  color: var(--ink-3);
-}
-
 .event-form__checks {
   display: grid;
   gap: var(--s3);
@@ -76,8 +19,7 @@
 }
 
 @media (max-width: 640px) {
-  .event-form,
-  .event-form__status-options {
+  .event-form {
     grid-template-columns: 1fr;
   }
 }

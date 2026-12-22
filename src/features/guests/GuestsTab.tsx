@@ -243,11 +243,9 @@ export function GuestsTab() {
                     ) : null}
                     <td>
                       {guest.checkedInAt ? (
-                        <span className="tag tag--ok">
-                          In at {formatClock(guest.checkedInAt, event.timezone)}
-                          {guest.checkInMethod && METHOD_LABELS[guest.checkInMethod]
-                            ? ` · ${METHOD_LABELS[guest.checkInMethod]}`
-                            : ''}
+                        <span className="guests__status">
+                          <span className="tag tag--ok">In at {formatClock(guest.checkedInAt, event.timezone)}</span>
+                          {guest.checkInMethod ? METHOD_LABELS[guest.checkInMethod] : null}
                         </span>
                       ) : (
                         <span className="tag">Not yet</span>

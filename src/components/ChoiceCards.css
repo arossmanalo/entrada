@@ -1,0 +1,74 @@
+.choice-cards {
+  min-width: 0;
+  max-width: 44rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice-cards legend {
+  margin-bottom: var(--s1);
+}
+
+.choice-cards__row {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s2);
+}
+
+.choice-card {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: var(--s3) var(--s4);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: border-color 150ms var(--ease-out);
+}
+
+.choice-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice-card:hover {
+  border-color: var(--ink-3);
+}
+
+.choice-card:has(input:checked) {
+  border-color: var(--accent);
+}
+
+.choice-card:has(input:disabled) {
+  cursor: default;
+}
+
+.choice-card:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+/* The soft fill behind the chosen card, which slides between them. */
+.choice-cards__mark {
+  border-radius: var(--r-sm);
+  background: var(--accent-soft);
+}
+
+.choice-card__name {
+  font-weight: 600;
+}
+
+.choice-card__hint {
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+
+@media (max-width: 640px) {
+  .choice-cards__row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

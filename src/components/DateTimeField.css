@@ -14,7 +14,7 @@
   width: 8.5rem;
 }
 
-.date-time__clear {
+.date-time .date-time__clear {
   flex-shrink: 0;
   width: 44px;
   padding: 0;

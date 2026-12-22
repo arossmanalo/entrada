@@ -25,7 +25,7 @@
   padding: 0;
   border: 0;
   background: none;
-  color: var(--accent);
+  color: var(--link);
   font: inherit;
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -153,14 +153,14 @@
   }
 }
 
-.poll__reveal-select {
+.poll .poll__reveal-select {
   width: auto;
   min-height: 36px;
   padding-block: 0;
 }
 
 @media (pointer: coarse) {
-  .poll__reveal-select {
+  .poll .poll__reveal-select {
     min-height: 44px;
   }
 }

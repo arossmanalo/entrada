@@ -51,16 +51,16 @@
   display: inline-flex;
   background: var(--paper-0);
   border: 1px solid var(--line-strong);
-  border-radius: var(--r-sm);
-  overflow: hidden;
+  border-radius: 999px;
 }
 
 .segmented__item {
-  min-height: 44px;
-  padding: 0 var(--s3);
+  min-height: 42px;
+  padding: 0 var(--s4);
   position: relative;
   z-index: 1;
   border: 0;
+  border-radius: 999px;
   background: transparent;
   font-size: var(--t-sm);
   font-weight: 600;
@@ -69,16 +69,13 @@
   transition: color 240ms var(--ease-out);
 }
 
-.segmented__item + .segmented__item {
-  border-left: 1px solid var(--line-strong);
-}
-
 .segmented__item--on {
   color: var(--on-accent);
 }
 
 /* The ink fill behind the chosen option, which slides between them. */
 .segmented__mark {
+  border-radius: 999px;
   background: var(--accent);
 }
 
@@ -144,6 +141,15 @@
   color: var(--ink-3);
   font-size: var(--t-xs);
   overflow-wrap: anywhere;
+}
+
+.guests__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px var(--s2);
+  color: var(--ink-3);
+  font-size: var(--t-xs);
 }
 
 .guests__row-actions {

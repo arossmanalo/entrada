@@ -1,5 +1,6 @@
 import { useCallback, useState, type FormEvent } from 'react';
 import { Award, Trash2 } from 'lucide-react';
+import { ChoiceCards } from '../../components/ChoiceCards';
 import { Skeleton } from '../../components/Skeleton';
 import { errorMessage } from '../../api/errors';
 import { listGuests } from '../../api/guests';
@@ -159,26 +160,14 @@ export function SurveyTab() {
 
       <section className="section" aria-labelledby="survey-settings-title">
         <h2 id="survey-settings-title">Feedback survey</h2>
-        <fieldset className="survey__status">
-          <legend className="field__label">Survey for guests</legend>
-          <div className="survey__choices">
-            {STATUS_CHOICES.map((choice) => (
-              <label key={choice.value} className="survey__choice">
-                <input
-                  type="radio"
-                  name="survey-status"
-                  checked={survey.status === choice.value}
-                  disabled={busy}
-                  onChange={() => void act(() => setSurveySettings(event.id, { survey_status: choice.value }))}
-                />
-                <span>
-                  <strong>{choice.label}</strong>
-                  <span className="survey__hint">{choice.hint}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <ChoiceCards
+          legend="Survey for guests"
+          name="survey-status"
+          choices={STATUS_CHOICES}
+          value={survey.status}
+          disabled={busy}
+          onChange={(value) => void act(() => setSurveySettings(event.id, { survey_status: value }))}
+        />
         <p className="muted">Answers are kept without names. Guests answer on the same page as polls, from the phone they checked in with.</p>
       </section>
 

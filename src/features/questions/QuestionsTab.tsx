@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Check, EyeOff, Monitor, RotateCcw } from 'lucide-react';
+import { ChoiceCards } from '../../components/ChoiceCards';
 import { Skeleton } from '../../components/Skeleton';
 import { errorMessage } from '../../api/errors';
 import type { QnaStatus } from '../../api/hub';
@@ -137,27 +138,14 @@ export function QuestionsTab() {
   return (
     <div className="qna">
       <div className="qna__controls">
-        <fieldset className="qna__status">
-          <legend className="field__label">Q&amp;A for guests</legend>
-          <div className="qna__choices">
-            {QNA_CHOICES.map((choice) => (
-              <label key={choice.value} className="qna__choice">
-                <input
-                  type="radio"
-                  name="qna-status"
-                  value={choice.value}
-                  checked={loaded.qnaStatus === choice.value}
-                  disabled={busy}
-                  onChange={() => void act(() => setQnaStatus(event.id, choice.value))}
-                />
-                <span>
-                  <strong>{choice.label}</strong>
-                  <span className="qna__hint">{choice.hint}</span>
-                </span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <ChoiceCards
+          legend="Q&A for guests"
+          name="qna-status"
+          choices={QNA_CHOICES}
+          value={loaded.qnaStatus}
+          disabled={busy}
+          onChange={(value) => void act(() => setQnaStatus(event.id, value))}
+        />
         <div className="qna__wall">
           <p className="muted">
             {onWall ? 'The main screen shows the top questions, without names.' : 'The main screen isn’t showing questions.'}

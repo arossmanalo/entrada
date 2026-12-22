@@ -2,12 +2,12 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { showToast } from '../../components/toast';
 import type { EventInput } from '../../api/events';
 import { errorMessage } from '../../api/errors';
-import { EVENT_STATUSES, type EventStatus } from '../../api/types';
+import type { EventStatus } from '../../api/types';
 import { isValidSlug, slugify } from '../../lib/slug';
 import { isValidTimeZone, utcIsoToZonedLocal, zonedLocalToUtcIso } from '../../lib/time';
+import { ChoiceCards } from '../../components/ChoiceCards';
 import { DateTimeField } from '../../components/DateTimeField';
 import { Select } from '../../components/Select';
-import { SlideMark } from '../../components/SlideMark';
 import './EventForm.css';
 
 export type EventDetails = Pick<
@@ -15,13 +15,11 @@ export type EventDetails = Pick<
   'name' | 'slug' | 'startsAt' | 'venue' | 'timezone' | 'status' | 'selfCheckinEnabled' | 'excludePreviousWinners'
 >;
 
-const STATUS_HELP: Record<EventStatus, string> = {
-  draft: 'Hidden. Check-in and the main screen don’t work yet.',
-  open: 'Guests can check in. The main screen is live.',
-  closed: 'Check-in is off. The main screen and raffle still work.',
-};
-
-const STATUS_NAMES: Record<EventStatus, string> = { draft: 'Draft', open: 'Open', closed: 'Closed' };
+const STATUS_CHOICES: { value: EventStatus; label: string; hint: string }[] = [
+  { value: 'draft', label: 'Draft', hint: 'Hidden. Check-in and the main screen don’t work yet.' },
+  { value: 'open', label: 'Open', hint: 'Guests can check in. The main screen is live.' },
+  { value: 'closed', label: 'Closed', hint: 'Check-in is off. The main screen and raffle still work.' },
+];
 
 function timeZones(current: string): string[] {
   const zones = Intl.supportedValuesOf('timeZone');
@@ -140,25 +138,9 @@ export function EventForm({ initial, isNew, submitLabel, onSubmit }: Props) {
         <input className="input" value={venue} maxLength={160} onChange={(event) => setVenue(event.target.value)} />
       </label>
 
-      <fieldset className="event-form__status event-form__wide">
-        <legend className="field__label">Status</legend>
-        <div className="event-form__status-options">
-          <SlideMark className="status-option__mark" selector=".status-option--on" activeKey={status} />
-          {EVENT_STATUSES.map((value) => (
-            <label key={value} className={`status-option${status === value ? ' status-option--on' : ''}`}>
-              <input
-                type="radio"
-                name="status"
-                value={value}
-                checked={status === value}
-                onChange={() => setStatus(value)}
-              />
-              <span className="status-option__name">{STATUS_NAMES[value]}</span>
-              <span className="status-option__help">{STATUS_HELP[value]}</span>
-            </label>
-          ))}
-        </div>
-      </fieldset>
+      <div className="event-form__wide">
+        <ChoiceCards legend="Status" name="status" choices={STATUS_CHOICES} value={status} onChange={setStatus} />
+      </div>
 
       <div className="event-form__wide event-form__checks">
         <label className="check">
