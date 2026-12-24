@@ -1,13 +1,5 @@
--- One guest per phone and one entry per name. Until now only the phone's own memory kept it
--- from checking in a second guest, "Add walk-in" never looked for the name on the list, and
--- two people sending the same new name at the same moment were both added.
--- Guests without a phone are still checked in by the host, whose device has no limit.
-
--- A random id the guest's browser makes up and keeps. Null for host check-ins and for guests
--- who checked in before this migration. Undoing a check-in frees the phone.
-alter table public.check_ins
-  add column device_id text check (device_id ~ '^[0-9a-f]{32}$');
-create unique index check_ins_event_device_idx on public.check_ins (event_id, device_id);
+-- One entry per name. Until now "Add walk-in" never looked for the name on the list, and two
+-- people sending the same new name at the same moment were both added.
 
 -- Everyone adding to one event's list takes turns, so each sees the names added before.
 create function public.lock_guest_list(p_event_id uuid)
@@ -47,16 +39,12 @@ create trigger guests_refuse_duplicate
   when (new.source <> 'imported')
   execute function public.refuse_duplicate_guest();
 
--- Replaced rather than overloaded, so a call without p_device (a page loaded before this
--- change) still finds exactly one function.
-drop function public.self_check_in(text, text, text, text);
-
-create function public.self_check_in(
+-- As in 0016, except that it takes its turn before looking the guest up.
+create or replace function public.self_check_in(
   p_slug text,
   p_full_name text,
   p_email text default null,
-  p_code text default null,
-  p_device text default null
+  p_code text default null
 )
 returns jsonb
 language plpgsql
@@ -69,9 +57,6 @@ declare
   v_host boolean := public.is_admin();
   v_name text := trim(regexp_replace(coalesce(p_full_name, ''), '\s+', ' ', 'g'));
   v_email text := nullif(lower(trim(coalesce(p_email, ''))), '');
-  v_device text := case when not v_host then p_device end;
-  v_same_phone boolean := false;
-  v_guest public.guests%rowtype;
   v_guest_id uuid;
   v_created boolean := false;
   v_inserted integer;
@@ -102,23 +87,7 @@ begin
 
   perform public.lock_guest_list(v_event.id);
 
-  if v_device is not null then
-    select g.* into v_guest
-    from public.check_ins c
-    join public.guests g on g.id = c.guest_id
-    where c.event_id = v_event.id and c.device_id = v_device;
-    if found then
-      -- The same guest again means the first answer never reached the phone.
-      if v_guest.name_key <> public.normalize_name(v_name)
-         and (v_email is null or lower(v_guest.email) is distinct from v_email) then
-        raise exception 'device_already_used' using hint = 'This phone has already checked a guest in.';
-      end if;
-      v_same_phone := true;
-      v_guest_id := v_guest.id;
-    end if;
-  end if;
-
-  if v_guest_id is null and v_email is not null then
+  if v_email is not null then
     select g.id into v_guest_id
     from public.guests g
     where g.event_id = v_event.id and lower(g.email) = v_email
@@ -152,25 +121,22 @@ begin
     v_created := true;
   end if;
 
-  insert into public.check_ins (event_id, guest_id, method, device_id)
-  values (v_event.id, v_guest_id, case when v_host then 'staff' else 'self' end, v_device)
+  insert into public.check_ins (event_id, guest_id, method)
+  values (v_event.id, v_guest_id, case when v_host then 'staff' else 'self' end)
   on conflict (guest_id) do nothing;
   get diagnostics v_inserted = row_count;
 
-  -- The token goes only to the guest's own phone: on the check-in that happened now, or to
-  -- the phone that made it. Typing someone else's name later never hands over their place.
+  -- The token goes only to the guest's own phone, and only on the check-in that happened
+  -- now, so typing someone else's name later never hands over their place.
   return (
     select jsonb_build_object(
       'first_name', public.first_name(g.full_name),
       'already_checked_in', v_inserted = 0,
       'registered_now', v_created,
-      'ticket_token', case when not v_host and (v_inserted = 1 or v_same_phone) then g.ticket_token end
+      'ticket_token', case when v_inserted = 1 and not v_host then g.ticket_token end
     )
     from public.guests g
     where g.id = v_guest_id
   );
 end;
 $$;
-
-revoke execute on function public.self_check_in(text, text, text, text, text) from public;
-grant execute on function public.self_check_in(text, text, text, text, text) to anon, authenticated;

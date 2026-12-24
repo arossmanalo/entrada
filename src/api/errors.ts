@@ -5,8 +5,6 @@ const MESSAGES: Record<string, string> = {
   event_not_found: 'This event link isn’t active. Check the link or ask the organiser.',
   checkin_closed: 'Check-in for this event is closed. Please see the host at the entrance.',
   checkin_code_invalid: 'This check-in link is out of date. Scan the QR code at the venue again.',
-  device_already_used:
-    'This phone has already checked in another guest. If someone with you has no phone, ask the host at the entrance to check them in.',
   guest_duplicate:
     'That name is already on the guest list, so find it there to check them in. If this is someone else with the same name, add a middle name or initial.',
   rate_limited: 'Lots of people are checking in right now. Wait a minute and try again.',
