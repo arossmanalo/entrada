@@ -15,26 +15,26 @@ import {
 } from 'three';
 import { at, coast, easeInOut, lerp, overshoot, range, span } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
-import { fillers } from '../room/cast';
+import { fillers, splitName } from '../room/cast';
 
 const REEL = 1.5;
 const ROUND = Math.PI * 2;
 const WORDS = 10;
 const ROW = (ROUND * REEL) / WORDS;
 const WINDOW = 2.3;
+/** Two reels of one size for every winner: any difference would hint at the name before it stops. */
+const REELS = 2;
+const REEL_WIDTH = 4.2;
+const WIDTH = REELS * REEL_WIDTH;
+const GAP = 0.07;
+/** Stands on the surname's reel for a guest with one name. */
+const DASH = { width: 0.6, height: 0.05 };
 const FINALE = 2.2;
 const COINS = 90;
 const COIN_FROM = 1.6;
 const GRAVITY = 9;
 /** Turning faster than this, the words smear as they would to the eye. */
 const BLUR_SPEED = 3.4;
-
-/** At most three reels: first name, the middle, and last name. */
-function nameParts(name: string): string[] {
-  const words = name.split(' ').filter(Boolean);
-  if (words.length <= 3) return words;
-  return [at(words, 0), words.slice(1, -1).join(' '), at(words, words.length - 1)];
-}
 
 /** A strip of paper wrapped round a drum, its picture upright at the front. */
 function reelGeometry(width: number): PlaneGeometry {
@@ -50,32 +50,25 @@ function reelGeometry(width: number): PlaneGeometry {
   return strip;
 }
 
-/** Reels in a gold cabinet stop one by one, spelling the winner's name part by part. */
+/** Two reels in a gold cabinet stop one after the other: the winner's given names, then the surname. */
 export const slotReels: DrawBuilder = (room, draw) => {
   const { surfaces } = room;
   const { random, seconds } = draw;
-  const parts = nameParts(draw.winner);
-  const letters = parts.map((part) => Math.max(4, part.length + 1));
-  const sum = letters.reduce((all, count) => all + count, 0);
-  const width = Math.min(8.8, Math.max(5, sum * 0.52));
-  const gap = 0.07;
-  const others = fillers(draw, 24).map(nameParts);
+  const others = fillers(draw, 24).map(splitName);
 
   room.floor();
   const machine = room.group();
   machine.position.y = 1.62;
   machine.scale.setScalar(0.92);
 
-  let left = -width / 2;
-  const reels = parts.map((part, order) => {
-    const across = (width * at(letters, order)) / sum;
-    const pool = others.map((name) => name[Math.min(order, name.length - 1)] ?? part);
+  const reels = splitName(draw.winner).map((part, order) => {
+    const pool = others.map((name) => at(name, order));
     const place = Math.floor(random() * WORDS);
     const words = range(WORDS).map((index) =>
       index === place ? part : at(pool, Math.floor(random() * pool.length)),
     );
     const strip = (smears: readonly number[]) =>
-      surfaces.face('', across - gap, ROUND * REEL, {
+      surfaces.face('', REEL_WIDTH - GAP, ROUND * REEL, {
         finish: 'ivory',
         decorate: (pen, ink) => {
           words.forEach((word, index) => {
@@ -86,7 +79,8 @@ export const slotReels: DrawBuilder = (room, draw) => {
             for (const smear of smears) {
               pen.save();
               pen.translate(0, smear * ROW);
-              surfaces.write(pen, word, across - gap - 0.22, ROW * 0.8, { maxLines: 1, largest: 0.66 });
+              if (word) surfaces.write(pen, word, REEL_WIDTH - GAP - 0.36, ROW * 0.8, { largest: 0.66 });
+              else pen.fillRect(-DASH.width / 2, -DASH.height / 2, DASH.width, DASH.height);
               pen.restore();
             }
             pen.restore();
@@ -95,16 +89,15 @@ export const slotReels: DrawBuilder = (room, draw) => {
       });
     const sharp = strip([0]);
     const smeared = strip(range(17).map((index) => (index - 8) * 0.045));
-    const reel = room.add(reelGeometry(across - gap), sharp, machine);
-    reel.position.set(left + across / 2, 0, -REEL - 0.1);
-    left += across;
+    const reel = room.add(reelGeometry(REEL_WIDTH - GAP), sharp, machine);
+    reel.position.set((order + 0.5) * REEL_WIDTH - WIDTH / 2, 0, -REEL - 0.1);
     // How far the drum must turn to bring the winning word to the front.
     const rest = (1 - (place + 0.5) / WORDS) * ROUND;
     return { reel, sharp, smeared, rest };
   });
 
   const frameShape = new Shape();
-  const outer = { x: width / 2 + 0.55, y: WINDOW / 2 + 0.5 };
+  const outer = { x: WIDTH / 2 + 0.55, y: WINDOW / 2 + 0.5 };
   const corner = 0.32;
   frameShape.moveTo(-outer.x + corner, -outer.y);
   frameShape.lineTo(outer.x - corner, -outer.y);
@@ -116,10 +109,10 @@ export const slotReels: DrawBuilder = (room, draw) => {
   frameShape.lineTo(-outer.x, -outer.y + corner);
   frameShape.quadraticCurveTo(-outer.x, -outer.y, -outer.x + corner, -outer.y);
   const hole = new Path();
-  hole.moveTo(-width / 2 - 0.05, -WINDOW / 2);
-  hole.lineTo(-width / 2 - 0.05, WINDOW / 2);
-  hole.lineTo(width / 2 + 0.05, WINDOW / 2);
-  hole.lineTo(width / 2 + 0.05, -WINDOW / 2);
+  hole.moveTo(-WIDTH / 2 - 0.05, -WINDOW / 2);
+  hole.lineTo(-WIDTH / 2 - 0.05, WINDOW / 2);
+  hole.lineTo(WIDTH / 2 + 0.05, WINDOW / 2);
+  hole.lineTo(WIDTH / 2 + 0.05, -WINDOW / 2);
   hole.closePath();
   frameShape.holes.push(hole);
   const frame = room.add(
@@ -131,7 +124,7 @@ export const slotReels: DrawBuilder = (room, draw) => {
   // A black groove follows the frame, as it does the number on the main screen.
   const groove = (y: number) => {
     const line = room.slab(
-      { width: width + 0.5, height: 0.09, depth: 0.05, round: 0.02 },
+      { width: WIDTH + 0.5, height: 0.09, depth: 0.05, round: 0.02 },
       { edge: surfaces.lacquer, front: surfaces.lacquer, parent: machine },
     );
     line.position.set(0, y, 0.355);
@@ -139,12 +132,12 @@ export const slotReels: DrawBuilder = (room, draw) => {
   groove(WINDOW / 2 + 0.26);
   groove(-WINDOW / 2 - 0.26);
   const inside = room.slab(
-    { width: width + 0.9, height: WINDOW + 0.8, depth: 2.2, round: 0.2 },
+    { width: WIDTH + 0.9, height: WINDOW + 0.8, depth: 2.2, round: 0.2 },
     { edge: surfaces.lacquer, front: surfaces.lacquer, parent: machine },
   );
   inside.position.z = -REEL - 0.9;
   const foot = room.slab(
-    { width: width + 1.7, height: 0.26, depth: 1.9, round: 0.08 },
+    { width: WIDTH + 1.7, height: 0.26, depth: 1.9, round: 0.08 },
     { edge: surfaces.gold, front: surfaces.gold, parent: machine },
   );
   foot.position.set(0, -outer.y - 0.15, -0.7);
@@ -158,7 +151,7 @@ export const slotReels: DrawBuilder = (room, draw) => {
   const markerBody = new ExtrudeGeometry(marker, { depth: 0.05, bevelSize: 0.02, bevelThickness: 0.02 });
   for (const side of [-1, 1]) {
     const arrow = room.add(markerBody, surfaces.lacquer, machine);
-    arrow.position.set(side * (width / 2 + 0.1), 0, 0.36);
+    arrow.position.set(side * (WIDTH / 2 + 0.1), 0, 0.36);
     if (side === 1) arrow.rotation.y = Math.PI;
     if (side === 1) arrow.position.z = 0.43;
   }
@@ -177,7 +170,7 @@ export const slotReels: DrawBuilder = (room, draw) => {
     const blind = room.group(machine);
     blind.position.set(0, (side * WINDOW) / 2, 0.08);
     const leaf = room.slab(
-      { width: width + 0.1, height: shutter, depth: 0.06, round: 0.02 },
+      { width: WIDTH + 0.1, height: shutter, depth: 0.06, round: 0.02 },
       { edge: surfaces.gold, front: surfaces.lacquer, parent: blind },
     );
     leaf.position.y = (-side * shutter) / 2;
@@ -208,11 +201,7 @@ export const slotReels: DrawBuilder = (room, draw) => {
 
   const start = 0.75;
   const end = seconds - FINALE;
-  const stops = reels.map((_, order) =>
-    reels.length === 1
-      ? end
-      : lerp(Math.max(lerp(start, end, 0.45), end - 16), end, order / (reels.length - 1)),
-  );
+  const stops = [Math.max(lerp(start, end, 0.45), end - 16), end];
   const runs = reels.map(({ rest }, order) => {
     const length = at(stops, order) - start;
     // The last reel crawls the longest.
@@ -261,7 +250,7 @@ export const slotReels: DrawBuilder = (room, draw) => {
 
     const closer = easeInOut(span(time, end - Math.min(4, end * 0.35), end + 0.4), 2.2);
     const result = easeInOut(span(time, end + 0.2, end + 1.3), 2.2);
-    room.camera.position.set(0, lerp(1.35, 1.5, closer), lerp(9.6, width > 7 ? 9 : 7.8, closer));
+    room.camera.position.set(0, lerp(1.35, 1.5, closer), lerp(9.6, 9, closer));
     // Looking lower lifts the machine clear of the prize's name.
     room.camera.lookAt(0, lerp(lerp(0.95, 1.55, closer), 0.78, result), 0);
     const cheer = span(time, end, end + 0.9);
