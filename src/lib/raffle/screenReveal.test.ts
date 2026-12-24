@@ -50,6 +50,19 @@ describe('drawOnStage', () => {
   });
 });
 
+describe('a draw stopped by the host', () => {
+  const stopped = { ...draw('a', '2026-12-27T10:01:00Z'), prizeId: 'tv' };
+
+  it('is on stage while it plays and leaves once its row is gone', () => {
+    expect(drawOnStage([stopped], pendingReveals([stopped], new Set(), new Set()), null, 'tv')).toBe(stopped);
+    expect(drawOnStage([], pendingReveals([], new Set(), new Set()), null, 'tv')).toBeNull();
+  });
+
+  it('leaves even after its winner is out', () => {
+    expect(drawOnStage<typeof stopped>([], [], { id: 'a', seen: false }, 'tv')).toBeNull();
+  });
+});
+
 describe('seededDecoys', () => {
   const names = ['Ana', 'Ben', 'Cara', 'Dan', 'Eve', 'Ana'];
 

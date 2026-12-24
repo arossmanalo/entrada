@@ -2,7 +2,7 @@ import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useLatest } from '../../hooks/useLatest';
 import { useReducedMotion } from '../../hooks/useReducedMotion';
 import type { AnimationId } from '../../lib/raffle/animationChoice';
-import { DRAW_SECONDS } from '../../lib/raffle/drawLength';
+import { DRAW_SECONDS, INTRO_MS, READY_MS } from '../../lib/raffle/drawLength';
 import { FitText } from '../stage/FitText';
 import { GoldWord } from '../stage/script/GoldWord';
 import { StageName } from '../stage/StageName';
@@ -27,11 +27,6 @@ interface Props {
   /** The draw has landed. The player stays on stage as the result until it is taken off. */
   onDone?: () => void;
 }
-
-/** The announcement holds long enough to read from the back of a hall. */
-const INTRO_MS = 2400;
-/** A draw not ready by now, on a slow connection or laptop, gives way to the plain one. */
-const READY_MS = 7000;
 
 interface Show {
   introOver: boolean;

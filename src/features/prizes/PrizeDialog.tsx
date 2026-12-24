@@ -1,16 +1,12 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { errorMessage } from '../../api/errors';
 import type { PrizeInput } from '../../api/prizes';
-import { ANIMATION_IDS, isAnimationId, SHUFFLE } from '../../lib/raffle/animationChoice';
-import { DRAW_SECONDS } from '../../lib/raffle/drawLength';
+import type { PrizeRow } from '../../api/types';
 import { Select } from '../../components/Select';
-import { ANIMATIONS } from '../raffle/animations/registry';
-import { DrawLengthField } from './DrawLengthField';
+import { prizeProblem } from '../../lib/raffle/prizeProblem';
 
 interface Props {
-  title: string;
-  submitLabel: string;
-  initial: PrizeInput;
+  prize: PrizeRow;
   groups: readonly string[];
   /** Quizzes a prize can be limited to; empty before migration 0005 or with no quizzes. */
   quizzes: readonly { id: string; title: string }[];
@@ -18,21 +14,18 @@ interface Props {
   onClose: () => void;
 }
 
-export function PrizeDialog({ title, submitLabel, initial, groups, quizzes, onSubmit, onClose }: Props) {
+/** Everything about a prize that the one-line add form leaves out. */
+export function PrizeDialog({ prize, groups, quizzes, onSubmit, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
-  const [name, setName] = useState(initial.name);
-  const [description, setDescription] = useState(initial.description ?? '');
-  const [quantity, setQuantity] = useState(String(initial.quantity));
-  const [group, setGroup] = useState(initial.groupLabel ?? '');
-  // A prize can still be saved with an animation the app no longer has; those play as a shuffle.
-  const [animation, setAnimation] = useState(isAnimationId(initial.animation) ? initial.animation : SHUFFLE);
-  const savedSeconds = initial.drawSeconds ?? DRAW_SECONDS.usual;
-  const [drawSeconds, setDrawSeconds] = useState<number>(savedSeconds);
-  const [quizId, setQuizId] = useState(initial.quizId ?? '');
-  const [quizTop, setQuizTop] = useState(String(initial.quizTop ?? 5));
+  const [name, setName] = useState(prize.name);
+  const [description, setDescription] = useState(prize.description ?? '');
+  const [quantity, setQuantity] = useState(String(prize.quantity));
+  const [group, setGroup] = useState(prize.groupLabel ?? '');
+  const [quizId, setQuizId] = useState(prize.quizId ?? '');
+  const [quizTop, setQuizTop] = useState(String(prize.quizTop ?? 5));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const groupOptions = initial.groupLabel && !groups.includes(initial.groupLabel) ? [...groups, initial.groupLabel] : groups;
+  const groupOptions = prize.groupLabel && !groups.includes(prize.groupLabel) ? [...groups, prize.groupLabel] : groups;
 
   useEffect(() => {
     ref.current?.showModal();
@@ -41,13 +34,9 @@ export function PrizeDialog({ title, submitLabel, initial, groups, quizzes, onSu
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
     if (busy) return;
-    const count = Number(quantity);
-    if (!name.trim()) {
-      setError('Give the prize a name.');
-      return;
-    }
-    if (!Number.isInteger(count) || count < 1 || count > 1000) {
-      setError('Quantity must be a whole number from 1 to 1000.');
+    const problem = prizeProblem(name, quantity);
+    if (problem) {
+      setError(problem);
       return;
     }
     const top = Number(quizTop);
@@ -57,19 +46,17 @@ export function PrizeDialog({ title, submitLabel, initial, groups, quizzes, onSu
     }
     // Only send the quiz fields when there is a limit to set or clear, so prizes still
     // save on a database without migration 0013.
-    const quizFields = quizId ? { quizId, quizTop: top } : initial.quizId ? { quizId: null, quizTop: null } : {};
+    const quizFields = quizId ? { quizId, quizTop: top } : prize.quizId ? { quizId: null, quizTop: null } : {};
     setBusy(true);
     setError(null);
     try {
       await onSubmit({
         ...quizFields,
-        ...(drawSeconds === savedSeconds ? {} : { drawSeconds }),
         name: name.trim(),
         description: description.trim() || null,
-        quantity: count,
+        quantity: Number(quantity),
         groupLabel: group || null,
-        animation,
-        imagePath: initial.imagePath,
+        imagePath: prize.imagePath,
       });
       onClose();
     } catch (submitError: unknown) {
@@ -82,7 +69,7 @@ export function PrizeDialog({ title, submitLabel, initial, groups, quizzes, onSu
   return (
     <dialog ref={ref} className="dialog" onClose={onClose} aria-labelledby="prize-dialog-title">
       <form className="dialog__body" onSubmit={(event) => void handleSubmit(event)}>
-        <h2 id="prize-dialog-title">{title}</h2>
+        <h2 id="prize-dialog-title">Edit prize</h2>
         <label className="field">
           <span className="field__label">Prize</span>
           <input
@@ -158,22 +145,6 @@ export function PrizeDialog({ title, submitLabel, initial, groups, quizzes, onSu
             {quizId ? <span className="field__hint">Ties at the cut-off are all in the draw.</span> : null}
           </div>
         ) : null}
-        <label className="field">
-          <span className="field__label">Reveal animation</span>
-          <Select
-            value={animation}
-            onChange={setAnimation}
-            options={[
-              { value: SHUFFLE, label: 'Shuffle', hint: 'A different one each draw' },
-              ...ANIMATION_IDS.map((id) => ({ value: id, label: ANIMATIONS[id].name, hint: ANIMATIONS[id].description })),
-            ]}
-          />
-        </label>
-        <DrawLengthField
-          seconds={drawSeconds}
-          onChange={setDrawSeconds}
-          hint="How long the room waits for the name. Make it longer for the big prizes."
-        />
         {error ? (
           <div className="notice notice--error" role="alert">
             {error}
@@ -184,7 +155,7 @@ export function PrizeDialog({ title, submitLabel, initial, groups, quizzes, onSu
             Cancel
           </button>
           <button className="btn btn--primary" type="submit" disabled={busy}>
-            {busy ? 'Saving…' : submitLabel}
+            {busy ? 'Saving…' : 'Save'}
           </button>
         </div>
       </form>

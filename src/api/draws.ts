@@ -36,6 +36,15 @@ export async function drawWinner(prizeId: string, animation: string): Promise<Dr
   };
 }
 
+/**
+ * Takes back a draw made by mistake, as if it never happened: the prize is free again and the
+ * guest can still win it, which a no-show can't. The main screen drops the draw at once.
+ */
+export async function cancelDraw(drawId: string): Promise<void> {
+  const removed = unwrap(await supabase.from('draws').delete().eq('id', drawId).eq('status', 'won').select('id'));
+  if (!removed || removed.length === 0) throw new Error('It was already stopped, claimed or marked a no-show.');
+}
+
 export async function forfeitDraw(drawId: string): Promise<void> {
   unwrap(await supabase.rpc('forfeit_draw', { p_draw_id: drawId }));
 }

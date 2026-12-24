@@ -246,7 +246,7 @@ Each one explains a change; reduced motion shows the end state at once.
 - **Changing scenes** on the main screen: the old words leave in 380ms, the sun glides to its new place over 1100ms and the new words follow it in. The stage itself never blanks. Scene changes go through `SceneSwitch`.
 - **Welcomes** queue (`arrivalQueue.ts`): each guest holds the stage for 4 seconds, in the order they arrived, and the lights stay down until the last one. Only guests who check in while the arrivals are on screen are greeted; changing the screen ends the queue.
 - **Countdowns** put the rays out one by one. A new guest or a winner sends one flare out along them.
-- **A raffle draw** announces the prize for 2.4 seconds, then plays for the prize's own length, 8 to 60 seconds (12 unless the host changes it). Reduced motion shows the name with no draw. Without 3D graphics, names change in place, slower and slower, for the same time.
+- **A raffle draw** announces the prize for 2.4 seconds, then plays for the length the host picks when drawing, 8 to 60 seconds (12 unless changed). A draw the host stops leaves the stage like any other scene. Reduced motion shows the name with no draw. Without 3D graphics, names change in place, slower and slower, for the same time.
 - **The stage light** is the one ambient motion: rays turning slowly, and a highlight gliding over the number. It paints at 30 frames a second (every frame while gliding) and stands still under reduced motion.
 
 ## Do's and Don'ts

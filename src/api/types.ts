@@ -92,7 +92,6 @@ export interface PrizeRow {
   quantity: number;
   sortOrder: number;
   groupLabel: string | null;
-  animation: string;
   /** How long the draw plays on the main screen (migration 0019). */
   drawSeconds: number;
   imagePath: string | null;
@@ -111,7 +110,6 @@ export function parsePrize(value: unknown): PrizeRow {
     quantity: num(o, 'quantity'),
     sortOrder: num(o, 'sort_order'),
     groupLabel: strOrNull(o, 'group_label'),
-    animation: str(o, 'animation'),
     drawSeconds: o.draw_seconds === undefined ? DRAW_SECONDS.usual : num(o, 'draw_seconds'),
     imagePath: strOrNull(o, 'image_path'),
     quizId: o.quiz_id === undefined ? null : strOrNull(o, 'quiz_id'),

@@ -1,37 +1,36 @@
 import { useCallback, useMemo, useRef, useState } from 'react';
-import { ArrowDown, ArrowUp, Monitor, Pencil, Play, Plus, Presentation, Shuffle, Trash2 } from 'lucide-react';
+import { Play, Presentation, Shuffle, Square } from 'lucide-react';
 import { showToast } from '../../components/toast';
 import { Skeleton } from '../../components/Skeleton';
-import { drawWinner, forfeitDraw, listDraws, setDrawClaimed } from '../../api/draws';
+import { cancelDraw, drawWinner, forfeitDraw, listDraws, setDrawClaimed } from '../../api/draws';
 import { errorMessage } from '../../api/errors';
 import { listGuests } from '../../api/guests';
 import { createPrize, deletePrize, listPrizes, reorderPrizes, updatePrize, type PrizeInput } from '../../api/prizes';
 import { loadQuizzes } from '../../api/quiz';
 import { getScreenPrize, showRaffle } from '../../api/screen';
-import type { DrawRow, PrizeRow } from '../../api/types';
+import type { PrizeRow } from '../../api/types';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
 import { useResource } from '../../hooks/useResource';
-import { isAnimationId, resolveAnimation, SHUFFLE, type AnimationId } from '../../lib/raffle/animationChoice';
+import { resolveAnimation, SHUFFLE, type AnimationId } from '../../lib/raffle/animationChoice';
+import { DRAW_SECONDS } from '../../lib/raffle/drawLength';
 import { prizeRemaining } from '../../lib/raffle/eligibility';
+import { playsUntil, type PlayingDraw } from '../../lib/raffle/playingDraw';
 import { useEventContext } from '../events/eventContext';
-import { ANIMATIONS } from '../raffle/animations/registry';
+import { AddPrizeForm } from './AddPrizeForm';
+import { DrawDialog, type DrawStyle } from './DrawDialog';
 import { PreviewDialog } from './PreviewDialog';
 import { PrizeDialog } from './PrizeDialog';
+import { PrizeItem } from './PrizeItem';
+import { usePlayingDraw } from './usePlayingDraw';
 import './PrizesTab.css';
 
 type Dialog =
-  | { kind: 'add' }
+  | { kind: 'draw' }
   | { kind: 'edit'; prize: PrizeRow }
   | { kind: 'delete'; prize: PrizeRow }
   | { kind: 'preview' };
 
 const SAMPLE_NAMES = ['Sample Guest', 'Maria Santos', 'Juan Dela Cruz', 'Ana Reyes', 'Paolo Garcia', 'Liza Mendoza'];
-
-const STATUS_TEXT: Record<DrawRow['status'], string> = { won: 'Won', claimed: 'Claimed', forfeited: 'No-show' };
-
-function animationLabel(animation: string): string {
-  return isAnimationId(animation) ? ANIMATIONS[animation].name : 'Shuffle animations';
-}
 
 export function PrizesTab() {
   const { event } = useEventContext();
@@ -49,15 +48,19 @@ export function PrizesTab() {
       draws,
       guests,
       quizzes: quizzes.kind === 'ok' ? quizzes.data.quizzes.map((quiz) => ({ id: quiz.id, title: quiz.title })) : [],
+      loadedAt: Date.now(),
     };
   }, [event.id]);
   const data = useResource(load);
-  const { reload } = data;
+  const { reload, setData } = data;
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [lastDraw, setLastDraw] = useState<{ prizeName: string; winner: string } | null>(null);
+  const [stopping, setStopping] = useState(false);
+  const [style, setStyle] = useState<DrawStyle>({ animation: SHUFFLE, seconds: DRAW_SECONDS.usual });
+  const [started, setStarted] = useState<PlayingDraw | null>(null);
   const lastAnimation = useRef<AnimationId | null>(null);
+  const playing = usePlayingDraw(data.data, started);
 
   const prizes = useMemo(() => data.data?.prizes ?? [], [data.data]);
   const draws = useMemo(() => data.data?.draws ?? [], [data.data]);
@@ -85,17 +88,48 @@ export function PrizesTab() {
 
   const screen = data.data?.screen ?? null;
   const onScreenPrizeId = screen?.kind === 'ok' && screen.raffleOnScreen ? (screen.prizeId ?? prizes[0]?.id ?? null) : null;
+  const drawable = prizes
+    .map((prize) => ({ prize, left: prizeRemaining(prize.quantity, prize.id, draws) }))
+    .filter(({ left }) => left > 0);
+  const nextPrize = (drawable.find(({ prize }) => prize.id === onScreenPrizeId) ?? drawable[0])?.prize ?? null;
+  const playingPrize = prizes.find((prize) => prize.id === playing?.prizeId) ?? null;
+  // Told only once the room has seen it.
+  const lastWinner = playing ? null : (draws.find((draw) => draw.id === started?.drawId) ?? null);
+  const lastPrize = prizes.find((prize) => prize.id === lastWinner?.prizeId) ?? null;
 
   /** Puts the prize on the main screen if it isn't there, then draws; the screen plays it. */
-  function drawFor(prize: PrizeRow) {
-    void act(async () => {
-      setLastDraw(null);
-      if (onScreenPrizeId !== prize.id) await showRaffle(event.id, prize.id);
-      const animation = resolveAnimation(prize.animation, lastAnimation.current, Math.random);
-      lastAnimation.current = animation;
-      const result = await drawWinner(prize.id, animation);
-      setLastDraw({ prizeName: prize.name, winner: result.fullName });
-    });
+  async function draw(prizeId: string, chosen: DrawStyle) {
+    const prize = prizes.find((row) => row.id === prizeId);
+    if (!prize) throw new Error('That prize is no longer in the list. Pick another one.');
+    setError(null);
+    setStarted(null);
+    // The main screen takes a draw's length from its prize.
+    if (prize.drawSeconds !== chosen.seconds) await updatePrize(prize.id, { drawSeconds: chosen.seconds });
+    if (onScreenPrizeId !== prize.id) await showRaffle(event.id, prize.id);
+    const animation = resolveAnimation(chosen.animation, lastAnimation.current, Math.random);
+    const { drawId } = await drawWinner(prize.id, animation);
+    lastAnimation.current = animation;
+    setStyle(chosen);
+    setStarted({ drawId, prizeId: prize.id, until: playsUntil(Date.now(), chosen.seconds) });
+    // Not waited for: the draw is on, and it must be possible to stop it on a slow connection.
+    void reload();
+  }
+
+  async function stopDraw({ drawId }: PlayingDraw) {
+    if (stopping) return;
+    setStopping(true);
+    setError(null);
+    try {
+      await cancelDraw(drawId);
+      setStarted(null);
+      setData((current) => ({ ...current, draws: current.draws.filter((row) => row.id !== drawId) }));
+      showToast('Draw stopped. Nobody won, and the prize can be drawn again.');
+    } catch (stopError: unknown) {
+      setError(`Couldn’t stop the draw. ${errorMessage(stopError)}`);
+    } finally {
+      setStopping(false);
+    }
+    void reload();
   }
 
   function move(index: number, delta: number) {
@@ -111,24 +145,28 @@ export function PrizesTab() {
 
   return (
     <div className="prizes">
-      <div className="prizes__head">
-        <p className="muted">
-          Draw from here and the main screen plays each draw. Each winner is picked by the server.
-        </p>
-        <div className="prizes__actions">
-          <button className="btn btn--primary" type="button" onClick={() => setDialog({ kind: 'add' })}>
-            <Plus size={18} aria-hidden="true" />
-            Add prize
-          </button>
-          <button className="btn" type="button" onClick={() => setDialog({ kind: 'preview' })}>
-            <Play size={18} aria-hidden="true" />
-            Preview animations
-          </button>
-          <a className="btn" href={`/admin/e/${event.id}/screen`} target="_blank" rel="noreferrer">
-            <Presentation size={18} aria-hidden="true" />
-            Open main screen
-          </a>
-        </div>
+      <div className="prizes__bar">
+        <AddPrizeForm
+          onAdd={async (name, quantity) => {
+            await createPrize(
+              event.id,
+              { name, description: null, quantity, groupLabel: null, imagePath: null },
+              prizes.length,
+            );
+            await reload();
+            showToast(`${name} added`);
+          }}
+        />
+        {/* One button in one place, so the host never has to look for the way to stop. */}
+        <button
+          className={`btn prizes__draw ${playing ? 'prizes__draw--stop' : 'btn--primary'}`}
+          type="button"
+          disabled={playing ? stopping : busy || nextPrize === null || screen?.kind !== 'ok'}
+          onClick={() => (playing ? void stopDraw(playing) : setDialog({ kind: 'draw' }))}
+        >
+          {playing ? <Square size={18} aria-hidden="true" /> : <Shuffle size={18} aria-hidden="true" />}
+          {playing ? (stopping ? 'Stopping…' : 'Stop draw') : 'Draw'}
+        </button>
       </div>
 
       {data.error ? (
@@ -144,11 +182,17 @@ export function PrizesTab() {
           {error}
         </div>
       ) : null}
-      {lastDraw ? (
-        <p className="notice notice--ok" role="status">
-          {lastDraw.winner} won {lastDraw.prizeName}. The main screen is revealing it now.
-        </p>
-      ) : null}
+      <div role="status">
+        {playing ? (
+          <p className="notice notice--warn">
+            Drawing {playingPrize?.name ?? 'a prize'} on the main screen. If this is a mistake, stop it and nobody wins.
+          </p>
+        ) : lastWinner && lastPrize ? (
+          <p className="notice notice--ok">
+            {lastWinner.guestName} won {lastPrize.name}.
+          </p>
+        ) : null}
+      </div>
       {screen?.kind === 'unavailable' ? (
         <p className="notice notice--warn">Run migration 0017 in Supabase to run the raffle on the main screen.</p>
       ) : null}
@@ -157,168 +201,58 @@ export function PrizesTab() {
       {data.data && prizes.length === 0 ? (
         <div className="empty">
           <h3>No prizes yet</h3>
-          <p>Add each prize with how many to give away. You can limit a prize to one group and pick its animation.</p>
+          <p>Type a prize above and add it. When you’re ready, Draw asks which prize and which animation.</p>
         </div>
       ) : null}
 
       <ol className="panel-list stagger">
-        {prizes.map((prize, index) => {
-          const winners = draws.filter((draw) => draw.prizeId === prize.id);
-          const left = prizeRemaining(prize.quantity, prize.id, draws);
-          return (
-            <li key={prize.id} className="prize">
-              <div className="prize__main">
-                <span className="prize__order tabular">{index + 1}</span>
-                <div className="prize__text">
-                  <h3 className="prize__name">
-                    {prize.name}
-                    {onScreenPrizeId === prize.id ? <span className="tag tag--ok prize__on-screen">On the main screen</span> : null}
-                  </h3>
-                  <p className="prize__meta">
-                    <span className="serial">
-                      {left} of {prize.quantity} left
-                    </span>
-                    {' · '}
-                    {prize.groupLabel ? `${prize.groupLabel} only` : 'Everyone'}
-                    {prize.quizId && prize.quizTop
-                      ? ` · top ${prize.quizTop} of ${quizzes.find((quiz) => quiz.id === prize.quizId)?.title ?? 'a quiz'}`
-                      : ''}
-                    {' · '}
-                    {animationLabel(prize.animation)}
-                    {`, ${prize.drawSeconds} seconds`}
-                  </p>
-                  {prize.description ? <p className="prize__description">{prize.description}</p> : null}
-                </div>
-                <div className="prize__buttons">
-                  <button
-                    className="btn btn--small btn--primary"
-                    type="button"
-                    disabled={busy || left === 0 || screen?.kind !== 'ok'}
-                    onClick={() => drawFor(prize)}
-                  >
-                    <Shuffle size={16} aria-hidden="true" />
-                    {left === 0 ? 'All drawn' : 'Draw'}
-                  </button>
-                  {onScreenPrizeId !== prize.id ? (
-                    <button
-                      className="btn btn--small"
-                      type="button"
-                      disabled={busy || screen?.kind !== 'ok'}
-                      onClick={() => void act(() => showRaffle(event.id, prize.id))}
-                    >
-                      <Monitor size={16} aria-hidden="true" />
-                      Show on screen
-                    </button>
-                  ) : null}
-                  <span className="prize__tools">
-                    <button
-                      className="btn btn--small btn--quiet"
-                      type="button"
-                      aria-label={`Move ${prize.name} up`}
-                      disabled={index === 0 || busy}
-                      onClick={() => move(index, -1)}
-                    >
-                      <ArrowUp size={16} aria-hidden="true" />
-                    </button>
-                    <button
-                      className="btn btn--small btn--quiet"
-                      type="button"
-                      aria-label={`Move ${prize.name} down`}
-                      disabled={index === prizes.length - 1 || busy}
-                      onClick={() => move(index, 1)}
-                    >
-                      <ArrowDown size={16} aria-hidden="true" />
-                    </button>
-                    <button
-                      className="btn btn--small btn--quiet"
-                      type="button"
-                      aria-label={`Edit ${prize.name}`}
-                      onClick={() => setDialog({ kind: 'edit', prize })}
-                    >
-                      <Pencil size={16} aria-hidden="true" />
-                    </button>
-                    <button
-                      className="btn btn--small btn--quiet"
-                      type="button"
-                      aria-label={`Delete ${prize.name}`}
-                      onClick={() => setDialog({ kind: 'delete', prize })}
-                    >
-                      <Trash2 size={16} aria-hidden="true" />
-                    </button>
-                  </span>
-                </div>
-              </div>
-              {winners.length > 0 ? (
-                <table className="table prize__winners">
-                  <tbody>
-                    {winners.map((winner) => (
-                      <tr key={winner.id}>
-                        <td className={winner.status === 'forfeited' ? 'prize__winner--forfeited' : ''}>
-                          {winner.guestName}
-                          {winner.guestGroup ? <span className="muted"> · {winner.guestGroup}</span> : null}
-                        </td>
-                        <td>
-                          <span
-                            className={`tag${winner.status === 'claimed' ? ' tag--ok' : winner.status === 'forfeited' ? ' tag--warn' : ''}`}
-                          >
-                            {STATUS_TEXT[winner.status]}
-                          </span>
-                        </td>
-                        <td className="prize__winner-actions">
-                          {winner.status !== 'forfeited' ? (
-                            <>
-                              <button
-                                className="btn btn--small"
-                                type="button"
-                                disabled={busy}
-                                onClick={() => void act(() => setDrawClaimed(winner.id, winner.status !== 'claimed'))}
-                              >
-                                {winner.status === 'claimed' ? 'Undo claimed' : 'Mark claimed'}
-                              </button>
-                              {winner.status === 'won' ? (
-                                <button
-                                  className="btn btn--small btn--quiet"
-                                  type="button"
-                                  disabled={busy}
-                                  onClick={() => void act(() => forfeitDraw(winner.id))}
-                                >
-                                  No-show
-                                </button>
-                              ) : null}
-                            </>
-                          ) : null}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              ) : null}
-            </li>
-          );
-        })}
+        {prizes.map((prize, index) => (
+          <PrizeItem
+            key={prize.id}
+            prize={prize}
+            place={index + 1}
+            isLast={index === prizes.length - 1}
+            left={prizeRemaining(prize.quantity, prize.id, draws)}
+            quizTitle={prize.quizId ? (quizzes.find((quiz) => quiz.id === prize.quizId)?.title ?? 'a quiz') : null}
+            winners={draws.filter((row) => row.prizeId === prize.id && row.id !== playing?.drawId)}
+            onScreen={onScreenPrizeId === prize.id}
+            drawing={playing?.prizeId === prize.id}
+            canShow={screen?.kind === 'ok' && playing === null}
+            busy={busy}
+            onShow={() => void act(() => showRaffle(event.id, prize.id))}
+            onMove={(delta) => move(index, delta)}
+            onEdit={() => setDialog({ kind: 'edit', prize })}
+            onDelete={() => setDialog({ kind: 'delete', prize })}
+            onClaimed={(winner, claimed) => void act(() => setDrawClaimed(winner.id, claimed))}
+            onNoShow={(winner) => void act(() => forfeitDraw(winner.id))}
+          />
+        ))}
       </ol>
 
-      {dialog?.kind === 'add' ? (
-        <PrizeDialog
-          title="Add a prize"
-          submitLabel="Add prize"
-          initial={{ name: '', description: null, quantity: 1, groupLabel: null, animation: SHUFFLE, imagePath: null }}
-          groups={groups}
-          quizzes={quizzes}
+      <div className="prizes__more">
+        <button className="btn btn--small" type="button" onClick={() => setDialog({ kind: 'preview' })}>
+          <Play size={16} aria-hidden="true" />
+          Preview animations
+        </button>
+        <a className="btn btn--small" href={`/admin/e/${event.id}/screen`} target="_blank" rel="noreferrer">
+          <Presentation size={16} aria-hidden="true" />
+          Open main screen
+        </a>
+      </div>
+
+      {dialog?.kind === 'draw' && nextPrize ? (
+        <DrawDialog
+          prizes={drawable}
+          initialPrizeId={nextPrize.id}
+          initialStyle={style}
           onClose={() => setDialog(null)}
-          onSubmit={async (prize: PrizeInput) => {
-            await createPrize(event.id, prize, prizes.length);
-            await reload();
-            showToast(`${prize.name} added`);
-          }}
+          onDraw={draw}
         />
       ) : null}
 
       {dialog?.kind === 'edit' ? (
         <PrizeDialog
-          title="Edit prize"
-          submitLabel="Save"
-          initial={dialog.prize}
+          prize={dialog.prize}
           groups={groups}
           quizzes={quizzes}
           onClose={() => setDialog(null)}

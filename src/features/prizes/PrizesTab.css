@@ -3,15 +3,39 @@
   gap: var(--s4);
 }
 
-.prizes__head {
+/* Adding a prize and drawing one, side by side on one line. */
+.prizes__bar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-start;
-  gap: var(--s3);
+  align-items: flex-end;
+  gap: var(--s2);
 }
 
-.prizes__actions {
+.add-prize {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) 6.5rem auto;
+  align-items: end;
+  gap: var(--s2);
+}
+
+.add-prize__error {
+  grid-column: 1 / -1;
+  /* Above the fields, so the row they share with Draw stays level. */
+  order: -1;
+}
+
+.prizes__draw {
+  min-width: 8.5rem;
+}
+
+/* Beats .btn and its hover, wherever this file loads. */
+.prizes__bar .btn.prizes__draw--stop {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--paper-0);
+}
+
+.prizes__more {
   display: flex;
   flex-wrap: wrap;
   gap: var(--s2);
@@ -63,14 +87,6 @@
   color: var(--ink-2);
 }
 
-.prize__buttons {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: var(--s1);
-}
-
 .prize__tools {
   display: flex;
 }
@@ -101,13 +117,30 @@
 }
 
 @media (max-width: 640px) {
+  .prizes__bar {
+    display: grid;
+    gap: var(--s3);
+  }
+
+  .add-prize {
+    grid-template-columns: 6.5rem 1fr;
+  }
+
+  .add-prize__name {
+    grid-column: 1 / -1;
+  }
+
+  .prizes__draw {
+    min-height: 52px;
+  }
+
   .prize__main {
     grid-template-columns: auto 1fr;
   }
 
-  .prize__buttons {
+  .prize__tools {
     grid-column: 1 / -1;
-    justify-content: flex-start;
+    justify-content: space-between;
   }
 
   /* Each winner becomes a block: the name on its own line, then the status and what to do. */
