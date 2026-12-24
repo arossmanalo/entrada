@@ -17,23 +17,25 @@ export interface SelfCheckInResult {
 }
 
 /**
- * Guests pass the venue QR's code; the signed-in host passes none and may check anyone in.
- * Before the venue QR migration has run, the server only knows the call without a code.
+ * Guests pass the venue QR's code and their phone's id, which the server lets check in one
+ * guest per event; the signed-in host passes neither and may check anyone in.
  */
 export async function selfCheckIn(
   slug: string,
   fullName: string,
   email: string | null,
   code: string | null,
+  deviceId: string | null,
 ): Promise<SelfCheckInResult> {
-  let result = await supabase.rpc('self_check_in', {
-    p_slug: slug,
-    p_full_name: fullName,
-    p_email: email,
-    p_code: code,
-  });
+  const typed = { p_slug: slug, p_full_name: fullName, p_email: email };
+  let result = await supabase.rpc('self_check_in', { ...typed, p_code: code, p_device: deviceId });
+  // Before the one-guest-per-phone migration (0021) the server doesn't know the phone's id,
+  // and before the venue QR one (0016) it doesn't know the code either.
   if (result.error && isMissingSchema(result.error)) {
-    result = await supabase.rpc('self_check_in', { p_slug: slug, p_full_name: fullName, p_email: email });
+    result = await supabase.rpc('self_check_in', { ...typed, p_code: code });
+  }
+  if (result.error && isMissingSchema(result.error)) {
+    result = await supabase.rpc('self_check_in', typed);
   }
   const o = obj(unwrap(result), 'check-in result');
   return {

@@ -1860,6 +1860,114 @@ end $$;
 reset role;
 -- 'Out loud' stays open for the simultaneous presses in the test script.
 
+-- One guest per phone, one entry per name; the host may check in any number of guests.
+insert into public.events (id, slug, name, status) values
+  ('10000000-0000-0000-0000-000000000021', 'one-each', 'One each', 'open'),
+  ('10000000-0000-0000-0000-000000000022', 'next-party', 'Next party', 'open');
+insert into public.guests (event_id, full_name, email, source) values
+  ('10000000-0000-0000-0000-000000000021', 'Lola Remedios', 'lola@x.com', 'imported'),
+  ('10000000-0000-0000-0000-000000000021', 'Maria Santos', 'maria1@x.com', 'imported'),
+  ('10000000-0000-0000-0000-000000000021', 'Maria Santos', 'maria2@x.com', 'imported');
+do $$
+begin
+  perform set_config('test.one_code', checkin_code, false) from public.events where slug = 'one-each';
+  perform set_config('test.next_code', checkin_code, false) from public.events where slug = 'next-party';
+  perform set_config('request.jwt.claim.sub', '', false);
+end $$;
+set role anon;
+do $$
+declare
+  v jsonb;
+  v_token text;
+  v_code text := current_setting('test.one_code');
+  v_phone text := repeat('a', 32);
+begin
+  v := public.self_check_in('one-each', 'Tito Boy', null, v_code, v_phone);
+  v_token := v ->> 'ticket_token';
+  if v_token is null or not (v ->> 'registered_now')::boolean then raise exception 'FAIL: first guest on a phone %', v; end if;
+
+  -- A second guest from the same phone is refused, whether new or on the list.
+  begin
+    perform public.self_check_in('one-each', 'Tita Baby', null, v_code, v_phone);
+    raise exception 'FAIL: a phone registered a second guest';
+  exception when raise_exception then
+    if sqlerrm <> 'device_already_used' then raise; end if;
+  end;
+  begin
+    perform public.self_check_in('one-each', 'Lola Remedios', 'lola@x.com', v_code, v_phone);
+    raise exception 'FAIL: a phone checked in a second guest';
+  exception when raise_exception then
+    if sqlerrm <> 'device_already_used' then raise; end if;
+  end;
+
+  -- The same guest again (the first answer was lost on the way) gets the same ticket back.
+  v := public.self_check_in('one-each', ' tito  BOY', null, v_code, v_phone);
+  if v ->> 'ticket_token' is distinct from v_token or not (v ->> 'already_checked_in')::boolean then
+    raise exception 'FAIL: same guest on the same phone %', v;
+  end if;
+
+  -- That name from another phone adds nobody and gets no ticket.
+  v := public.self_check_in('one-each', 'Tito Boy', null, v_code, repeat('b', 32));
+  if not (v ->> 'already_checked_in')::boolean or v ->> 'ticket_token' is not null then
+    raise exception 'FAIL: same name from another phone %', v;
+  end if;
+
+  -- One phone, two guests with the same name: the second stays free for its own guest.
+  perform public.self_check_in('one-each', 'Maria Santos', null, v_code, repeat('c', 32));
+  v := public.self_check_in('one-each', 'Maria Santos', null, v_code, repeat('c', 32));
+  if not (v ->> 'already_checked_in')::boolean then raise exception 'FAIL: phone took both namesakes %', v; end if;
+
+  -- The limit is per event, and a page loaded before phones had ids still works.
+  v := public.self_check_in('next-party', 'Tita Baby', null, current_setting('test.next_code'), v_phone);
+  if v ->> 'ticket_token' is null then raise exception 'FAIL: phone blocked at another event %', v; end if;
+  v := public.self_check_in(p_slug => 'one-each', p_full_name => 'Old Page', p_email => null, p_code => v_code);
+  if v ->> 'ticket_token' is null then raise exception 'FAIL: check-in without a phone id %', v; end if;
+end $$;
+reset role;
+
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+do $$
+declare
+  v jsonb;
+  v_event uuid := '10000000-0000-0000-0000-000000000021';
+begin
+  -- The host checks in guests without phones one after another, even if a phone id is sent.
+  v := public.self_check_in('one-each', 'Lola Remedios', null, null, repeat('a', 32));
+  if (v ->> 'already_checked_in')::boolean then raise exception 'FAIL: host blocked by a phone id %', v; end if;
+  v := public.self_check_in('one-each', 'Lolo Ambo', null, null, repeat('a', 32));
+  if not (v ->> 'registered_now')::boolean then raise exception 'FAIL: host''s second guest %', v; end if;
+
+  -- "Add walk-in" refuses a name already on the list, however it is typed.
+  begin
+    insert into public.guests (event_id, full_name, source) values (v_event, ' LOLO  ámbo ', 'walk_in');
+    raise exception 'FAIL: walk-in added twice';
+  exception when raise_exception then
+    if sqlerrm <> 'guest_duplicate' then raise; end if;
+  end;
+  insert into public.guests (event_id, full_name, source) values (v_event, 'Lolo Ambo Jr', 'walk_in');
+  insert into public.guests (event_id, full_name, source)
+    values ('10000000-0000-0000-0000-000000000022', 'Lolo Ambo', 'walk_in');
+
+  -- Undoing a check-in, or removing the guest, frees the phone that made it.
+  delete from public.check_ins c using public.guests g
+    where g.id = c.guest_id and g.event_id = v_event and g.name_key = 'tito boy';
+  delete from public.guests where event_id = v_event and email = 'maria1@x.com';
+  delete from public.guests where event_id = v_event and email = 'maria2@x.com';
+end $$;
+reset role;
+do $$ begin perform set_config('request.jwt.claim.sub', '', false); end $$;
+set role anon;
+do $$
+declare v jsonb;
+begin
+  v := public.self_check_in('one-each', 'Tita Baby', null, current_setting('test.one_code'), repeat('a', 32));
+  if v ->> 'ticket_token' is null then raise exception 'FAIL: phone not freed by an undo %', v; end if;
+  v := public.self_check_in('one-each', 'Maria Cruz', null, current_setting('test.one_code'), repeat('c', 32));
+  if v ->> 'ticket_token' is null then raise exception 'FAIL: phone not freed by a removal %', v; end if;
+end $$;
+reset role;
+
 -- Prize for the concurrency check (run separately by the test script).
 insert into public.prizes (id, event_id, name, quantity) values
   ('30000000-0000-0000-0000-000000000099', '10000000-0000-0000-0000-000000000001', 'Race', 1);

@@ -5,6 +5,7 @@ import { selfCheckIn, type SelfCheckInResult } from '../../api/public';
 import { cleanName } from '../../lib/names/normalize';
 import { useSession } from '../auth/session';
 import { ArrivedMark } from './ArrivedMark';
+import { deviceId } from './deviceId';
 import { PublicMessage, PublicShell } from './PublicShell';
 import { rememberedTicket, rememberTicket } from './rememberedTicket';
 import { usePublicEvent } from './usePublicEvent';
@@ -120,8 +121,9 @@ export function CheckInPage() {
         nameLabel="Your full name"
         emailLabel="Email you registered with"
         submitLabel="I’m here"
+        note="One guest per phone. Anyone without a phone can check in with the host at the entrance."
         onSubmit={async (name, email) => {
-          const checkIn = await selfCheckIn(slug, name, email, code);
+          const checkIn = await selfCheckIn(slug, name, email, code, deviceId());
           if (checkIn.ticketToken) {
             rememberTicket(slug, checkIn.ticketToken);
             setSavedTicket(checkIn.ticketToken);
@@ -146,7 +148,11 @@ function HostCheckIn({ slug }: { slug: string }) {
       >
         {checkIn.alreadyCheckedIn ? null : <ArrivedMark />}
         <h2>{checkIn.alreadyCheckedIn ? `${name} was already checked in` : `${name} is checked in`}</h2>
-        <p>{checkIn.alreadyCheckedIn ? 'Nothing changed.' : 'They’re on the attendance list and in the raffle.'}</p>
+        <p>
+          {checkIn.alreadyCheckedIn
+            ? 'Nothing changed. If this is someone else with the same name, add a middle name or initial.'
+            : 'They’re on the attendance list and in the raffle.'}
+        </p>
         <button className="ev-btn" type="button" onClick={() => setResult(null)}>
           Check in another guest
         </button>
@@ -161,7 +167,7 @@ function HostCheckIn({ slug }: { slug: string }) {
       emailLabel="Email they registered with"
       submitLabel="Check in"
       note="You’re signed in as the host, so you can check in guests who don’t have a phone."
-      onSubmit={async (name, email) => setResult({ name, checkIn: await selfCheckIn(slug, name, email, null) })}
+      onSubmit={async (name, email) => setResult({ name, checkIn: await selfCheckIn(slug, name, email, null, null) })}
     />
   );
 }

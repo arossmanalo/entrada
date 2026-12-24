@@ -319,9 +319,13 @@ export function GuestsTab() {
           groups={groups}
           onClose={() => setDialog(null)}
           onSubmit={async (guest, checkInNow) => {
-            const created = await addGuest(event.id, guest, 'walk_in');
-            if (checkInNow) await checkInGuest(event.id, created.id);
-            await reload();
+            try {
+              const created = await addGuest(event.id, guest, 'walk_in');
+              if (checkInNow) await checkInGuest(event.id, created.id);
+            } finally {
+              // Also after a refusal: the name already on the list may have been added elsewhere.
+              await reload();
+            }
             showToast(checkInNow ? `${guest.fullName} added and checked in` : `${guest.fullName} added`);
           }}
         />
