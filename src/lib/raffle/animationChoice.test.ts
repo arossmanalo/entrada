@@ -15,7 +15,8 @@ describe('resolveAnimation', () => {
   });
 
   it('treats unknown stored values as shuffle', () => {
-    expect(ANIMATION_IDS).toContain(resolveAnimation('confetti-cannon', null, () => 0.3));
+    // Prizes from before the slot reels were taken out can still be saved with them.
+    expect(ANIMATION_IDS).toContain(resolveAnimation('slot-reel', null, () => 0.3));
   });
 
   it('covers every animation across the random range', () => {

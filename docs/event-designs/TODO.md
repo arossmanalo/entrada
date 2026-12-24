@@ -23,7 +23,7 @@ These are added beside them.
 - [ ] Christmas: **Parol**. Bulbs chase, water shimmers; the lights burst outward
 
 Each design is finished only when it covers every main screen: arrivals, raffle, polls, awards,
-quiz, Q&A, bingo, photos, teams, the timer and the entrance sign, with the 18 raffle draws recoloured and lit to
+quiz, Q&A, bingo, photos, teams, the timer and the entrance sign, with the 17 raffle draws recoloured and lit to
 match (`room/looks.ts`). It also needs a still version for people who turn motion off and for weak laptops.
 
 ## Check before going live

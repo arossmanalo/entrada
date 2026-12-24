@@ -26,23 +26,6 @@ export function fillers({ winner, others }: Draw, count: number): string[] {
   return Array.from({ length: count }, (_, index) => at(source, index % source.length));
 }
 
-/** Words that open a surname of more than one, as in Dela Cruz, De Los Santos or San Juan. */
-const SURNAME_OPENERS = new Set(
-  ['da', 'de', 'del', 'dela', 'delos', 'di', 'la', 'las', 'los', 'san', 'santa', 'santo', 'sta', 'sto', 'van', 'von'],
-);
-const SUFFIXES = new Set(['jr', 'sr', 'ii', 'iii', 'iv', 'v']);
-
-/** A name's given names and its surname with any suffix. A name of one word has no surname. */
-export function splitName(name: string): [given: string, surname: string] {
-  const words = name.split(' ').filter(Boolean);
-  const plain = words.map((word) => word.toLowerCase().replace(/[.,]/g, ''));
-  let from = words.length - 1;
-  while (from > 1 && SUFFIXES.has(at(plain, from))) from -= 1;
-  while (from > 1 && SURNAME_OPENERS.has(at(plain, from - 1))) from -= 1;
-  if (from < 1) return [words.join(' '), ''];
-  return [words.slice(0, from).join(' '), words.slice(from).join(' ')];
-}
-
 export interface Exit {
   index: number;
   time: number;

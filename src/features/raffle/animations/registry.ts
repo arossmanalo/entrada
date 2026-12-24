@@ -7,7 +7,6 @@ export interface AnimationInfo {
 
 /** What each draw is called in the admin. The draws themselves load only where they play. */
 export const ANIMATIONS: Record<AnimationId, AnimationInfo> = {
-  'slot-reel': { name: 'Slot reels', description: 'Reels stop one by one and spell the name.' },
   'prize-wheel': { name: 'Prize wheel', description: 'A wheel of names spins to a stop.' },
   'raffle-drum': { name: 'Raffle drum', description: 'A ticket flies out of a turning drum.' },
   'split-flap': { name: 'Departures board', description: 'Letters flip and lock in out of order.' },

@@ -30,7 +30,7 @@ const SAMPLE_NAMES = ['Sample Guest', 'Maria Santos', 'Juan Dela Cruz', 'Ana Rey
 const STATUS_TEXT: Record<DrawRow['status'], string> = { won: 'Won', claimed: 'Claimed', forfeited: 'No-show' };
 
 function animationLabel(animation: string): string {
-  return isAnimationId(animation) ? ANIMATIONS[animation].name : 'Shuffle';
+  return isAnimationId(animation) ? ANIMATIONS[animation].name : 'Shuffle animations';
 }
 
 export function PrizesTab() {
@@ -184,7 +184,7 @@ export function PrizesTab() {
                       ? ` · top ${prize.quizTop} of ${quizzes.find((quiz) => quiz.id === prize.quizId)?.title ?? 'a quiz'}`
                       : ''}
                     {' · '}
-                    {prize.animation === SHUFFLE ? 'Shuffle animations' : animationLabel(prize.animation)}
+                    {animationLabel(prize.animation)}
                     {`, ${prize.drawSeconds} seconds`}
                   </p>
                   {prize.description ? <p className="prize__description">{prize.description}</p> : null}

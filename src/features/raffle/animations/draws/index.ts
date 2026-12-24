@@ -15,14 +15,12 @@ import { recordCrate } from './recordCrate';
 import { scratchCard } from './scratchCard';
 import { sealedEnvelope } from './sealedEnvelope';
 import { shrinkingRing } from './shrinkingRing';
-import { slotReels } from './slotReels';
 import { splitFlap } from './splitFlap';
 import { starLock } from './starLock';
 import { typewriter } from './typewriter';
 
 const DRAWS: Record<AnimationId, DrawBuilder> = {
   'prize-wheel': prizeWheel,
-  'slot-reel': slotReels,
   'raffle-drum': raffleDrum,
   'split-flap': splitFlap,
   elimination: lastStanding,

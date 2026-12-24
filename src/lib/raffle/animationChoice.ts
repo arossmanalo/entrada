@@ -1,5 +1,4 @@
 export const ANIMATION_IDS = [
-  'slot-reel',
   'prize-wheel',
   'raffle-drum',
   'split-flap',

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { errorMessage } from '../../api/errors';
 import type { PrizeInput } from '../../api/prizes';
-import { ANIMATION_IDS, SHUFFLE } from '../../lib/raffle/animationChoice';
+import { ANIMATION_IDS, isAnimationId, SHUFFLE } from '../../lib/raffle/animationChoice';
 import { DRAW_SECONDS } from '../../lib/raffle/drawLength';
 import { Select } from '../../components/Select';
 import { ANIMATIONS } from '../raffle/animations/registry';
@@ -24,7 +24,8 @@ export function PrizeDialog({ title, submitLabel, initial, groups, quizzes, onSu
   const [description, setDescription] = useState(initial.description ?? '');
   const [quantity, setQuantity] = useState(String(initial.quantity));
   const [group, setGroup] = useState(initial.groupLabel ?? '');
-  const [animation, setAnimation] = useState(initial.animation);
+  // A prize can still be saved with an animation the app no longer has; those play as a shuffle.
+  const [animation, setAnimation] = useState(isAnimationId(initial.animation) ? initial.animation : SHUFFLE);
   const savedSeconds = initial.drawSeconds ?? DRAW_SECONDS.usual;
   const [drawSeconds, setDrawSeconds] = useState<number>(savedSeconds);
   const [quizId, setQuizId] = useState(initial.quizId ?? '');

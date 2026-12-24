@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { castOf, exitTimes, fillers, splitName } from './cast';
+import { castOf, exitTimes, fillers } from './cast';
 import { seededRandom } from './motion';
 
 const draw = (others: string[]) => ({ winner: 'Win', others, seconds: 12, random: seededRandom(1) });
@@ -22,22 +22,6 @@ describe('fillers', () => {
   it('repeats names to reach the count', () => {
     expect(fillers(draw(['A', 'B']), 5)).toEqual(['A', 'B', 'A', 'B', 'A']);
     expect(fillers(draw([]), 2)).toEqual(['Win', 'Win']);
-  });
-});
-
-describe('splitName', () => {
-  it.each([
-    ['Liza Pascual', 'Liza', 'Pascual'],
-    ['Aryl Ross Manalo', 'Aryl Ross', 'Manalo'],
-    ['Maria Cristina Reyes Santos', 'Maria Cristina Reyes', 'Santos'],
-    ['Juan dela Cruz', 'Juan', 'dela Cruz'],
-    ['Ana Marie De Los Santos', 'Ana Marie', 'De Los Santos'],
-    ['Jose Sta. Maria Jr.', 'Jose', 'Sta. Maria Jr.'],
-    ['Santa Reyes', 'Santa', 'Reyes'],
-    ['  Ben   Cruz ', 'Ben', 'Cruz'],
-    ['Cherry', 'Cherry', ''],
-  ])('splits %s', (name, given, surname) => {
-    expect(splitName(name)).toEqual([given, surname]);
   });
 });
 
