@@ -131,7 +131,7 @@ begin
   if (select count(*) from public.check_ins where event_id = '10000000-0000-0000-0000-000000000001') <> 3 then
     raise exception 'FAIL: expected 3 check-ins';
   end if;
-  if (select count(*) from realtime.sent where topic = 'wall:open-night') <> 3 then
+  if (select count(*) from realtime.sent where topic = 'wall:open-night:crowd' and event = 'check_in') <> 3 then
     raise exception 'FAIL: expected 3 wall broadcasts';
   end if;
   if exists (select 1 from realtime.sent where payload::text ilike '%Peña%') then
@@ -366,7 +366,7 @@ begin
   if (select count(*) from public.poll_votes where poll_id = '40000000-0000-0000-0000-000000000001') <> 1 then
     raise exception 'FAIL: expected one vote row';
   end if;
-  if not exists (select 1 from realtime.sent where topic = 'wall:open-night' and event = 'poll_vote' and payload = '{}'::jsonb) then
+  if not exists (select 1 from realtime.sent where topic = 'wall:open-night:crowd' and event = 'poll_vote' and payload = '{}'::jsonb) then
     raise exception 'FAIL: vote did not ping the wall';
   end if;
   begin
@@ -536,6 +536,9 @@ do $$
 begin
   if not exists (select 1 from realtime.sent where topic = 'wall:open-night' and event = 'qna' and payload = '{}'::jsonb) then
     raise exception 'FAIL: Q&A changes did not ping the wall';
+  end if;
+  if not exists (select 1 from realtime.sent where topic = 'wall:open-night:crowd' and event = 'qna_crowd') then
+    raise exception 'FAIL: a new question or a like did not ping the host';
   end if;
 end $$;
 
@@ -768,7 +771,7 @@ reset role;
 delete from public.quizzes where id = current_setting('test.quiz2')::uuid;
 do $$
 begin
-  if not exists (select 1 from realtime.sent where topic = 'wall:open-night' and event = 'quiz_answer') then
+  if not exists (select 1 from realtime.sent where topic = 'wall:open-night:crowd' and event = 'quiz_answer') then
     raise exception 'FAIL: answers did not ping the wall';
   end if;
   if not exists (select 1 from realtime.sent where topic = 'wall:open-night' and event = 'quiz') then
@@ -1891,5 +1894,32 @@ reset role;
 -- Prize for the concurrency check (run separately by the test script).
 insert into public.prizes (id, event_id, name, quantity) values
   ('30000000-0000-0000-0000-000000000099', '10000000-0000-0000-0000-000000000001', 'Race', 1);
+
+-- A full room (0022): 200 guests sign in within a minute, and phones hear none of it.
+insert into public.events (id, slug, name, status, self_checkin_enabled, checkin_code) values
+  ('10000000-0000-0000-0000-0000000000c2', 'full-room', 'Full room', 'open', true, 'k');
+delete from realtime.sent;
+set role anon;
+do $$ begin perform set_config('request.jwt.claim.sub', '', false); end $$;
+do $$
+begin
+  for i in 1..200 loop
+    perform public.self_check_in('full-room', 'Guest ' || translate(i::text, '0123456789', 'abcdefghij'), null, 'k');
+  end loop;
+end $$;
+reset role;
+do $$
+begin
+  if (select count(*) from public.check_ins where event_id = '10000000-0000-0000-0000-0000000000c2') <> 200 then
+    raise exception 'FAIL: a full room could not sign in at once';
+  end if;
+  if exists (
+    select 1 from realtime.sent
+    where event in ('check_in', 'poll_vote', 'quiz_answer', 'qna_crowd') and topic not like 'wall:%:crowd'
+  ) then
+    raise exception 'FAIL: the crowd was sent to every phone';
+  end if;
+end $$;
+delete from public.events where id = '10000000-0000-0000-0000-0000000000c2';
 
 \echo 'checks.sql: all checks passed'

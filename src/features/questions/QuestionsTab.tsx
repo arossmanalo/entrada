@@ -18,7 +18,7 @@ import { formatClock } from '../../lib/time';
 import { useEventContext } from '../events/eventContext';
 import './QuestionsTab.css';
 
-const PINGS = ['qna', 'wall_mode'];
+const PINGS = ['qna', 'qna_crowd', 'wall_mode'];
 
 const QNA_CHOICES: { value: QnaStatus; label: string; hint: string }[] = [
   { value: 'off', label: 'Off', hint: 'Guests don’t see Q&A.' },

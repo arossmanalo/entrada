@@ -35,7 +35,7 @@ const LISTED = 50;
 const ROOMY_MAX = 4;
 /** An answer longer than this needs smaller type to keep to its row. */
 const LONG_CHOICE = 60;
-const PINGS = ['check_in', 'poll', 'poll_vote', 'wall_mode', 'qna', 'quiz', 'quiz_answer', 'bingo', 'teams', 'pick', 'timer', 'photos'];
+const PINGS = ['check_in', 'poll', 'poll_vote', 'wall_mode', 'qna', 'qna_crowd', 'quiz', 'quiz_answer', 'bingo', 'teams', 'pick', 'timer', 'photos'];
 /** The room is watching for who pressed first, so these don't wait to be gathered up. */
 const TRIVIA_PINGS = ['trivia'];
 /** The ping is the fast path; this resync covers missed messages and reconnects. */
