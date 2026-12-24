@@ -29,22 +29,13 @@ export function ScriptTitleCard({
 }) {
   const name = splitAtNumber(event.name);
   const day = eventDay(event.startsAt, event.timezone);
-  const [headline, rest] = name?.before ? [name.before, name.after] : [name?.after ?? '', ''];
 
   return (
     <div className={`title-card script-title${name ? '' : ' script-title--name'}`}>
       {name ? (
         <div className="script-title__event">
           <h1>
-            <span className="visually-hidden">{event.name}</span>
-            <span className="script-title__headline" aria-hidden="true">
-              <FitText text={headline} aspect={4.2} maxLines={2} align="start" />
-            </span>
-            {rest ? (
-              <span className="script-title__rest" aria-hidden="true">
-                <FitText text={rest} aspect={8.6} maxLines={2} align="start" />
-              </span>
-            ) : null}
+            <NameAroundNumber name={event.name} before={name.before} after={name.after} />
           </h1>
           {day ? <EventDay {...day} /> : null}
           {logo ? <img className="script-title__logo" src={logo} alt="" /> : null}
@@ -69,7 +60,25 @@ export function ScriptTitleCard({
   );
 }
 
-function EventDay({ day, month, year }: { day: string; month: string; year: string }) {
+/** The rest of an event's name, for when its number stands on the wall. Goes in a heading or line. */
+export function NameAroundNumber({ name, before, after }: { name: string; before: string; after: string }) {
+  const [headline, rest] = before ? [before, after] : [after, ''];
+  return (
+    <span className="script-title__around">
+      <span className="visually-hidden">{name}</span>
+      <span className="script-title__headline" aria-hidden="true">
+        <FitText text={headline} aspect={4.2} maxLines={2} align="start" />
+      </span>
+      {rest ? (
+        <span className="script-title__rest" aria-hidden="true">
+          <FitText text={rest} aspect={8.6} maxLines={2} align="start" />
+        </span>
+      ) : null}
+    </span>
+  );
+}
+
+export function EventDay({ day, month, year }: { day: string; month: string; year: string }) {
   return (
     <p className="script-title__day">
       <span className="script-title__date">{day}</span>{' '}

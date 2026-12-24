@@ -1,0 +1,443 @@
+/*
+ * The entrance sign, laid out on the main screen's set (StageSet.css) and in its unit --u, a
+ * hundredth of the width of the picture. Guests read it standing in front of it, so the code and
+ * the three steps are far larger than on the main screen.
+ */
+.sign {
+  --code: calc(30 * var(--u));
+  position: absolute;
+  inset: 0;
+  line-height: 1.25;
+}
+
+.sign__title,
+.sign__name {
+  display: grid;
+  color: var(--set-title);
+  font-family: var(--ev-display);
+  font-weight: 400;
+}
+
+.sign__steps {
+  display: grid;
+  gap: calc(1.1 * var(--u));
+  margin: calc(2.6 * var(--u)) 0 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  font-size: calc(2.5 * var(--u));
+  font-weight: 500;
+}
+
+.sign__steps li {
+  display: grid;
+  grid-template-columns: 1.3em 1fr;
+  align-items: baseline;
+  counter-increment: step;
+}
+
+.sign__steps li::before {
+  content: counter(step);
+  color: var(--ev-primary);
+  font-family: var(--ev-display);
+  font-weight: 400;
+}
+
+.sign__logo {
+  max-width: calc(20 * var(--u));
+  height: calc(5 * var(--u));
+  object-fit: contain;
+}
+
+/* --- The code ---------------------------------------------------------------------------- */
+
+/* It stands on the floor where the event's number stands on the main screen. */
+.sign__code {
+  position: absolute;
+  bottom: calc(50% - 8.4 * var(--u));
+  left: calc(50% + var(--sun-right) * var(--u));
+  width: var(--code);
+  margin: 0;
+  padding: calc(1.7 * var(--u));
+  border-radius: calc(0.6 * var(--u));
+  /* Scanners need dark on light with a quiet margin, whatever the event's colours. */
+  background: var(--print-white);
+  transform: translateX(-50%);
+}
+
+.sign__code > :first-child {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* The space kept while the code loads brings a size of its own. */
+  max-width: 100%;
+  max-height: calc(var(--code) - 3.4 * var(--u));
+}
+
+.sign__url {
+  margin-top: calc(1.5 * var(--u));
+  color: var(--ground);
+  font-size: calc(1.5 * var(--u));
+  font-weight: 600;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.sign--tall .sign__url {
+  font-size: calc(2.2 * var(--u));
+}
+
+/* --- Wide, in front of the sun ------------------------------------------------------------ */
+
+.sign__ask {
+  position: absolute;
+  top: calc(50% - 21 * var(--u));
+  left: calc(4.2 * var(--u));
+  width: calc(44 * var(--u));
+}
+
+.sign__title {
+  height: calc(17.5 * var(--u));
+}
+
+.sign__event {
+  position: absolute;
+  bottom: calc(3.7 * var(--u));
+  left: calc(4.2 * var(--u));
+  width: calc(48 * var(--u));
+}
+
+.sign__name {
+  height: calc(4.4 * var(--u));
+}
+
+.sign__name .fit {
+  place-content: center start;
+}
+
+.sign__name .fit__inner {
+  text-align: left;
+}
+
+.sign__details {
+  margin-top: calc(0.8 * var(--u));
+  font-size: calc(1.8 * var(--u));
+  font-weight: 500;
+}
+
+.sign:not(.sign--script, .sign--tall) .sign__logo {
+  position: absolute;
+  right: calc(-35.6 * var(--u));
+  bottom: 0;
+}
+
+/* --- Upright and on paper, in front of the sun -------------------------------------------- */
+
+.sign--tall {
+  --code: min(54 * var(--u), 36cqh);
+}
+
+/* The link takes a line or two under the code. */
+.sign--tall.sign--typed {
+  --code: min(48 * var(--u), 33cqh);
+}
+
+/* Between the top edge and the sun, which rises to 47 hundredths over the middle. */
+.sign--tall .sign__event {
+  top: calc(4 * var(--u));
+  bottom: calc(50% + 48.5 * var(--u));
+  left: calc(6 * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: calc(88 * var(--u));
+  text-align: center;
+}
+
+.sign--tall .sign__logo {
+  flex: 0 1 calc(12 * var(--u));
+  min-height: 0;
+  margin-bottom: calc(1.5 * var(--u));
+}
+
+.sign--tall .sign__name {
+  flex: 0 1 calc(11 * var(--u));
+  width: 100%;
+  min-height: 0;
+}
+
+.sign--tall .sign__name .fit {
+  place-content: center;
+}
+
+.sign--tall .sign__name .fit__inner {
+  text-align: center;
+}
+
+.sign--tall .sign__details {
+  margin-top: calc(1.2 * var(--u));
+  font-size: calc(2.8 * var(--u));
+  text-wrap: balance;
+}
+
+.sign--tall .sign__ask {
+  top: calc(50% + 8.4 * var(--u));
+  bottom: calc(4 * var(--u));
+  left: calc(6 * var(--u));
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  width: calc(88 * var(--u));
+}
+
+.sign--tall .sign__title {
+  width: 100%;
+  height: calc(12 * var(--u));
+}
+
+.sign--tall .sign__steps {
+  gap: calc(1.6 * var(--u));
+  margin-top: calc(2.6 * var(--u));
+  font-size: calc(4.2 * var(--u));
+}
+
+/* --- On the charcoal wall ----------------------------------------------------------------- */
+
+.sign--script {
+  --code: calc(33 * var(--u));
+}
+
+.sign--script.sign--typed {
+  --code: calc(29 * var(--u));
+}
+
+.sign--script .sign__steps {
+  font-style: italic;
+  letter-spacing: 0.03em;
+}
+
+.sign--script .sign__steps li::before {
+  font-style: normal;
+}
+
+.sign--script:not(.sign--tall) .sign__title .fit {
+  place-content: center start;
+}
+
+.sign--script:not(.sign--tall) .sign__title .fit__inner {
+  text-align: left;
+}
+
+/* Its foot lines up with the last step. */
+.sign--script .sign__code {
+  top: calc(50% - 8.6 * var(--u));
+  bottom: auto;
+  left: calc(59 * var(--u));
+  transform: none;
+}
+
+.sign--script .sign__event {
+  top: calc(50% - 25.2 * var(--u));
+  bottom: auto;
+  width: calc(46 * var(--u));
+}
+
+/* Beside the date, since the code or the headline starts right under it. */
+.sign--script:not(.sign--tall) .sign__event {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: end;
+}
+
+.sign--script:not(.sign--tall) .sign__name {
+  grid-column: 1 / -1;
+}
+
+.sign--script:not(.sign--tall) .sign__logo {
+  grid-area: 2 / 2;
+  justify-self: end;
+  max-width: calc(16 * var(--u));
+  height: calc(4.4 * var(--u));
+}
+
+.sign--script .sign__name {
+  height: calc(13 * var(--u));
+}
+
+.sign--script .sign__ask {
+  top: calc(50% - 2.6 * var(--u));
+}
+
+.sign--script .sign__title {
+  height: calc(10.4 * var(--u));
+}
+
+.sign--script .sign__steps {
+  gap: calc(0.7 * var(--u));
+  margin-top: calc(1.8 * var(--u));
+}
+
+.sign--script:not(.sign--tall) .script-title__day {
+  gap: calc(1.3 * var(--u));
+  margin-top: calc(1.7 * var(--u));
+}
+
+.sign--script:not(.sign--tall) .script-title__date {
+  padding-right: calc(1.4 * var(--u));
+  border-right-width: calc(0.25 * var(--u));
+  font-size: calc(3.8 * var(--u));
+  line-height: calc(4.4 * var(--u));
+}
+
+.sign--script:not(.sign--tall) .script-title__month {
+  font-size: calc(1.6 * var(--u));
+}
+
+/* The number keeps its corner of the wall but leaves the words more of it. */
+.set--script[data-view='sign'] .wall-number {
+  transform: translateX(-50%) scale(0.74);
+  transform-origin: 0 0;
+}
+
+.sign--numbered .sign__event {
+  left: calc(59 * var(--u));
+  width: calc(33 * var(--u));
+}
+
+.sign--numbered .sign__name {
+  height: auto;
+  font-family: inherit;
+}
+
+.sign--numbered:not(.sign--tall) .script-title__headline {
+  height: calc(5.4 * var(--u));
+}
+
+.sign--numbered:not(.sign--tall) .script-title__rest {
+  height: calc(2.8 * var(--u));
+}
+
+.sign--numbered .sign__ask {
+  left: calc(20 * var(--u));
+  width: calc(36 * var(--u));
+}
+
+/* Upright: the number and name share the top, as on the main screen, and the code hangs below. */
+.sign--script.sign--tall {
+  --code: min(56 * var(--u), 41cqh);
+  --code-top: calc(36 * var(--u));
+}
+
+.sign--script.sign--tall.sign--typed {
+  --code: min(50 * var(--u), 36cqh);
+}
+
+.sign--script.sign--tall.sign--typed .sign__ask {
+  top: calc(var(--code-top) + var(--code) + 9 * var(--u));
+}
+
+.sign--script.sign--tall .sign__code {
+  top: var(--code-top);
+  left: calc(50% - var(--code) / 2);
+}
+
+.sign--script.sign--tall .sign__event {
+  top: calc(5 * var(--u));
+  bottom: auto;
+  left: calc(6 * var(--u));
+  width: calc(88 * var(--u));
+  height: calc(28 * var(--u));
+}
+
+.sign--script.sign--tall .sign__name {
+  flex-basis: calc(17 * var(--u));
+}
+
+.sign--script.sign--tall .script-title__day {
+  margin-top: calc(2.4 * var(--u));
+  text-align: left;
+}
+
+.sign--script.sign--tall .sign__ask {
+  top: calc(var(--code-top) + var(--code) + 2 * var(--u));
+  bottom: calc(8 * var(--u));
+  left: calc(6 * var(--u));
+  width: calc(88 * var(--u));
+}
+
+.sign--script.sign--tall .sign__title {
+  height: calc(10 * var(--u));
+}
+
+.sign--script.sign--tall .sign__steps {
+  gap: calc(1.2 * var(--u));
+  margin-top: calc(1.8 * var(--u));
+  font-size: calc(4 * var(--u));
+}
+
+.sign--numbered.sign--tall .sign__event {
+  left: calc(59 * var(--u));
+  align-items: start;
+  width: calc(37 * var(--u));
+  text-align: left;
+}
+
+.sign--numbered.sign--tall .sign__name {
+  flex: none;
+  height: auto;
+}
+
+.sign--numbered.sign--tall .sign__name .fit {
+  place-content: center start;
+}
+
+.sign--numbered.sign--tall .sign__name .fit__inner {
+  text-align: left;
+}
+
+/* Clear of the handwriting that runs down the left. */
+.sign--numbered.sign--tall .sign__code {
+  right: calc(6 * var(--u));
+  left: auto;
+}
+
+/* --- Paper -------------------------------------------------------------------------------- */
+
+/* Laid out at the size it prints, since the lettering is fitted to its boxes on screen. */
+.sign-paper.event-stage {
+  width: 210mm;
+  margin: 0 auto;
+}
+
+.sign-paper > .set {
+  height: 297mm;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/*
+ * Browsers print a live 3D picture as a blank, so paper gets the flat sunburst. The gold beads
+ * would print on white squares.
+ */
+.sign-paper :is(.set__light, .bead) {
+  display: none;
+}
+
+.sign-paper *,
+.sign-paper *::before {
+  animation: none !important;
+  transition: none !important;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  body {
+    background: none;
+  }
+}

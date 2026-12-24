@@ -30,7 +30,7 @@
   animation-duration: 31s;
 }
 
-.set[data-view='title'] .dust--rise,
+.set:is([data-view='title'], [data-view^='sign']) .dust--rise,
 .set[data-view='side'] .dust--low,
 .set:is([data-view='show'], [data-view='triumph']) .dust--valley,
 .set[data-view='triumph'] .dust--haze {
@@ -103,6 +103,11 @@
 
 /* Beside a raffle's final name there is room for them all; other names run wider. */
 .set:not(:has(.winner-card)) .balloon--inner {
+  display: none;
+}
+
+/* An upright sign is tall enough to show where they wait. */
+.set[data-view^='sign'] .balloon {
   display: none;
 }
 

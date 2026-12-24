@@ -122,12 +122,12 @@ The main screen is the exception, on purpose: it hangs behind a party in front o
 
 There are two rooms:
 - **The host's admin:** black ground, charcoal panels, Apple Blue (#0071e3) for the main button and the selected choice, Electric Link (#2997ff) for links.
-- **The event's room** (main screen, raffle, entrance sign, guest phones): the entrance sign and phones keep the black stage and charcoal panels, with the **event's main colour** taking Apple Blue's place as the one accent.
+- **The event's room** (main screen, raffle, entrance sign, guest phones): the phones keep the black stage and charcoal panels, with the **event's main colour** taking Apple Blue's place as the one accent.
 
 **Key characteristics:**
-- Black, charcoal, near-white. No gradients, no glow, no lighting effects off the main screen.
+- Black, charcoal, near-white. No gradients, no glow, no lighting effects off the main screen and the entrance sign.
 - One accent per room, used for the thing that matters now.
-- Inter everywhere, weight 600 for headings, tracked slightly tight. The event's own font is for the event's name on phones and the entrance sign; the main screen has its own lettering.
+- Inter everywhere, weight 600 for headings, tracked slightly tight. The event's own font is for the event's name on phones; the main screen and the entrance sign have the design's own lettering.
 - 28px corners on panels, tiles and dialogs; pills for every button and input.
 - Flat. Panels separate from the black by their charcoal tone; floating things get a 1px keyline and one shadow.
 
@@ -160,7 +160,7 @@ The theme editor offers only the main colour, the accent (confetti and highlight
 
 **Inter Variable** (self-hosted through @fontsource-variable/inter, optical sizes on) for everything. Headings 600 at -0.015em; body 17px (1.0625rem) at 1.47 and -0.022em. Labels and table headers are sentence case at 0.875rem 600. Counts use tabular figures.
 
-**The event's font** (one of the curated Google Fonts, Bodoni Moda among them) is set on the event's name on guests' phones and the entrance sign.
+**The event's font** (one of the curated Google Fonts, Bodoni Moda among them) is set on the event's name on guests' phones.
 
 **Righteous** (self-hosted through @fontsource/righteous, one weight, 400) is the main screen's lettering whatever the event's font, because the 3D number and the sunburst are drawn to match it. It sets what is read at headline size: the event's name, questions, prizes, guests' names, winners, counts and the raffle draws. Answers, addresses and captions stay in Inter.
 
@@ -197,7 +197,9 @@ Where the graphics card can't draw it, a flat sunburst in the same colours and p
 
 **The draws.** Each of the 18 raffle draws is a solid 3D object standing on that stage, lit from the same side and mirrored in the same floor, in five finishes only: the event's metal polished and brushed, black lacquer, ivory, dark enamel and clear glass. Names on them are in Righteous, black on ivory or metal on black. The draw is its own result screen: its last picture stays up, comes to rest, and the prize appears beneath it. So every draw ends in a picture no other draw has (a golden ticket, a hand of cards, a planet in its rings), with the winner's name as the only name in it, clear of the lower third where the prize goes; `resultHeight` in `room.ts` gives the height. Winners with no draw to show (after a reload, a no-show, reduced motion, no 3D) stand in lettering alone. A longer draw goes on for more rounds, turns or near misses; it never plays in slow motion. New draws are built with the shared room in `src/features/raffle/animations/room`, move only by the time they are given, and must work with one name in the draw. What differs between main screen designs (lettering, emblem, finishes, light, floor) is in `room/looks.ts`; a draw takes it from there and never names a design.
 
-**Guest pages and the entrance sign.** Black stage. Guest pages are a single 30rem column under the event name, with charcoal panels, pill inputs and pill buttons in the event's colour. The sign puts the event name, the headline and numbered steps at left and the code on white at right.
+**Guest pages.** Black stage: a single 30rem column under the event name, with charcoal panels, pill inputs and pill buttons in the event's colour.
+
+**The entrance sign.** It stands on the same set as the main screen, in whichever design the event has, with two views of its own (`sign` and `sign-tall`). On the sunburst the code stands in front of the sun, where the event's number stands on the main screen. On gold script the number keeps its corner of the charcoal wall and the code hangs under the name. The code is always on plain white with a quiet margin, and it is the largest thing guests need to reach; "Scan to check in" and three numbered steps come next. Screens up to 3:4 and A4 paper get the upright layout. Paper has the flat sunburst in place of the 3D light, no beads, and nothing moving.
 
 **Admin.** A 76px graphite strip down the left (a top row under 720px), beside the page. Inside an event: the head, then a sticky section bar of pill zones and tabs. The Overview leads with the live main screen in a black tile with a keyline, guests and raffle beside it; a phone leaves the live picture to the Main screen desk. The Main screen desk shows a live copy of the room's screen beside the "On screen now" tile. Spacing is the 4px scale (4 to 64). Breakpoints: 640, 720, 960, 1200px.
 

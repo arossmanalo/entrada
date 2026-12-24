@@ -1,13 +1,45 @@
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useParams, useSearchParams } from 'react-router';
 import { getEvent } from '../../api/events';
-import { assetUrl } from '../../api/storage';
-import { EventThemeScope } from '../../components/EventThemeScope';
-import { QrImage } from '../../components/QrImage';
 import { useResource } from '../../hooks/useResource';
 import { checkInUrl as venueCheckInUrl } from '../../lib/checkInLink';
-import { formatEventDate } from '../../lib/time';
+import { shortUrl } from '../../lib/shortUrl';
+import { EntranceSign } from './EntranceSign';
 import './EventQrPage.css';
+
+/** A sign still missing a picture after this long prints with plain lettering in its place. */
+const LONGEST_WAIT_MS = 6000;
+const LOOK_AGAIN_MS = 100;
+
+/** Resolves once the fonts, the solid letters and the gold are all on the sign. */
+async function signDrawn(): Promise<void> {
+  await document.fonts.ready;
+  const until = performance.now() + LONGEST_WAIT_MS;
+  const unfinished = () =>
+    document.querySelector('.gold:not([data-painted]), .solid .fit__line:not([data-solid])') !== null ||
+    Array.from(document.images).some((image) => !image.complete);
+  while (unfinished() && performance.now() < until) {
+    await new Promise((resolve) => setTimeout(resolve, LOOK_AGAIN_MS));
+  }
+}
+
+/** Whether the browser is printing right now, from its own menu too. */
+function usePrinting(): boolean {
+  const [printing, setPrinting] = useState(false);
+  useEffect(() => {
+    // The browser takes its picture of the page as soon as these return.
+    const start = () => flushSync(() => setPrinting(true));
+    const stop = () => setPrinting(false);
+    window.addEventListener('beforeprint', start);
+    window.addEventListener('afterprint', stop);
+    return () => {
+      window.removeEventListener('beforeprint', start);
+      window.removeEventListener('afterprint', stop);
+    };
+  }, []);
+  return printing;
+}
 
 /**
  * The entrance sign: shown full screen on a display at the entrance, or printed. Guests scan
@@ -21,12 +53,12 @@ export function EventQrPage() {
   const load = useCallback(() => getEvent(eventId), [eventId]);
   const data = useResource(load);
   const printed = useRef(false);
+  const printing = usePrinting();
 
   const printWhenDrawn = useCallback(() => {
     if (!printOnLoad || printed.current) return;
     printed.current = true;
-    // Wait for the event font too, or the sign prints in the fallback font.
-    void document.fonts.ready.then(() => window.print());
+    void signDrawn().then(() => window.print());
   }, [printOnLoad]);
 
   if (!data.data) {
@@ -48,44 +80,14 @@ export function EventQrPage() {
 
   const event = data.data;
   const checkInUrl = venueCheckInUrl(window.location.origin, event.slug, event.checkinCode);
-  // Typing the link works only without a code, so the sign shows it only then.
-  const shortUrl = event.checkinCode ? null : checkInUrl.replace(/^https?:\/\//, '');
-  const logo = assetUrl(event.logoPath);
-
   return (
-    <EventThemeScope theme={event.theme} className="event-qr event-stage">
-      <article className="event-qr__sign">
-        <div className="event-qr__info">
-          <header className="event-qr__head">
-            {logo ? <img src={logo} alt="" className="event-qr__logo" /> : null}
-            <p className="event-qr__event">{event.name}</p>
-            {event.startsAt || event.venue ? (
-              <p className="event-qr__date">
-                {[event.startsAt ? formatEventDate(event.startsAt, event.timezone) : null, event.venue]
-                  .filter(Boolean)
-                  .join(' · ')}
-              </p>
-            ) : null}
-          </header>
-          <h1 className="event-qr__title">Scan to check in</h1>
-          <ol className="event-qr__steps">
-            <li>Open your phone’s camera</li>
-            <li>Point it at the code</li>
-            <li>Type your name and you’re in</li>
-          </ol>
-        </div>
-        <figure className="event-qr__code-block">
-          <div className="event-qr__code">
-            <QrImage
-              value={checkInUrl}
-              size={640}
-              label={`QR code to check in to ${event.name}`}
-              onReady={printWhenDrawn}
-            />
-          </div>
-          {shortUrl ? <figcaption className="event-qr__url">{shortUrl}</figcaption> : null}
-        </figure>
-      </article>
-    </EventThemeScope>
+    <EntranceSign
+      event={event}
+      checkInUrl={checkInUrl}
+      // Typing the link works only without a code, so the sign shows it only then.
+      typedUrl={event.checkinCode ? null : shortUrl(checkInUrl)}
+      paper={printOnLoad || printing}
+      onCodeReady={printWhenDrawn}
+    />
   );
 }

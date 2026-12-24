@@ -28,4 +28,14 @@ describe('sunOnScreen', () => {
     // The words' column ends 11 hundredths right of the middle.
     expect(right - radius).toBeGreaterThan(11);
   });
+
+  it('keeps the entrance sign’s sun whole and off its words', () => {
+    const wide = sunOnScreen(POSES.sign);
+    expect(wide.right + wide.radius).toBeLessThan(50);
+    // The words end 2 hundredths left of the middle, and an upright sign's name 48.5 above it.
+    expect(wide.right - wide.radius).toBeGreaterThan(-2);
+    const upright = sunOnScreen(POSES['sign-tall']);
+    expect(upright.right).toBe(0);
+    expect(upright.up + upright.radius).toBeLessThan(48.5);
+  });
 });

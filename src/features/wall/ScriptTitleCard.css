@@ -7,8 +7,11 @@
 }
 
 .script-title h1 {
-  display: grid;
   font-weight: 400;
+}
+
+.script-title__around {
+  display: grid;
 }
 
 .script-title__headline,
@@ -118,6 +121,7 @@
 }
 
 .script-title__name {
+  display: grid;
   width: 100%;
   height: calc(24 * var(--u));
 }

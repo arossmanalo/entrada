@@ -2,8 +2,10 @@
  * Where the light stands for each kind of scene: the arrivals with the event's number in front
  * of the sun, the games with the sun out to the right of the words, the lights turned down to a
  * sunset behind a name, a draw or a full-width scene, and the sun risen again behind a winner.
+ * The entrance sign has two of its own, for a wide and an upright screen: the check-in code
+ * stands in front of the sun, and the rays are low enough to read the words over.
  */
-export type StageView = 'title' | 'side' | 'show' | 'triumph';
+export type StageView = 'title' | 'side' | 'show' | 'triumph' | 'sign' | 'sign-tall';
 
 export interface Pose {
   /** The sun's centre and radius, and how far its rays reach, in the shaders' units. */
@@ -23,6 +25,8 @@ export const POSES: Record<StageView, Pose> = {
   side: { x: 5.1, y: 0.95, radius: 1.6, reach: 3.3, room: 1, sun: 1, number: 0 },
   show: { x: 0, y: 0.25, radius: 1.9, reach: 40, room: 0.32, sun: 0.12, number: 0 },
   triumph: { x: 0, y: 1.55, radius: 2.3, reach: 40, room: 0.5, sun: 0.17, number: 0 },
+  sign: { x: 3.36, y: 1.57, radius: 2.7, reach: 40, room: 0.3, sun: 1, number: 0 },
+  'sign-tall': { x: 0, y: 2.85, radius: 4.2, reach: 40, room: 0.3, sun: 1, number: 0 },
 };
 
 /** How long the light takes to glide from one view to the next. */

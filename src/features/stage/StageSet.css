@@ -116,6 +116,10 @@
   background: #d67a1c;
 }
 
+.set[data-view^='sign'] .set__flat-rays {
+  filter: brightness(0.6);
+}
+
 /* --- Changing scenes -------------------------------------------------------------------- */
 
 .scene-slot {

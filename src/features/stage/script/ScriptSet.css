@@ -72,7 +72,7 @@
 }
 
 /* The next scene has the wall to itself; the number lands again when the arrivals return. */
-.set--script:not([data-view='title']) .wall-number {
+.set--script:not([data-view='title'], [data-view^='sign']) .wall-number {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -80,7 +80,7 @@
     visibility 0s 380ms;
 }
 
-.set--script:not([data-view='title']) .wall-number :is(img, .gold) {
+.set--script:not([data-view='title'], [data-view^='sign']) .wall-number :is(img, .gold) {
   animation: none !important;
 }
 
