@@ -54,14 +54,13 @@ describe('seededDecoys', () => {
   const names = ['Ana', 'Ben', 'Cara', 'Dan', 'Eve', 'Ana'];
 
   it('leaves out the winner and repeats', () => {
-    const decoys = seededDecoys(names, 'Ben', 'draw-1', 10);
+    const decoys = seededDecoys(names, 'Ben', 'draw-1');
     expect(decoys).not.toContain('Ben');
     expect(new Set(decoys).size).toBe(decoys.length);
     expect(decoys).toHaveLength(4);
   });
 
-  it('gives the same names for the same draw and caps the count', () => {
-    expect(seededDecoys(names, 'Ben', 'draw-1', 2)).toEqual(seededDecoys(names, 'Ben', 'draw-1', 2));
-    expect(seededDecoys(names, 'Ben', 'draw-1', 2)).toHaveLength(2);
+  it('gives the same names for the same draw', () => {
+    expect(seededDecoys(names, 'Ben', 'draw-1')).toEqual(seededDecoys([...names].reverse(), 'Ben', 'draw-1'));
   });
 });

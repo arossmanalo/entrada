@@ -52,14 +52,14 @@ function hash(text: string): number {
 }
 
 /**
- * Up to `count` other names to spin past before the winner. The order depends only on the
- * draw, so every render of the same reveal shows the same names.
+ * Everyone else in the room, to spin past before the winner. The order depends only on the
+ * draw, so every render of the same reveal shows the same names. Each draw shows as many as it
+ * has room for, but gets them all: sized for only some, it could rule the longest names out.
  */
-export function seededDecoys(names: readonly string[], winner: string, seed: string, count: number): string[] {
+export function seededDecoys(names: readonly string[], winner: string, seed: string): string[] {
   const unique = [...new Set(names.filter((name) => name !== winner && name.trim() !== ''))];
   return unique
     .map((name) => ({ name, order: hash(`${seed}:${name}`) }))
     .sort((a, b) => a.order - b.order)
-    .slice(0, count)
     .map((entry) => entry.name);
 }

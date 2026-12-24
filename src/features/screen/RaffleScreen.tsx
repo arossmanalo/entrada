@@ -20,7 +20,6 @@ import './RaffleScreen.css';
 const PINGS = ['raffle', 'wall_mode', 'check_in'];
 /** Pings can be missed (a sleeping laptop, a dropped connection); catch up regularly. */
 const RESYNC_MS = 10_000;
-const DECOYS = 30;
 /** With another draw waiting, a winner still keeps the stage this long. */
 const WINNER_MS = 6000;
 
@@ -188,7 +187,7 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
           animation={isAnimationId(act.animation) ? act.animation : ANIMATION_IDS[0]}
           winner={act.guestName}
           groupLabel={act.guestGroup}
-          names={seededDecoys(checkedInNames, act.guestName, act.id, DECOYS)}
+          names={seededDecoys(checkedInNames, act.guestName, act.id)}
           prizeName={prize.name}
           seconds={prize.drawSeconds}
           announce

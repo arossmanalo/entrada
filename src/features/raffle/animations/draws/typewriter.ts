@@ -2,11 +2,22 @@ import { CanvasTexture, CylinderGeometry, LinearFilter, PlaneGeometry, SRGBColor
 import { fillers } from '../room/cast';
 import { at, clamp01, easeInOut, easeOut, lerp, range, span } from '../room/motion';
 import type { DrawBuilder } from '../room/room';
+import { wrapRows } from '../room/rows';
 
 const PAPER_WIDTH = 9.4;
 /** Paper above the first line, and below the last, which stays behind the roller. */
 const PAPER_ENDS = { top: 0.9, bottom: 1.4 };
 const LINE = 0.98;
+/** Letters on a line. A longer name goes on to the next line, so its size says nothing beforehand. */
+const LINE_LETTERS = 18;
+/** Names longer than these lines hold are typed smaller. */
+const MOST_ROWS = 3;
+const TYPED_WIDTH = PAPER_WIDTH - 1.6;
+const LEFT = -TYPED_WIDTH / 2;
+/** Moving on to the next line takes as long as this many keys. */
+const RETURN_KEYS = 3;
+/** The longest the winner's name takes to type, and always the same: a different start would give it away. */
+const SLOW = 4;
 const FINALE = 2.4;
 /** Clean paper left above the winner's line, so no other name is in the last picture. */
 const CLEAN_LINES = 3;
@@ -29,11 +40,14 @@ export const typewriter: DrawBuilder = (room, draw) => {
   const { surfaces } = room;
   const { random, seconds } = draw;
   const end = seconds - FINALE;
-  const cellFor = (name: string) => Math.min(0.62, (PAPER_WIDTH - 1.6) / Math.max(1, name.length));
-  const cell = cellFor(draw.winner);
+  const cellFor = (letters: number) => TYPED_WIDTH / Math.max(LINE_LETTERS, letters);
+  let across = LINE_LETTERS;
+  while (wrapRows(draw.winner, across).length > MOST_ROWS) across += 1;
+  const cell = cellFor(across);
+  const rows = wrapRows(draw.winner, across);
 
   // The winner's name gets the slow, heavy keys; the tries before it fill what is left.
-  const slow = Math.min(end * 0.42, Math.max(2.2, draw.winner.length * 0.24));
+  const slow = Math.min(end * 0.42, SLOW);
   const tryTime = end - slow - 0.9;
   const hopefuls = fillers(draw, Math.max(1, Math.min(7, Math.round(tryTime / 2.5))));
   const each = tryTime / hopefuls.length;
@@ -53,18 +67,30 @@ export const typewriter: DrawBuilder = (room, draw) => {
     });
     feeds.push(begin + each * 0.92);
   });
-  const last = hopefuls.length + CLEAN_LINES;
+  const first = hopefuls.length + CLEAN_LINES;
+  const last = first + rows.length - 1;
   const winnerFrom = end - slow;
   range(CLEAN_LINES).forEach((index) => feeds.push(winnerFrom - 0.62 + index * 0.17));
-  [...draw.winner].forEach((letter, column) => {
-    const share = draw.winner.length < 2 ? 1 : column / (draw.winner.length - 1);
-    strokes.push({ time: winnerFrom + slow * share ** 1.25, line: last, column, letter, out: false });
+  const keys = rows.reduce((sum, row) => sum + row.length, 0) + (rows.length - 1) * RETURN_KEYS;
+  const keyAt = (key: number) => winnerFrom + slow * (keys < 2 ? 1 : key / (keys - 1)) ** 1.25;
+  let key = 0;
+  rows.forEach((row, index) => {
+    if (index > 0) {
+      feeds.push(keyAt(key));
+      key += RETURN_KEYS;
+    }
+    [...row].forEach((letter, column) => {
+      strokes.push({ time: keyAt(key), line: first + index, column, letter, out: false });
+      key += 1;
+    });
   });
-  const names = [...hopefuls, ...range(CLEAN_LINES).map(() => ''), draw.winner];
   // Only as long as the draw needs: every key struck sends the whole sheet to the graphics card.
   const paperHeight = PAPER_ENDS.top + last * LINE + PAPER_ENDS.bottom;
   const lineY = (line: number) => paperHeight / 2 - PAPER_ENDS.top - line * LINE;
-  const columnX = (line: number, column: number) => (column - (at(names, line).length - 1) / 2) * Math.min(cell, cellFor(at(names, line)));
+  // A try too long for its line is typed smaller; the winner's name is on lines that fit.
+  const cellOn = (line: number) => (line < first ? cellFor(hopefuls[line]?.length ?? 0) : cell);
+  // Every line starts at the same margin, as on a real one.
+  const columnX = (line: number, column: number) => LEFT + (column + 0.5) * cellOn(line);
 
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(PAPER_WIDTH * DETAIL);
@@ -79,7 +105,7 @@ export const typewriter: DrawBuilder = (room, draw) => {
     context.setTransform(DETAIL, 0, 0, DETAIL, canvas.width / 2, canvas.height / 2);
   };
   const strike = ({ line, column, letter, out }: Stroke) => {
-    const size = Math.min(cell, cellFor(at(names, line)));
+    const size = cellOn(line);
     context.save();
     context.translate(columnX(line, column), -lineY(line));
     // No two keys land quite alike.
@@ -105,9 +131,9 @@ export const typewriter: DrawBuilder = (room, draw) => {
   const sheet = room.add(new PlaneGeometry(PAPER_WIDTH, paperHeight), sheetSurface, paper);
   sheet.receiveShadow = true;
   // The winner's double underline, drawn out one letter's width at a time.
-  const letters = draw.winner.length;
+  const letters = at(rows, rows.length - 1).length;
   const underline = room.group(paper);
-  underline.position.set((-letters * cell) / 2, lineY(last) - cell * 0.55, 0.004);
+  underline.position.set(LEFT, lineY(last) - cell * 0.55, 0.004);
   for (const row of [0, 1]) {
     const rule = room.add(new PlaneGeometry(letters * cell, 0.045), surfaces.lacquer, underline);
     rule.position.set((letters * cell) / 2, row * -0.1, 0);
@@ -156,6 +182,11 @@ export const typewriter: DrawBuilder = (room, draw) => {
     return { pivot, arm, fan };
   });
 
+  // Once the name is there, it comes to the middle and the camera moves in as far as it leaves room.
+  const nameWidth = Math.max(...rows.map((row) => row.length)) * cell;
+  const middle = { x: LEFT + nameWidth / 2, y: ((rows.length - 1) * LINE) / 2 };
+  const near = Math.max(5, nameWidth / 0.85, (rows.length * LINE) / 0.28);
+
   strokes.sort((a, b) => a.time - b.time);
   let struck = 0;
 
@@ -178,7 +209,7 @@ export const typewriter: DrawBuilder = (room, draw) => {
     const feed = fed === 0 ? 0 : fed - 1 + feedShare;
     // The paper steps up a line at a time, keeping the line being typed at the guide.
     // The bail that holds the paper down swings up out of the way of the name.
-    bailBar.position.y = 1.5 * easeInOut(span(time, end, end + 0.6), 2);
+    bailBar.position.y = (1.5 + (rows.length - 1) * LINE) * easeInOut(span(time, end, end + 0.6), 2);
     const ruled = Math.ceil(letters * span(time, end + 0.4, end + 1)) / letters;
     underline.scale.x = Math.max(0.001, ruled);
     underline.visible = ruled > 0;
@@ -191,9 +222,9 @@ export const typewriter: DrawBuilder = (room, draw) => {
     const after = latest ? time - latest.time : 0;
     const wait = next && latest ? next.time - latest.time : 1;
     const slide = clamp01(after / Math.min(0.32, Math.max(0.05, wait)));
-    const shift = latest ? lerp(targetX(latest), next ? targetX(next) : 0, easeInOut(slide, 2)) : targetX(next);
+    const shift = latest ? lerp(targetX(latest), targetX(next ?? latest), easeInOut(slide, 2)) : targetX(next);
     const done = easeInOut(span(time, end + 0.1, end + 1), 2.4);
-    carriage.position.x = lerp(shift, 0, done);
+    carriage.position.x = lerp(shift, -middle.x, done);
 
     bars.forEach(({ arm, pivot, fan }, index) => {
       const mine = latest && (latest.letter.toUpperCase().charCodeAt(0) * 5 + latest.column) % bars.length === index;
@@ -209,10 +240,9 @@ export const typewriter: DrawBuilder = (room, draw) => {
     const jolt = latest ? Math.exp(-after * 26) * 0.018 : 0;
     carriage.position.y = -jolt;
     const closer = easeInOut(span(time, winnerFrom, end + 0.8), 2);
-    const reach = Math.max(0.55, (draw.winner.length * cell) / (PAPER_WIDTH - 1));
-    const distance = lerp(9.6, lerp(6.4, 9, reach), closer);
-    room.camera.position.set(0, lerp(1.35, 0.85, closer), distance);
-    room.camera.lookAt(0, lerp(lerp(0.82, STRIKE_Y + 0.1, closer), STRIKE_Y + 0.2 - distance * 0.082, done), 0);
+    const distance = lerp(lerp(9.6, 8.4, closer), near, done);
+    room.camera.position.set(0, lerp(1.35, 0.85, closer) + middle.y * done, distance);
+    room.camera.lookAt(0, lerp(lerp(0.82, STRIKE_Y + 0.1, closer), STRIKE_Y + 0.2 + middle.y - distance * 0.082, done), 0);
     room.dim(lerp(1, 1.06, easeOut(done)));
   };
 };
