@@ -345,7 +345,7 @@
 .set--script .reveal__script {
   position: absolute;
   z-index: 1;
-  top: calc(4.6 * var(--u));
+  top: calc(4 * var(--u));
   font-size: calc(10.5 * var(--u));
   rotate: -4deg;
 }

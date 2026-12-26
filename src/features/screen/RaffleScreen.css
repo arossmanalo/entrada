@@ -33,29 +33,11 @@
   line-height: 1.2;
 }
 
-/* The prize and who else won it at the left, how many are in the draw at the right. */
+/* How many are in the draw, in the corner: the middle belongs to the winner. */
 .raffle__foot {
   /* In front of a draw, which is placed and would otherwise cover it. */
   position: relative;
-  grid-template-columns: minmax(0, 1fr) auto;
-  column-gap: calc(4 * var(--u));
-}
-
-.scene__foot > .raffle__pool {
-  grid-column: 2;
-  grid-row: 1;
-  color: inherit;
-}
-
-.scene__foot > .raffle__earlier {
-  grid-column: 1 / -1;
-  display: -webkit-box;
-  overflow: hidden;
-  color: var(--ev-text-muted);
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-}
-
-.raffle__no-show {
-  text-decoration: line-through;
+  align-self: flex-end;
+  max-width: calc(27 * var(--u));
+  text-align: right;
 }

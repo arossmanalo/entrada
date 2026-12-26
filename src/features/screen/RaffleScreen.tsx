@@ -148,8 +148,6 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
     );
   }
 
-  const shown = act ?? latest;
-  const earlier = prizeWinners.filter((row) => row.id !== shown?.id).reverse();
   const limits = [
     prize.groupLabel ? `${prize.groupLabel} only` : null,
     prize.quizId && prize.quizTop ? `top ${prize.quizTop} quiz players only` : null,
@@ -157,23 +155,7 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
 
   const foot = (
     <p className="scene__foot raffle__foot">
-      <span>
-        Prize {prizeIndex + 1} of {prizes.length}, {remaining} of {prize.quantity} left
-      </span>
-      {earlier.length > 0 ? (
-        <span className="raffle__earlier">
-          Also drawn:{' '}
-          {earlier.map((row, index) => (
-            <span key={row.id}>
-              {index > 0 ? ', ' : ''}
-              <span className={row.status === 'forfeited' ? 'raffle__no-show' : undefined}>{row.guestName}</span>
-            </span>
-          ))}
-        </span>
-      ) : null}
-      <span className="raffle__pool">
-        {eligible} {eligible === 1 ? 'person' : 'people'} in the draw{limits.length > 0 ? `, ${limits.join(', ')}` : ''}
-      </span>
+      {eligible} {eligible === 1 ? 'person' : 'people'} in the draw{limits.length > 0 ? `, ${limits.join(', ')}` : ''}
     </p>
   );
 
