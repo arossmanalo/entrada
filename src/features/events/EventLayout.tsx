@@ -7,6 +7,7 @@ import type { EventRow } from '../../api/types';
 import { useResource } from '../../hooks/useResource';
 import { formatEventDate } from '../../lib/time';
 import type { EventContext } from './eventContext';
+import { LiveConnections } from './LiveConnections';
 import { SectionBar } from './SectionBar';
 import { StatusTag } from './StatusTag';
 import './EventLayout.css';
@@ -49,7 +50,7 @@ export function EventLayout() {
           <h1>{current.name}</h1>
           <p className="muted">
             {formatEventDate(current.startsAt, current.timezone)}
-            {current.venue ? ` · ${current.venue}` : ''} <StatusTag status={current.status} />
+            {current.venue ? ` · ${current.venue}` : ''} <StatusTag status={current.status} /> <LiveConnections />
           </p>
         </div>
         <div className="event-layout__actions">

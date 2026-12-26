@@ -1922,4 +1922,37 @@ begin
 end $$;
 delete from public.events where id = '10000000-0000-0000-0000-0000000000c2';
 
+-- Live connections (0023): each page counts once, only while it keeps reporting, and only the
+-- host may ask.
+set role anon;
+do $$
+begin
+  perform public.page_alive('20000000-0000-0000-0000-0000000000f1');
+  perform public.page_alive('20000000-0000-0000-0000-0000000000f1');
+  perform public.page_alive('20000000-0000-0000-0000-0000000000f2');
+  perform public.page_alive('20000000-0000-0000-0000-0000000000f3');
+  perform public.page_alive(null);
+  begin
+    perform public.live_page_count();
+    raise exception 'FAIL: a guest could count connections';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+update public.live_pages set seen_at = now() - interval '80 seconds' where id = '20000000-0000-0000-0000-0000000000f2';
+update public.live_pages set seen_at = now() - interval '6 minutes' where id = '20000000-0000-0000-0000-0000000000f3';
+set role authenticated;
+do $$ begin perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false); end $$;
+do $$
+begin
+  if public.live_page_count() <> 1 then raise exception 'FAIL: live pages %', public.live_page_count(); end if;
+  perform public.page_alive('20000000-0000-0000-0000-0000000000f2');
+  if public.live_page_count() <> 2 then raise exception 'FAIL: a page that came back'; end if;
+end $$;
+reset role;
+do $$
+begin
+  if (select count(*) from public.live_pages) <> 2 then raise exception 'FAIL: old pages kept'; end if;
+end $$;
+
 \echo 'checks.sql: all checks passed'

@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { RealtimeChannel } from '@supabase/supabase-js';
+import { countThisPage } from '../api/connections';
 import { supabase } from '../api/supabase';
 
 /** Refetches are spaced at least this far apart, however many pings arrive. */
@@ -40,6 +41,7 @@ function listen(topic: string, listener: Listener): () => void {
         for (const each of listeners) each(message.event);
       });
     channel.subscribe();
+    countThisPage();
     entry = { channel, listeners, closing: null };
     shared.set(topic, entry);
   }

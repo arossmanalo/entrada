@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { countThisPage } from '../api/connections';
 import { obj, oneOf, str } from '../api/parse';
 import { supabase } from '../api/supabase';
 import { CHECK_IN_METHODS, type CheckInMethod } from '../api/types';
@@ -48,6 +49,7 @@ export function useCheckInFeed(eventId: string, onChange: (change: CheckInChange
         handler.current({ kind: 'delete', id: str(row, 'id') });
       })
       .subscribe();
+    countThisPage();
     return () => {
       void supabase.removeChannel(channel);
     };
