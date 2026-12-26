@@ -15,6 +15,8 @@ const FLOOR = 0.1;
 const SCALE = 1.14;
 /** How far back the crate goes once the right record is out of it. */
 const AWAY = 9;
+/** How often in a second the crate is checked for a sleeve going over, for its sound. */
+const SLEEVE_CHECKS = 120;
 
 type Cover = (pen: CanvasRenderingContext2D, emblem: Emblem) => void;
 
@@ -131,6 +133,19 @@ export const recordCrate: DrawBuilder = (room, draw) => {
     // One sleeve too far, then back to the right one.
     return (last + 1) * run.share(time - 0.7) - easeInOut(span(time, end - 0.45, end + 0.05), 2);
   };
+
+  range(Math.ceil(end * SLEEVE_CHECKS)).forEach((check) => {
+    const time = check / SLEEVE_CHECKS;
+    const next = reached(time + 1 / SLEEVE_CHECKS);
+    // Each sleeve claps over as it passes, going forwards or coming back.
+    if (Math.floor(next) === Math.floor(reached(time))) return;
+    const quick = Math.abs(next - reached(time)) * SLEEVE_CHECKS;
+    room.cue(time, 'flip', { level: lerp(1, 0.55, span(quick, 1, 8)), pitch: 0.6 + 0.2 * random() });
+  });
+  room.cue(end - 1.5, 'drumroll', { length: 1.6 });
+  room.cue(end + 0.15, 'whoosh', { length: 0.9 });
+  room.cue(end + 0.95, 'win');
+  room.cue(end + 1.15, 'scrape', { length: 0.6, level: 0.5, pitch: 0.5 });
 
   return (time) => {
     const flipped = reached(time);

@@ -68,6 +68,22 @@ export const cardShuffle: DrawBuilder = (room, draw) => {
   const reveals = beats(count - 1, turning, 1.9);
   const revealAt = new Map(cast.leaving.map((card, order) => [card, shuffleEnd + at(reveals, order) - at(reveals, 0) * 0.8]));
 
+  cast.names.forEach((_, index) => {
+    room.cue(Math.max(0, index * 0.05), 'flip', { level: 0.6 });
+    room.cue(shown + index * 0.04 + 0.15, 'flip', { level: 0.5, pitch: 0.8 });
+  });
+  orders.forEach(({ slots: places, a, b }, swap) => {
+    const time = start + (swap === 0 ? 0 : at(ends, swap - 1));
+    room.cue(time, 'flip', { pitch: 0.85 + 0.3 * random(), pan: (a + b) / Math.max(1, places.length - 1) - 1 });
+  });
+  for (const time of revealAt.values()) {
+    room.cue(time + 0.1, 'flip', { level: 1.1 });
+    room.cue(time + TURN, 'thud', { level: 0.35, pitch: 1.4 });
+  }
+  room.cue(end - 1.3, 'drumroll', { length: 1.4 });
+  room.cue(end + 0.25, 'flip', { level: 1.2, pitch: 0.7 });
+  room.cue(end + 0.65, 'win');
+
   return (time) => {
     const shuffling = time - start;
     const step = ends.findIndex((ending) => shuffling < ending);

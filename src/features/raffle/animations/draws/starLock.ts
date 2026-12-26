@@ -101,6 +101,15 @@ export const starLock: DrawBuilder = (room, draw) => {
   const drift = ({ home, phase }: (typeof stars)[number], time: number, into: Vector3) =>
     into.set(home.x + Math.sin(time * 0.5 + phase) * 0.07, home.y + Math.cos(time * 0.42 + phase * 2) * 0.07, home.z);
 
+  arrivals.forEach((arrival, step) => {
+    const pan = at(stars, at(path, step)).home.x / 5;
+    room.cue(arrival - TRAVEL, 'whoosh', { length: TRAVEL, level: 0.4, pitch: 1.6, pan });
+    room.cue(arrival, 'sonar', { pan });
+  });
+  room.cue(end - 1, 'riser', { length: 1.1, level: 0.7 });
+  room.cue(end, 'clamp');
+  room.cue(end + 0.4, 'win');
+
   return (time) => {
     const alone = easeInOut(span(time, end + 0.35, end + 1.35), 2.5);
     const order = Math.max(0, arrivals.findLastIndex((arrival) => time >= arrival - TRAVEL));

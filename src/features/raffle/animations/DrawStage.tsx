@@ -2,6 +2,7 @@ import { useContext, useEffect, useRef } from 'react';
 import { useLatest } from '../../../hooks/useLatest';
 import type { AnimationId } from '../../../lib/raffle/animationChoice';
 import { StageMetalContext, useStageDesign } from '../../stage/stageLight';
+import { playCues } from '../audio/stageAudio';
 import { LOOKS, type RoomLook } from './room/looks';
 import { REST_SECONDS, settled } from './room/motion';
 import type { StageStyle } from './room/room';
@@ -69,6 +70,7 @@ export function DrawStage(props: Props) {
       let judgedFrom = 0;
       // At rest nothing moves again, so the picture only needs painting anew when it is resized.
       let atRest = false;
+      let hush: (() => void) | null = null;
       const fit = () => {
         theatre.resize(host.clientWidth, host.clientHeight, SHARPNESS_STEPS[sharpness] ?? 1);
         if (atRest) theatre.at(settled(Infinity, seconds));
@@ -79,6 +81,7 @@ export function DrawStage(props: Props) {
       close = () => {
         canvas.removeEventListener('webglcontextlost', lost);
         observer.disconnect();
+        hush?.();
         theatre.dispose();
         canvas.remove();
       };
@@ -95,6 +98,7 @@ export function DrawStage(props: Props) {
         if (!atRest) frame = requestAnimationFrame(step);
         if (startedAt === null) return;
         host.dataset.playing = '';
+        hush ??= playCues(theatre.cues, startedAt);
         theatre.at(settled(time, seconds));
         judged += 1;
         if (judged === 1) judgedFrom = now;

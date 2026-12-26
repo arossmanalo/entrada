@@ -149,6 +149,17 @@ export const scratchCard: DrawBuilder = (room, draw) => {
   };
   clear();
 
+  for (const { from, to, x } of visits) {
+    const moving = Math.min(0.34, (to - from) * 0.25);
+    const passes = strokesIn(to - from);
+    const stroke = (to - from - moving) / passes;
+    range(passes).forEach((pass) => {
+      room.cue(from + moving + pass * stroke, 'scrape', { length: stroke * 0.9, pitch: pass % 2 === 0 ? 1 : 0.86, pan: x / 5 });
+    });
+  }
+  room.cue(end, 'whoosh', { length: 0.8, level: 0.6 });
+  room.cue(end + 0.35, 'win');
+
   return (time) => {
     if (time < scratched) clear();
     pen.fillStyle = '#000';

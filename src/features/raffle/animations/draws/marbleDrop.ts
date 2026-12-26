@@ -13,6 +13,8 @@ const LARGE = 2.25;
 /** The room reads the names first, then the camera climbs to the marble. */
 const LOOK = 1.1;
 const CLIMB = 1;
+/** The pegs' notes from the lowest row up, as multiples of the first. */
+const PEG_NOTES = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2];
 
 /** A gold marble bounces down a tall board of pegs into one of the slots at the bottom. */
 export const marbleDrop: DrawBuilder = (room, draw) => {
@@ -113,6 +115,16 @@ export const marbleDrop: DrawBuilder = (room, draw) => {
   };
   const winner = at(plates, cast.winner);
   let struck: { row: number; index: number } | null = null;
+
+  room.cue(LOOK, 'whoosh', { length: CLIMB, pitch: 1.2 });
+  hits.forEach((hit, bounce) => {
+    // Higher up the board is higher in pitch, always on notes that sit well together.
+    const note = at(PEG_NOTES, (rows - 1 - bounce) % PEG_NOTES.length);
+    room.cue(start + at(steps, bounce), 'peg', { pitch: note, pan: hit.x / 5 });
+  });
+  room.cue(start + falling, 'thud', { level: 0.9 });
+  room.cue(start + falling + 0.35, 'whoosh', { length: 0.8, level: 0.7 });
+  room.cue(start + falling + 0.85, 'win');
 
   return (time) => {
     const falls = time - start;

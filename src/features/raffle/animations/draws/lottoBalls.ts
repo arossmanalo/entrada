@@ -137,6 +137,19 @@ export const lottoBalls: DrawBuilder = (room, draw) => {
   const spun = new Vector3();
   let left: Vector3 | null = null;
 
+  range(gusts).forEach((gust) => {
+    const from = 0.4 + gust * each;
+    room.cue(from, 'air', { length: each });
+    // The balls knock about by chance, so their patter does too.
+    range(Math.round((each - 0.7) * 13)).forEach(() => {
+      room.cue(from + 0.4 + random() * (each - 0.7), 'knock', { level: 0.16 + 0.3 * random(), pitch: 1.7 + random(), pan: random() - 0.5 });
+    });
+  });
+  room.cue(end - 0.8, 'riser', { length: 0.9, level: 0.7 });
+  room.cue(end + 0.35, 'pop', { level: 1.2 });
+  room.cue(end + 0.6, 'whoosh', { length: 1 });
+  room.cue(end + 2.1, 'win');
+
   return (time) => {
     mix(time);
     balls.forEach((ball, index) => {

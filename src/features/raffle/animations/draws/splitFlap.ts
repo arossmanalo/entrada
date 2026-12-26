@@ -12,6 +12,8 @@ const SLOWING = 1.7;
 const CURVE = 1.7;
 /** The last flaps to stop are letters, so the wait is never for an empty one. */
 const LAST_LETTERS = 3;
+/** Seconds between the clacks of a board full of turning flaps. */
+const PATTER = 0.07;
 
 const STEP = { x: CELL.width + CELL.gap, y: CELL.height + 0.2 };
 
@@ -122,6 +124,16 @@ export const splitFlap: DrawBuilder = (room, draw) => {
     const wanted = half(symbol, top);
     if (flap.geometry !== wanted) flap.geometry = wanted;
   };
+
+  // Too many flaps turn at once to hear each one: a patter that thins out as they lock.
+  const locks = [...lockAt.values()].sort((a, b) => a - b);
+  range(Math.floor(end / PATTER)).forEach((beat) => {
+    const time = beat * PATTER;
+    const turning = locks.filter((lock) => lock > time).length / locks.length;
+    if (turning > 0) room.cue(time, 'clack', { level: 0.12 + 0.3 * turning, pitch: 1.1 + 0.5 * random(), pan: random() * 1.2 - 0.6 });
+  });
+  spelled.forEach((letter) => room.cue(lockAt.get(letter) ?? end, 'clack', { pitch: 0.75, pan: (letter.column / columns) * 1.2 - 0.6 }));
+  room.cue(end + 0.15, 'win');
 
   return (time) => {
     for (const cell of cells) {

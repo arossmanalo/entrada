@@ -70,6 +70,15 @@ export const lastStanding: DrawBuilder = (room, draw) => {
     return { foot, home, sway: random() * 6 };
   });
 
+  for (const [index, goes] of exits) {
+    const { x } = at(tablets, index).home;
+    room.cue(goes, 'whoosh', { length: FALL, level: 0.22, pan: x / 5 });
+    room.cue(goes + FALL * 0.9, 'thud', { level: 0.6, pitch: 0.9 + random() * 0.4, pan: x / 5 });
+  }
+  room.cue(end - 1.4, 'drumroll', { length: 1.5 });
+  room.cue(end + 0.1, 'whoosh', { length: 1 });
+  room.cue(end + 1.05, 'win');
+
   return (time) => {
     const alone = easeInOut(span(time, end, end + 1.15), 2.4);
     for (const { step, y } of steps) {

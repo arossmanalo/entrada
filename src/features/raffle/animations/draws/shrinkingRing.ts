@@ -9,6 +9,8 @@ const FINALE = 2.4;
 const RINGS = [3.75, 3.15, 2.55, 1.95, 1.4];
 const DEPTH = 0.26;
 const FULL = 14;
+/** Pucks closing in on each other slower than this touch without a sound. */
+const LOUD = 0.9;
 /** The rings that open round the winner at the end, each from its inner edge to its outer. */
 const TARGET = [
   { inner: 0.98, outer: 1.32 },
@@ -34,6 +36,7 @@ function createBout(count: number, seed: number, exits: readonly number[], floor
     const around = index < 5 ? (index / Math.min(5, count)) * Math.PI * 2 : ((index - 5) / Math.max(1, count - 5)) * Math.PI * 2 + 0.3;
     return { x: Math.cos(around) * ring, y: 0, z: Math.sin(around) * ring, vx: 0, vy: 0, vz: 0, outAt: null };
   });
+  const knocks: { time: number; force: number; x: number }[] = [];
   let gone = 0;
   let time = 0;
   const step = () => {
@@ -94,6 +97,7 @@ function createBout(count: number, seed: number, exits: readonly number[], floor
         two.z += nz * overlap;
         const closing = (one.vx - two.vx) * nx + (one.vz - two.vz) * nz;
         if (closing <= 0) return;
+        if (closing > LOUD) knocks.push({ time, force: closing, x: one.x });
         one.vx -= closing * nx * 0.97;
         one.vz -= closing * nz * 0.97;
         two.vx += closing * nx * 0.97;
@@ -104,6 +108,8 @@ function createBout(count: number, seed: number, exits: readonly number[], floor
   };
   return {
     pucks,
+    /** Every knock hard enough to hear. */
+    knocks,
     runTo: (until: number) => {
       while (time < until) step();
     },
@@ -187,6 +193,19 @@ export const shrinkingRing: DrawBuilder = (room, draw) => {
     return ring;
   });
   const middle = new Vector3();
+
+  for (const { time, force, x } of rehearsal.knocks) {
+    if (time < end) room.cue(time, 'knock', { level: Math.min(1, force / 3.5), pitch: 0.9 + 0.3 * random(), pan: x / 4 });
+  }
+  for (const { outAt, x } of rehearsal.pucks) {
+    if (outAt !== null) room.cue(outAt, 'whoosh', { length: 0.7, level: 0.7, pan: Math.sign(x) * 0.5 });
+  }
+  drops.forEach((drop) => {
+    room.cue(drop - 0.6, 'rumble', { length: 0.9 });
+    room.cue(drop, 'thud', { pitch: 0.8 });
+  });
+  room.cue(end + 0.1, 'whoosh', { length: 1 });
+  room.cue(end + 0.95, 'win');
 
   return (time) => {
     bout.runTo(time);

@@ -195,6 +195,14 @@ export const raffleDrum: DrawBuilder = (room, draw) => {
   const whole = new Vector3(1, 1, 1);
   const gone = new Vector3(0, 0, 0);
 
+  range(swings).forEach((swing) => {
+    room.cue(swing * each, 'rumble', { length: each, level: 0.8 });
+    room.cue(swing * each + 0.25, 'rustle', { length: each - 0.6 });
+  });
+  room.cue(end - 1.1, 'drumroll', { length: 1.2 });
+  room.cue(end + 0.15, 'whoosh', { length: 1.2, pitch: 1.3 });
+  room.cue(end + 1.25, 'win');
+
   return (time) => {
     tumble(time);
     const shake = time > end - 0.6 && time < end + 0.3 ? Math.sin(time * 46) * 0.03 * span(time, end - 0.6, end) : 0;

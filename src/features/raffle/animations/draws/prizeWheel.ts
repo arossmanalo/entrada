@@ -22,6 +22,8 @@ const SLICES = 12;
 const FINALE = 2.6;
 const FORWARD = 3;
 const LARGE = 2;
+/** How often in a second the wheel is checked for a peg going by, for its sound. */
+const PEG_CHECKS = 120;
 
 /** One slice lying flat, its middle pointing along x. */
 function sliceShape(angle: number): Shape {
@@ -124,6 +126,18 @@ export const prizeWheel: DrawBuilder = (room, draw) => {
   const total = turns * Math.PI * 2 + place * angle + level;
   const colours = quiet.map((material) => material.color.clone());
   const winner = at(slices, place);
+
+  const passed = (time: number) => (total * run.share(time - 0.25)) / angle + 0.5;
+  range(Math.ceil((spin - 0.25) * PEG_CHECKS)).forEach((check) => {
+    const time = 0.25 + check / PEG_CHECKS;
+    const pegsHit = Math.floor(passed(time + 1 / PEG_CHECKS)) - Math.floor(passed(time));
+    // Quieter when they come fast, so a full spin is a whirr and the last pegs are clear.
+    const quick = (passed(time + 0.05) - passed(time)) / 0.05;
+    if (pegsHit > 0) room.cue(time, 'tick', { level: lerp(1, 0.4, span(quick, 3, 18)), pitch: 0.92 + 0.16 * random(), pan: 0.3 });
+  });
+  room.cue(spin - 1.6, 'drumroll', { length: 1.7 });
+  room.cue(spin + 0.15, 'whoosh', { length: 1 });
+  room.cue(spin + 1, 'win');
 
   return (time) => {
     const share = span(time, 0.25, spin);

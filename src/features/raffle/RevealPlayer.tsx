@@ -7,6 +7,7 @@ import { FitText } from '../stage/FitText';
 import { GoldWord } from '../stage/script/GoldWord';
 import { StageName } from '../stage/StageName';
 import { useStageDesign, useStageMood } from '../stage/stageLight';
+import { playCues } from './audio/stageAudio';
 import { DrawStage } from './animations/DrawStage';
 import { PlainReveal } from './animations/PlainReveal';
 import { useCelebration } from './useCelebration';
@@ -64,6 +65,7 @@ export function RevealPlayer(props: Props) {
 function StillReveal({ winner, groupLabel = null, prizeName, claimed = false, onDone }: Props) {
   const done = useLatest(onDone);
   useEffect(() => done.current?.(), [done]);
+  useEffect(() => playCues([{ time: 0, sound: 'win' }], performance.now()), []);
   return (
     <div className="reveal reveal--plain">
       <WinnerCard

@@ -190,6 +190,13 @@ export const typewriter: DrawBuilder = (room, draw) => {
   strokes.sort((a, b) => a.time - b.time);
   let struck = 0;
 
+  for (const { time, letter, out } of strokes) {
+    if (letter !== ' ') room.cue(time, 'key', { level: out ? 0.45 : 1, pitch: 0.92 + 0.16 * random() });
+  }
+  for (const feed of feeds) room.cue(feed, 'ratchet', { level: 0.8 });
+  room.cue(end + 0.05, 'bell');
+  room.cue(end + 0.45, 'win');
+
   return (time) => {
     const due = strokes.findIndex((stroke) => stroke.time > time);
     const count = due === -1 ? strokes.length : due;

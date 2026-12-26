@@ -120,6 +120,14 @@ export const sealedEnvelope: DrawBuilder = (room, draw) => {
     };
   });
 
+  for (const gust of gusts) room.cue(gust - 0.4, 'whoosh', { length: 1.1, level: 0.9, pitch: 0.8 });
+  for (const time of exits.values()) room.cue(time, 'flip', { level: 0.5, pitch: 0.7 + 0.4 * random(), pan: 0.4 });
+  room.cue(end - 0.4, 'drumroll', { length: 1.35 });
+  room.cue(end + 0.95, 'crack', { length: 0.2, level: 1.6 });
+  room.cue(end + 1.2, 'tear', { length: 0.45 });
+  room.cue(end + 1.6, 'whoosh', { length: 0.7, level: 0.6, pitch: 1.5 });
+  room.cue(end + 2, 'win');
+
   return (time) => {
     const bring = easeInOut(span(time, end - 0.3, end + 0.75), 2.4);
     letters.forEach(({ body, flap, halves, home, phase, lean }, index) => {

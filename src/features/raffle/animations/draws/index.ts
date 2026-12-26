@@ -1,4 +1,5 @@
 import type { AnimationId } from '../../../../lib/raffle/animationChoice';
+import type { Cue } from '../../audio/cues';
 import { seededRandom } from '../room/motion';
 import { openTheatre, type DrawBuilder, type StageStyle } from '../room/room';
 import { cardShuffle } from './cardShuffle';
@@ -47,6 +48,8 @@ export interface DrawRequest {
 }
 
 export interface OpenDraw {
+  /** What it sounds like, second by second. */
+  cues: readonly Cue[];
   resize: (width: number, height: number, sharpness: number) => void;
   /** Moves everything to this second of the draw and paints it. */
   at: (time: number) => void;
@@ -67,6 +70,7 @@ export function openDraw(
   move(0);
   theatre.warmUp();
   return {
+    cues: theatre.cues,
     resize: theatre.resize,
     at: (time) => {
       move(time);

@@ -142,6 +142,15 @@ export const glassWall: DrawBuilder = (room, draw) => {
   const largest = Math.min(6.3 / width, 2.5 / height);
   const large = 2.05 / Math.max(1, Math.max(width / 2.1, height / 1.1));
 
+  for (const { index, time } of exits) {
+    const { x } = at(panes, index).home;
+    room.cue(time - CRACK, 'crack', { length: CRACK * 0.6, pan: x / 5 });
+    room.cue(time, 'shatter', { level: 0.75, pitch: 0.85 + 0.4 * random(), pan: x / 5 });
+  }
+  room.cue(fewAt + 0.5, 'whoosh', { length: 1, level: 0.6 });
+  room.cue(end + 0.1, 'whoosh', { length: 0.9 });
+  room.cue(end + 0.9, 'win');
+
   return (time) => {
     const gather = easeInOut(span(time, fewAt + 0.5, fewAt + 1.5), 2.6);
     const alone = easeInOut(span(time, end + 0.1, end + 1.1), 2.6);

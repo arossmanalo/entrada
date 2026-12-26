@@ -106,6 +106,13 @@ export const orbit: DrawBuilder = (room, draw) => {
     return target.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius).applyEuler(plane.rotation);
   };
 
+  room.cue(0, 'hum', { length: end });
+  for (const { index, time } of exits) {
+    room.cue(time - 0.1, 'whoosh', { length: 0.55, pitch: 1.5, level: 0.8, pan: onTrack(index, time, placed).x / 4 });
+  }
+  room.cue(end - 1.2, 'riser', { length: 1.3 });
+  room.cue(end + 0.35, 'win');
+
   return (time) => {
     const alone = easeInOut(span(time, end + 0.1, end + 1.15), 2.4);
     const fall = easeIn(span(time, end - 0.9, end + 0.1), 1.6);

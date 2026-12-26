@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useParams } from 'react-router';
 import { getEvent } from '../../api/events';
 import { useResource } from '../../hooks/useResource';
+import { SoundSwitch } from '../raffle/audio/SoundSwitch';
 import { WallView } from '../wall/WallPage';
 import { RaffleScreen } from './RaffleScreen';
 
@@ -38,7 +39,12 @@ export function MainScreenPage() {
       eventId={eventId}
       slug={slug}
       checkInCode={checkinCode}
-      raffle={(onScreen) => <RaffleScreen eventId={eventId} slug={slug} onScreen={onScreen} />}
+      raffle={(onScreen) => (
+        <>
+          <RaffleScreen eventId={eventId} slug={slug} onScreen={onScreen} />
+          <SoundSwitch />
+        </>
+      )}
     />
   );
 }

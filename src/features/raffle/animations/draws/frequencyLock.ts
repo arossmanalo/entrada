@@ -12,6 +12,8 @@ const TRAVEL = 0.7;
 const LOW = 0.05;
 const SIGN = { width: 4.7, height: 1.62, depth: 0.1, round: 0.035 };
 const FORWARD = 2.8;
+/** Each station's note, as a multiple of the first. */
+const STATION_NOTES = [1, 9 / 8, 5 / 4, 3 / 2, 5 / 3, 2, 9 / 4, 5 / 2];
 
 /** A needle tunes along a row of gold bars; names it leaves fall silent, until one resonates. */
 export const frequencyLock: DrawBuilder = (room, draw) => {
@@ -71,6 +73,14 @@ export const frequencyLock: DrawBuilder = (room, draw) => {
   const place = new Vector3();
   const upright = new Quaternion();
   const stretch = new Vector3();
+
+  visits.forEach((station, hop) => {
+    const opens = hop === 0 ? 0.3 : depart(hop - 1);
+    room.cue(opens, 'static', { length: Math.max(0.1, arrive(hop) - opens) });
+    room.cue(arrive(hop), 'tune', { pitch: at(STATION_NOTES, station % STATION_NOTES.length), pan: stationX(station) / 5 });
+  });
+  room.cue(end - 1, 'riser', { length: 1.1, level: 0.7 });
+  room.cue(end + 0.5, 'win');
 
   return (time) => {
     const found = visits.findIndex((_, hop) => time < depart(hop));

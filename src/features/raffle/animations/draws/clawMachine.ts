@@ -170,6 +170,26 @@ export const clawMachine: DrawBuilder = (room, draw) => {
   );
   sign.position.y = -SIGN.drop - 0.12 - SIGN.chain - SIGN.height / 2;
   const chance = random() * 10;
+  /** How far through its turn a capsule slips: part of the way up, as high as it was meant to get. */
+  const slipShare = (target: number, height: number) =>
+    Math.min(0.9, 0.64 + 0.3 * (height / (RAIL - CLAW_DROP - at(pile, target).y - 0.62 + 0.4)) ** 0.6);
+
+  turns.forEach(({ target, from, length, holds, height }) => {
+    const pan = at(pile, target).x / 5;
+    room.cue(from, 'motor', { length: length * 0.3, pan: pan / 2 });
+    room.cue(from + length * 0.36, 'motor', { length: length * 0.18, pitch: 0.75, pan });
+    room.cue(from + length * 0.57, 'clamp', { pan });
+    room.cue(from + length * 0.64, 'motor', { length: length * 0.32, pitch: 1.2, pan });
+    if (holds) return;
+    const slips = from + length * slipShare(target, height);
+    room.cue(slips, 'pop', { level: 0.6, pitch: 0.6, pan });
+    room.cue(slips + 0.45, 'knock', { level: 1.2, pitch: 0.7, pan });
+    room.cue(slips + 0.62, 'knock', { level: 0.6, pitch: 0.8, pan });
+  });
+  room.cue(end, 'whoosh', { length: 1 });
+  room.cue(end + 0.7, 'rustle', { length: 0.45 });
+  room.cue(end + 1.15, 'pop', { level: 1.2 });
+  room.cue(end + 1.35, 'win');
 
   return (time) => {
     const turnIndex = Math.max(0, turns.findLastIndex((turn) => time >= turn.from));
@@ -190,7 +210,7 @@ export const clawMachine: DrawBuilder = (room, draw) => {
     const y = lerp(lerp(rest, low, down), rest, up);
 
     // The capsule that gets away falls out part of the way up.
-    const slipAt = turn.holds ? Infinity : Math.min(0.9, 0.64 + 0.3 * (turn.height / (rest - low + 0.4)) ** 0.6);
+    const slipAt = turn.holds ? Infinity : slipShare(turn.target, turn.height);
     const lost = !turn.holds && share > slipAt;
     const sway = Math.sin(time * 5.2 + chance) * (0.05 + 0.1 * (up > 0 && up < 1 ? 1 : 0)) + (go > 0 && go < 1 ? (home.x > before.x ? -0.16 : 0.16) * Math.sin(go * Math.PI) : 0);
     const bring = easeInOut(span(time, end, end + 1.05), 2.3);

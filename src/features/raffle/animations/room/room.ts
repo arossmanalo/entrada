@@ -21,6 +21,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import type { StageDesign } from '../../../../lib/theme/eventTheme';
 import type { LinearRgb } from '../../../../lib/theme/metal';
 import { CAMERA } from '../../../stage/sunburst/views';
+import type { AddCue, Cue } from '../../audio/cues';
 import { studioReflections } from './light';
 import { LOOKS } from './looks';
 import type { Random } from './motion';
@@ -72,6 +73,8 @@ export interface Room {
   floor: () => void;
   /** Brightens or dims everything, 1 being the usual light. */
   dim: (level: number) => void;
+  /** Writes down a sound for a second of the draw. Only while the draw is being set up. */
+  cue: AddCue;
 }
 
 export interface SlabSides {
@@ -83,6 +86,8 @@ export interface SlabSides {
 
 export interface Theatre {
   room: Room;
+  /** Every sound the draw wrote down. */
+  cues: readonly Cue[];
   resize: (width: number, height: number, sharpness: number) => void;
   paint: () => void;
   /** Gets the graphics card ready, so the first moving frame doesn't stumble. */
@@ -176,6 +181,7 @@ export function openTheatre(canvas: HTMLCanvasElement, { metal, design }: StageS
   const fill = new AmbientLight(surfaces.tint(0.5), 0.12);
   scene.add(key, key.target, sun, fill);
 
+  const cues: Cue[] = [];
   let mirror: Reflector | null = null;
   const size = new Vector2();
 
@@ -217,10 +223,14 @@ export function openTheatre(canvas: HTMLCanvasElement, { metal, design }: StageS
     dim: (level) => {
       renderer.toneMappingExposure = level;
     },
+    cue: (time, sound, options) => {
+      cues.push({ time, sound, ...options });
+    },
   };
 
   return {
     room,
+    cues,
     resize: (width, height, sharpness) => {
       if (width === 0 || height === 0) return;
       const screen = Math.min(window.devicePixelRatio, 2);
