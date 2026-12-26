@@ -4,6 +4,7 @@ import {
   DirectionalLight,
   Group,
   Mesh,
+  MeshStandardMaterial,
   PCFShadowMap,
   PerspectiveCamera,
   PlaneGeometry,
@@ -59,8 +60,18 @@ export interface StageStyle {
 /** Sets up a draw on the stage and returns what moves it to a given second. */
 export type DrawBuilder = (room: Room, draw: Draw) => (time: number) => void;
 
+/** Where a name's plate stands on the stage, and its size. */
+export interface Place {
+  x: number;
+  y: number;
+  z: number;
+  width: number;
+  height: number;
+}
+
 export interface Room {
-  scene: Scene;
+  /** What the draw's own parts go on. */
+  scene: Object3D;
   /** Starts where the stage's own camera stands, so the draw and the sunburst line up. */
   camera: PerspectiveCamera;
   surfaces: Surfaces;
@@ -70,11 +81,13 @@ export interface Room {
   /** A softly rounded slab with its own material on the front, and perhaps on the back. */
   slab: (size: { width: number; height: number; depth: number; round?: number }, sides: SlabSides) => Mesh;
   /** Lays the stage's polished floor, so what stands on the stage is mirrored below. */
-  floor: () => void;
+  floor: () => Object3D;
   /** Brightens or dims everything, 1 being the usual light. */
   dim: (level: number) => void;
   /** Writes down a sound for a second of the draw. Only while the draw is being set up. */
   cue: AddCue;
+  /** Says where a name starts out, for the roll call to set it down there. */
+  land: (name: string, place: Place) => void;
 }
 
 export interface SlabSides {
@@ -219,6 +232,7 @@ export function openTheatre(canvas: HTMLCanvasElement, { metal, design }: StageS
         mirror.material.depthWrite = false;
       }
       scene.add(mirror);
+      return mirror;
     },
     dim: (level) => {
       renderer.toneMappingExposure = level;
@@ -226,6 +240,8 @@ export function openTheatre(canvas: HTMLCanvasElement, { metal, design }: StageS
     cue: (time, sound, options) => {
       cues.push({ time, sound, ...options });
     },
+    // Without a roll call the draw brings its names on by itself.
+    land: () => {},
   };
 
   return {
@@ -248,6 +264,17 @@ export function openTheatre(canvas: HTMLCanvasElement, { metal, design }: StageS
     paint: () => renderer.render(scene, camera),
     warmUp: () => {
       renderer.compile(scene, camera);
+      // Pictures that only come on later would otherwise be sent over in the middle of the draw.
+      scene.traverse((part) => {
+        if (!(part instanceof Mesh)) return;
+        for (const material of [part.material].flat()) {
+          if (!(material instanceof MeshStandardMaterial)) continue;
+          for (const picture of [material.map, material.metalnessMap, material.alphaMap]) {
+            if (picture) renderer.initTexture(picture);
+          }
+        }
+      });
+      renderer.render(scene, camera);
     },
     dispose: () => {
       renderer.dispose();

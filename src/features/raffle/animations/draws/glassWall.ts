@@ -116,6 +116,7 @@ export const glassWall: DrawBuilder = (room, draw) => {
       x: ((index % columns) - (inRow - 1) / 2) * (width + GAP),
       y: ((rows - 1) / 2 - row) * (height + GAP),
     };
+    room.land(name, { x: home.x, y: home.y + wall.position.y, z: 0, width, height });
     const face = surfaces.face(name, width, height, { finish: 'lacquer', margin: height * 0.16, keyline: 0.055, detail: 420 });
     face.transparent = true;
     face.opacity = 0.86;

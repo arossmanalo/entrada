@@ -1,6 +1,7 @@
 import type { AnimationId } from '../../../../lib/raffle/animationChoice';
 import type { Cue } from '../../audio/cues';
 import { seededRandom } from '../room/motion';
+import { withRollCall } from '../room/rollCall';
 import { openTheatre, type DrawBuilder, type StageStyle } from '../room/room';
 import { cardShuffle } from './cardShuffle';
 import { clawMachine } from './clawMachine';
@@ -20,23 +21,24 @@ import { splitFlap } from './splitFlap';
 import { starLock } from './starLock';
 import { typewriter } from './typewriter';
 
+/** The draws with names on them start from everyone in the room, and go on with the last few. */
 const DRAWS: Record<AnimationId, DrawBuilder> = {
-  'prize-wheel': prizeWheel,
+  'prize-wheel': withRollCall(prizeWheel, { stays: 12, leave: 'swirl' }),
   'raffle-drum': raffleDrum,
   'split-flap': splitFlap,
-  elimination: lastStanding,
-  'card-shuffle': cardShuffle,
+  elimination: withRollCall(lastStanding, { stays: 15, leave: 'topple' }),
+  'card-shuffle': withRollCall(cardShuffle, { stays: 5, leave: 'flip' }),
   'lotto-balls': lottoBalls,
-  typewriter,
+  typewriter: withRollCall(typewriter, { stays: 8, shows: 1, leave: 'fall' }),
   'scratch-card': scratchCard,
-  'marble-drop': marbleDrop,
-  'glass-wall': glassWall,
-  orbit,
-  'star-lock': starLock,
-  'record-crate': recordCrate,
+  'marble-drop': withRollCall(marbleDrop, { stays: 7, leave: 'fall' }),
+  'glass-wall': withRollCall(glassWall, { stays: 16, leave: 'shatter', finish: 'lacquer', shape: 1.6, arrived: 0.85 }),
+  orbit: withRollCall(orbit, { stays: 12, leave: 'fling' }),
+  'star-lock': withRollCall(starLock, { stays: 16, shows: 1, leave: 'shrink' }),
+  'record-crate': withRollCall(recordCrate, { stays: 13, leave: 'flip' }),
   'claw-machine': clawMachine,
-  'shrinking-ring': shrinkingRing,
-  'frequency-lock': frequencyLock,
+  'shrinking-ring': withRollCall(shrinkingRing, { stays: 14, leave: 'fling' }),
+  'frequency-lock': withRollCall(frequencyLock, { stays: 8, leave: 'topple' }),
   'sealed-envelope': sealedEnvelope,
 };
 

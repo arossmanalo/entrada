@@ -70,7 +70,7 @@ export function PreviewDialog({ theme, names, onClose }: Props) {
               key={run.id}
               animation={animation}
               winner={winner}
-              names={pick.slice(1, 31)}
+              names={pick.slice(1)}
               prizeName="Practice draw"
               seconds={run.seconds}
               announce

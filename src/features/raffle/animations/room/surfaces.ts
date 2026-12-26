@@ -28,6 +28,8 @@ export interface FaceOptions {
   largest?: number;
   /** Pixels per unit; raise it for faces that come close. */
   detail?: number;
+  /** The most pixels the picture may be across, for one sheet that many parts share. */
+  mostPixels?: number;
   /** Paints more on the face before the words, in the face's own units from its middle. */
   decorate?: (pen: CanvasRenderingContext2D, ink: string) => void;
 }
@@ -130,9 +132,9 @@ export function createSurfaces(metal: LinearRgb, look: RoomLook, studio: Texture
   };
 
   const face: Surfaces['face'] = (words, width, height, options) => {
-    const { finish, margin = height * 0.14, keyline, maxLines, largest, detail = 230, decorate } = options;
+    const { finish, margin = height * 0.14, keyline, maxLines, largest, detail = 230, mostPixels = MOST_PIXELS_ACROSS, decorate } = options;
     const dark = finish === 'lacquer' || finish === 'deep';
-    const scale = Math.min(detail, MOST_PIXELS_ACROSS / Math.max(width, height));
+    const scale = Math.min(detail, mostPixels / Math.max(width, height));
     const paint = (ground: string, ink: string) => {
       const pen = penFor(width * scale, height * scale);
       pen.fillStyle = ground;
