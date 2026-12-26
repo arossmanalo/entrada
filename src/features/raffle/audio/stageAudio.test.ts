@@ -8,6 +8,7 @@ vi.mock('./instruments', () => ({
 }));
 
 let state = 'running';
+let setting: string | null = null;
 class FakeContext {
   get state() {
     return state;
@@ -33,6 +34,11 @@ describe('playCues', () => {
   beforeEach(() => {
     vi.useFakeTimers();
     vi.stubGlobal('AudioContext', FakeContext);
+    vi.stubGlobal('localStorage', { getItem: () => setting });
+    const page = { parent: {} };
+    page.parent = page;
+    vi.stubGlobal('window', page);
+    setting = null;
     vi.resetModules();
     played.length = 0;
     state = 'running';
@@ -77,5 +83,21 @@ describe('playCues', () => {
     const { playCues } = await import('./stageAudio');
     expect(() => playCues(cues, 0)()).not.toThrow();
     complaint.mockRestore();
+  });
+
+  it('plays nothing when the host has turned the sound off', async () => {
+    setting = 'off';
+    const { playCues } = await import('./stageAudio');
+    playCues(cues, performance.now());
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(played).toHaveLength(0);
+  });
+
+  it('plays nothing in the admin’s live preview, which is the main screen in a frame', async () => {
+    vi.stubGlobal('window', { parent: {} });
+    const { playCues } = await import('./stageAudio');
+    playCues(cues, performance.now());
+    await vi.advanceTimersByTimeAsync(3000);
+    expect(played).toHaveLength(0);
   });
 });

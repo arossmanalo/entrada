@@ -6,9 +6,11 @@ import { getEvent } from '../../api/events';
 import type { EventRow } from '../../api/types';
 import { useResource } from '../../hooks/useResource';
 import { formatEventDate } from '../../lib/time';
+import { MainScreenLink } from '../screen/MainScreenLink';
 import type { EventContext } from './eventContext';
 import { LiveConnections } from './LiveConnections';
 import { SectionBar } from './SectionBar';
+import { SoundControl } from './SoundControl';
 import { StatusTag } from './StatusTag';
 import './EventLayout.css';
 
@@ -66,10 +68,11 @@ export function EventLayout() {
             <Printer size={16} aria-hidden="true" />
             Entrance sign
           </a>
-          <a className="btn btn--small btn--primary" href={`/admin/e/${current.id}/screen`} target="_blank" rel="noreferrer">
+          <SoundControl eventId={current.id} />
+          <MainScreenLink className="btn btn--small btn--primary" eventId={current.id}>
             <Monitor size={16} aria-hidden="true" />
             Show main screen
-          </a>
+          </MainScreenLink>
         </div>
       </header>
       <SectionBar activeTab={activeTab} />

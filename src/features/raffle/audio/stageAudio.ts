@@ -1,5 +1,6 @@
 import type { Cue } from './cues';
 import { createBand, createDesk, type Band } from './instruments';
+import { isSoundWanted } from './soundSetting';
 
 interface Studio {
   context: AudioContext;
@@ -23,11 +24,20 @@ function openStudio(): Studio | null {
   return studio;
 }
 
-/** Browsers keep a page silent until someone clicks or presses a key on it. */
+/**
+ * Browsers keep a page silent until it is clicked, or opened by a click in the admin. Never in
+ * the admin's live preview, which is the main screen again in a frame.
+ */
 export function unlockSound(): void {
+  if (!isSoundWanted() || window.parent !== window) return;
   openStudio()
     ?.context.resume()
     .catch((error: unknown) => console.error('The raffle’s sound did not start.', error));
+}
+
+/** Quiet at once, in the middle of a draw too. */
+export function silence(): void {
+  studio?.context.suspend().catch((error: unknown) => console.error('The raffle’s sound did not stop.', error));
 }
 
 export function isSoundOn(): boolean {

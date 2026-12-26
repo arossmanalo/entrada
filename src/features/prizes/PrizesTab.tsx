@@ -16,6 +16,7 @@ import { DRAW_SECONDS } from '../../lib/raffle/drawLength';
 import { prizeRemaining } from '../../lib/raffle/eligibility';
 import { playsUntil, type PlayingDraw } from '../../lib/raffle/playingDraw';
 import { useEventContext } from '../events/eventContext';
+import { MainScreenLink } from '../screen/MainScreenLink';
 import { AddPrizeForm } from './AddPrizeForm';
 import { DrawDialog, type DrawStyle } from './DrawDialog';
 import { PreviewDialog } from './PreviewDialog';
@@ -234,10 +235,10 @@ export function PrizesTab() {
           <Play size={16} aria-hidden="true" />
           Preview animations
         </button>
-        <a className="btn btn--small" href={`/admin/e/${event.id}/screen`} target="_blank" rel="noreferrer">
+        <MainScreenLink className="btn btn--small" eventId={event.id}>
           <Presentation size={16} aria-hidden="true" />
           Open main screen
-        </a>
+        </MainScreenLink>
       </div>
 
       {dialog?.kind === 'draw' && nextPrize ? (

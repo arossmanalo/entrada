@@ -24,6 +24,7 @@ import { QuestionsTab } from '../questions/QuestionsTab';
 import { QuizzesTab } from '../quiz/QuizzesTab';
 import { ToolsTab } from '../tools/ToolsTab';
 import { TriviasTab } from '../trivia/TriviasTab';
+import { MainScreenLink } from './MainScreenLink';
 import { ScreenPreview } from './ScreenPreview';
 import { ScreenTally } from './ScreenTally';
 import './ScreenControlTab.css';
@@ -159,10 +160,10 @@ export function ScreenControlTab() {
             <p key={current?.key ?? 'welcome'} className="screen-control__current scene-enter">
               {current ? current.label : 'Arrivals'}
             </p>
-            <a className="btn" href={`/admin/e/${event.id}/screen`} target="_blank" rel="noreferrer">
+            <MainScreenLink className="btn" eventId={event.id}>
               <Monitor size={18} aria-hidden="true" />
               Open main screen
-            </a>
+            </MainScreenLink>
           </div>
         </div>
         <ActivityPicker activity={activity} onScreen={onScreenActivity} onPick={setPicked} />

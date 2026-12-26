@@ -11,6 +11,7 @@ import { useResource } from '../../hooks/useResource';
 import { useWallPing } from '../../hooks/useWallPing';
 import { buildScreenGroups, isOnScreen } from '../../lib/screenChoices';
 import { ScreenPreview } from '../screen/ScreenPreview';
+import { MainScreenLink } from '../screen/MainScreenLink';
 import { useEventContext } from './eventContext';
 import './OverviewTab.css';
 
@@ -72,10 +73,10 @@ function ScreenTile() {
           Run the evening
           <ArrowRight size={16} aria-hidden="true" />
         </Link>
-        <a className="overview__link" href={`/admin/e/${event.id}/screen`} target="_blank" rel="noreferrer">
+        <MainScreenLink className="overview__link" eventId={event.id}>
           Open the main screen
           <ExternalLink size={14} aria-hidden="true" />
-        </a>
+        </MainScreenLink>
       </div>
     </section>
   );

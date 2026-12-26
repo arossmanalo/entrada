@@ -59,6 +59,10 @@
   gap: var(--s2);
 }
 
+.event-layout__actions .event-layout__sound--blocked {
+  color: var(--warn);
+}
+
 .event-layout__body {
   width: 100%;
   max-width: 80rem;
@@ -98,6 +102,18 @@
     line-height: 1.2;
     text-align: center;
     white-space: normal;
+  }
+
+  /* A row of its own, and only where the main screen is open: a phone rarely shows it. */
+  .event-layout__actions .event-layout__sound {
+    flex-direction: row;
+    grid-column: 1 / -1;
+    order: 1;
+    min-height: 44px;
+  }
+
+  .event-layout__actions .event-layout__sound--idle {
+    display: none;
   }
 }
 
