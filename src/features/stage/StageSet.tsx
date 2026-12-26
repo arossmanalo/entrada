@@ -17,7 +17,7 @@ interface Props {
   view?: StageView;
   /** Up to four digits to stand in front of the sun, or on the wall, in the title view. */
   digits?: string | null;
-  /** The "th" of "50th", for the wall. The sun's number stands without it. */
+  /** The "th" of "50th", for a number that follows the name on the wall. */
   ending?: string;
   className?: string;
   children: ReactNode;
@@ -75,6 +75,7 @@ export function StageSet({ theme, view = 'show', digits = null, ending = '', cla
       <div
         className={scripted ? 'set set--script' : 'set'}
         data-view={shown}
+        data-number={theme.number}
         data-painting={painting ? '' : undefined}
         style={style}
       >
@@ -82,7 +83,7 @@ export function StageSet({ theme, view = 'show', digits = null, ending = '', cla
           <StageLightContext.Provider value={light}>
             <StageDesignContext.Provider value={design}>
               {scripted ? (
-                <ScriptSet view={shown} digits={digits} ending={ending} flares={flares} />
+                <ScriptSet view={shown} digits={digits} ending={ending} number={theme.number} flares={flares} />
               ) : (
                 <>
                   <div className="set__flat" aria-hidden="true">

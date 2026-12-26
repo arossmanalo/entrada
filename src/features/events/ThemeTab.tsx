@@ -6,7 +6,14 @@ import { assetUrl } from '../../api/storage';
 import { EventThemeScope } from '../../components/EventThemeScope';
 import { splitAtNumber } from '../../lib/eventNumber';
 import { isHexColor } from '../../lib/theme/color';
-import { LINE_MAX, THEME_PRESETS, type EventTheme, type StageDesign, type ThemeLook } from '../../lib/theme/eventTheme';
+import {
+  LINE_MAX,
+  THEME_PRESETS,
+  type EventTheme,
+  type StageDesign,
+  type StageNumber,
+  type ThemeLook,
+} from '../../lib/theme/eventTheme';
 import { EVENT_FONTS } from '../../lib/theme/fonts';
 import { ChoiceCards } from '../../components/ChoiceCards';
 import { Select } from '../../components/Select';
@@ -29,7 +36,12 @@ const COLOR_FIELDS: { key: ColorKey; label: string; hint: string }[] = [
 
 const DESIGNS: { value: StageDesign; label: string; hint: string }[] = [
   { value: 'sunburst', label: 'Sunburst', hint: 'A retro sun and its rays on a dark, polished stage.' },
-  { value: 'gold-script', label: 'Gold script', hint: 'Solid white numbers, gold handwriting and gold dust on charcoal.' },
+  { value: 'gold-script', label: 'Gold script', hint: 'Solid lettering, gold handwriting and gold dust on charcoal.' },
+];
+
+const NUMBERS: { value: StageNumber; label: string; hint: string }[] = [
+  { value: 'gold-left', label: 'Gold, on the left', hint: 'Stands apart from the name, with its word in a paler gold.' },
+  { value: 'white-right', label: 'White, on the right', hint: 'Reads on from the name, so it keeps its “st”, “nd”, “rd” or “th”.' },
 ];
 
 const LOOK_KEYS = ['primary', 'accent', 'background', 'surface', 'font'] as const;
@@ -39,7 +51,7 @@ function sameLook(a: ThemeLook, b: ThemeLook): boolean {
 }
 
 function sameTheme(a: EventTheme, b: EventTheme): boolean {
-  return sameLook(a, b) && a.design === b.design && a.line === b.line;
+  return sameLook(a, b) && a.design === b.design && a.number === b.number && a.line === b.line;
 }
 
 export function ThemeTab() {
@@ -96,6 +108,15 @@ export function ThemeTab() {
             value={draft.design}
             onChange={(design) => setDraft((current) => ({ ...current, design }))}
           />
+          {draft.design === 'gold-script' && numbered ? (
+            <ChoiceCards
+              legend="The number in the event’s name"
+              name="stage-number"
+              choices={NUMBERS}
+              value={draft.number}
+              onChange={(number) => setDraft((current) => ({ ...current, number }))}
+            />
+          ) : null}
           {draft.design === 'gold-script' ? (
             <label className="field">
               <span className="field__label">Line under the number</span>

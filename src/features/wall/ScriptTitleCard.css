@@ -1,8 +1,14 @@
 /* The arrivals in the Gold script design, placed against the number on the wall behind. */
 .script-title__event {
   position: absolute;
-  left: calc(4.7 * var(--u));
+  left: calc(59 * var(--u));
   top: calc(10.7 * var(--u));
+  width: calc(37.4 * var(--u));
+}
+
+/* Before the number instead of after it. */
+.set[data-number='white-right'] .script-title__event {
+  left: calc(4.7 * var(--u));
   width: calc(33 * var(--u));
 }
 
@@ -72,12 +78,16 @@
 
 .script-title__line {
   position: absolute;
-  left: calc(4.7 * var(--u));
+  left: calc(29 * var(--u));
   top: calc(37.3 * var(--u));
   font-size: calc(2.6 * var(--u));
   font-style: italic;
   letter-spacing: 0.13em;
   line-height: 1.35;
+}
+
+.set[data-number='white-right'] .script-title:not(.script-title--name) .script-title__line {
+  left: calc(4.7 * var(--u));
 }
 
 .script-title__line > span {

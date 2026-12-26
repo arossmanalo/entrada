@@ -4,6 +4,12 @@ import { DEFAULT_FONT, findFont } from './fonts';
 /** What the main screen looks like. An event saved before there was a choice has the sunburst. */
 export type StageDesign = 'sunburst' | 'gold-script';
 
+/**
+ * How the Gold script design shows the event's number: in gold before the name, or in white after
+ * it, where it reads on from the name and so keeps its "th".
+ */
+export type StageNumber = 'gold-left' | 'white-right';
+
 /** The colours and font a preset sets, leaving the main screen's design alone. */
 export interface ThemeLook {
   primary: string;
@@ -16,6 +22,7 @@ export interface ThemeLook {
 /** What an event stores in `events.theme`. Everything else is derived. */
 export interface EventTheme extends ThemeLook {
   design: StageDesign;
+  number: StageNumber;
   /** A few words under the number in the Gold script design; empty for none. */
   line: string;
 }
@@ -63,6 +70,7 @@ export const THEME_PRESETS: readonly ThemePreset[] = [
 export const DEFAULT_THEME: EventTheme = {
   ...THEME_PRESETS[0]!.theme,
   design: 'sunburst',
+  number: 'gold-left',
   line: 'Eat, laugh, celebrate, and make memories!',
 };
 
@@ -81,6 +89,7 @@ export function parseEventTheme(value: unknown): EventTheme {
     surface: pickColor(input.surface, DEFAULT_THEME.surface),
     font,
     design: input.design === 'gold-script' ? 'gold-script' : DEFAULT_THEME.design,
+    number: input.number === 'white-right' ? 'white-right' : DEFAULT_THEME.number,
     line: typeof input.line === 'string' ? input.line.slice(0, LINE_MAX) : DEFAULT_THEME.line,
   };
 }

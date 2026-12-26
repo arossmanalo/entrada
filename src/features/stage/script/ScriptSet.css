@@ -20,7 +20,8 @@
 .wall-number {
   /* Where it stands: the line under the digits, the space at their right, and how large. */
   --line: calc(31.6 * var(--u));
-  --aside: calc(2 * var(--u));
+  --aside: calc(46.3 * var(--u));
+  --size: calc(46.35 * var(--u));
   --scale: 1;
   position: absolute;
   top: 0;
@@ -31,24 +32,41 @@
   transition: opacity 500ms var(--ease-out);
 }
 
+.wall-number[data-length='1'] {
+  --aside: calc(54 * var(--u));
+}
+
+.wall-number[data-length='3'] {
+  --size: calc(30 * var(--u));
+}
+
+.wall-number[data-length='4'] {
+  --size: calc(22 * var(--u));
+}
+
+/* After the name it is smaller, so there is room for its ending. */
+.set[data-number='white-right'] .wall-number {
+  --aside: calc(2 * var(--u));
+  --size: calc(35 * var(--u));
+}
+
+.set[data-number='white-right'] .wall-number[data-length='3'] {
+  --size: calc(26 * var(--u));
+}
+
+.set[data-number='white-right'] .wall-number[data-length='4'] {
+  --size: calc(20 * var(--u));
+}
+
 .wall-number__digits {
-  --size: calc(35 * var(--scale) * var(--u));
   position: absolute;
   right: var(--aside);
-  top: calc(var(--line) - 0.86 * var(--size));
+  top: calc(var(--line) - 0.86 * var(--size) * var(--scale));
   display: flex;
-  font-size: var(--size);
+  font-size: calc(var(--size) * var(--scale));
   line-height: 1;
   letter-spacing: -0.045em;
   white-space: nowrap;
-}
-
-.wall-number[data-length='3'] .wall-number__digits {
-  --size: calc(26 * var(--scale) * var(--u));
-}
-
-.wall-number[data-length='4'] .wall-number__digits {
-  --size: calc(20 * var(--scale) * var(--u));
 }
 
 /* Level with the top of the digits. */
@@ -62,17 +80,21 @@
 /* From here on in ems of the digits, so the handwriting keeps its place on them at any size. */
 .wall-number__word {
   position: absolute;
-  left: 0.1em;
+  left: 0.38em;
   top: 0.54em;
   font-size: 0.453em;
 }
 
-.wall-number[data-length='1'] .wall-number__word {
+.set[data-number='white-right'] .wall-number__word {
+  left: 0.1em;
+}
+
+.set .wall-number[data-length='1'] .wall-number__word {
   left: -0.63em;
 }
 
 /* The family's own handwriting, exactly where it runs on their welcome sign. */
-.wall-number__word--fifty {
+.set .wall-number .wall-number__word--fifty {
   left: -0.007em;
   top: 0.196em;
   font-size: 0.966em;

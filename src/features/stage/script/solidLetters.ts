@@ -1,7 +1,10 @@
 import { findPiece, type Piece } from './pieces';
 
-/** Giant numbers and the quiz's A to D, or the letters of names. Each has its own pictures. */
-export type SolidKind = 'digit' | 'letter';
+/**
+ * Giant numbers and the quiz's A to D, an event's number in gold, or the letters of names. Each
+ * has its own pictures.
+ */
+export type SolidKind = 'digit' | 'gold' | 'letter';
 
 /** Where a letter stands on the screen decides which of its sides can be seen. */
 export type Stand = 'left' | 'centre' | 'right';

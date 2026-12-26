@@ -10,6 +10,10 @@ describe('numberWord', () => {
     }
   });
 
+  it('has every digit in gold', () => {
+    expect(solidLetters('0123456789', 'gold', 'left')).not.toBeNull();
+  });
+
   it('has solid letters for the ending of every number', () => {
     for (const ending of ['st', 'nd', 'rd', 'th']) expect(solidLetters(ending, 'digit', 'right'), ending).not.toBeNull();
   });

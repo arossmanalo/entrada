@@ -1,4 +1,4 @@
-import { useContext, useEffect, useRef } from 'react';
+import { useContext, useEffect, useRef, type CSSProperties } from 'react';
 import type { LinearRgb } from '../../../lib/theme/metal';
 import { StageMetalContext } from '../stageLight';
 import { gild, glint } from './gild';
@@ -54,11 +54,13 @@ export function GoldPiece({
   piece,
   shine = false,
   className,
+  style,
 }: {
   piece: Piece;
   /** Lets a light pass over it now and then. */
   shine?: boolean;
   className?: string;
+  style?: CSSProperties;
 }) {
   const ref = useRef<HTMLSpanElement>(null);
   const metal = useContext(StageMetalContext);
@@ -84,7 +86,7 @@ export function GoldPiece({
   }, [piece, metal]);
 
   return (
-    <span ref={ref} className={['gold', className].filter(Boolean).join(' ')} aria-hidden="true">
+    <span ref={ref} className={['gold', className].filter(Boolean).join(' ')} style={style} aria-hidden="true">
       <canvas />
       {shine ? <span className="gold__glint" /> : null}
     </span>

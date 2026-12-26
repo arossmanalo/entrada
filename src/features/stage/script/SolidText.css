@@ -7,6 +7,10 @@
   font-family: 'Archivo Black', sans-serif;
 }
 
+.solid--gold {
+  color: var(--ev-primary);
+}
+
 .solid--letter {
   font-family: 'Gupter', 'Crimson Pro Variable', serif;
 }
@@ -34,7 +38,7 @@
 }
 
 /* Placed from the top of the letter's line, in ems, by numbers that come with each picture. */
-.solid__glyph > img {
+.solid__glyph > :is(img, .gold) {
   position: absolute;
   max-width: none;
   animation: solid-land 620ms var(--enter) var(--order) backwards;
@@ -53,7 +57,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .solid__glyph > img {
+  .solid__glyph > :is(img, .gold) {
     animation: none;
   }
 }

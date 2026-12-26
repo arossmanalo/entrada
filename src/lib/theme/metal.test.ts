@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { champagne, metalFor, metalShade } from './metal';
+import { champagne, metalFor, metalPair, metalShade } from './metal';
 
 describe('metalFor', () => {
   it('polishes a dark and a light shade of one hue to the same metal', () => {
@@ -26,6 +26,14 @@ describe('metalShade', () => {
     expect(metalShade([1, 0.5, 0.25], 1)).toBe('#ffbc89');
     expect(metalShade([1, 0.5, 0.25], 2)).toBe('#ff8947');
     expect(metalShade([1, 1, 1], 1, 0)).toBe('#000000');
+  });
+});
+
+describe('metalPair', () => {
+  it('keeps two shades of a gold apart', () => {
+    const gold = champagne(metalFor('#a8812e'));
+    const { deep, pale } = metalPair(gold);
+    for (const channel of [0, 1, 2] as const) expect(deep[channel]).toBeLessThan(pale[channel] / 2);
   });
 });
 

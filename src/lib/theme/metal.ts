@@ -7,6 +7,12 @@ function fromLinear(value: number): number {
   return 255 * (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055);
 }
 
+/** The deep shade has this much more colour, and gives back this share of the light. */
+const DEEP = 1.75;
+const DEEP_LIGHT = 0.3;
+/** The pale shade keeps only this much of the colour. */
+const PALE = 0.72;
+
 /** A little white in the metal, so even a pure hue catches the light. */
 const SHEEN = 0.2;
 
@@ -31,6 +37,15 @@ export function metalFor(colour: string): LinearRgb {
 export function metalShade(metal: LinearRgb, power: number, strength = 1): string {
   const channel = (value: number) => fromLinear(value ** power * strength);
   return toHex({ r: channel(metal[0]), g: channel(metal[1]), b: channel(metal[2]) });
+}
+
+/** Two shades of one metal, far enough apart that one can be read on top of the other. */
+export function metalPair([red, green, blue]: LinearRgb): { deep: LinearRgb; pale: LinearRgb } {
+  const deepen = (value: number) => value ** DEEP * DEEP_LIGHT;
+  return {
+    deep: [deepen(red), deepen(green), deepen(blue)],
+    pale: [red ** PALE, green ** PALE, blue ** PALE],
+  };
 }
 
 /** How much of its missing colour champagne metal gets back; 1 would leave it as it was. */

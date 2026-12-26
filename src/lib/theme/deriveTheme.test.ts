@@ -104,6 +104,12 @@ describe('the main screen’s design', () => {
     expect(parseEventTheme({ design: 'gold-script' }).design).toBe('gold-script');
   });
 
+  it('has its number in gold unless the host picked white', () => {
+    expect(parseEventTheme({ design: 'gold-script' }).number).toBe('gold-left');
+    expect(parseEventTheme({ number: 'white-left' }).number).toBe('gold-left');
+    expect(parseEventTheme({ number: 'white-right' }).number).toBe('white-right');
+  });
+
   it('keeps an emptied line empty, and shortens one that would not fit', () => {
     expect(parseEventTheme({}).line).toBe(DEFAULT_THEME.line);
     expect(parseEventTheme({ line: '' }).line).toBe('');

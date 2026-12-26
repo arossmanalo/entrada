@@ -99,7 +99,7 @@ float skin(vec3 s) {
   return length(vec3(s.xz / pinch, s.y / mix(1.04, 1.24, smoothstep(-.7, .7, s.y)))) - 1.;
 }
 float thing(vec3 p) {
-  if (kind == 0) {
+  if (kind == 0 || kind == 6) {
     vec2 w = vec2(outline(p.xy) + bevel, abs(p.z + deep * .5) - deep * .5 + bevel);
     return min(max(w.x, w.y), 0.) + length(max(w, 0.)) - bevel;
   }
@@ -136,7 +136,7 @@ void main() {
   random(); random();
   vec3 p = eye, d = normalize(vec3(at + vec2(random(), random()) - .5, 0.) - eye);
   vec3 colour = vec3(0.), through = vec3(1.);
-  bool metal = kind == 1 || kind == 2 || kind == 4, solidFirst = false;
+  bool metal = kind == 1 || kind == 2 || kind == 4 || kind == 6, solidFirst = false;
   float top = kind < 2 ? lift * 1.6 + round_ + 4. : lift + radius * 1.3 + 4.;
   for (int bounce = 0; bounce < 6; bounce++) {
     float t = .6; bool hit = false; vec2 found = vec2(0.);
@@ -156,7 +156,7 @@ void main() {
     p += n * .7;
     float edge = pow(1. - max(dot(-d, n), 0.), 5.);
     if (solid && metal) { // Left untinted: the app gives the light each event's own gold.
-      float rough = kind == 1 ? .20 : kind == 4 ? .24 : .13;
+      float rough = kind == 1 ? .20 : kind == 4 ? .24 : kind == 6 ? .30 : .13;
       if (kind == 4) { float rim = 1. - max(dot(-d, n), 0.); colour += through * .4 * rim * rim * (1. - rim * .5); }
       d = normalize(reflect(d, n) + rough * onBall() * sqrt(random()));
       if (dot(d, n) < 0.) d = reflect(d, n);
@@ -246,14 +246,15 @@ function startGpu() {
   return gpu;
 }
 
-const KINDS = { solid: 0, ribbon: 1, 'gold bead': 2, pearl: 3, 'gold balloon': 4, balloon: 5 };
+const KINDS = { solid: 0, ribbon: 1, 'gold bead': 2, pearl: 3, 'gold balloon': 4, balloon: 5, 'gold solid': 6 };
 
 /** Traces a piece and returns its summed light. `pen` holds the outline of a solid or a ribbon. */
 function tracePiece({ kind, pen, width, height, eye, passes, deep = 150, bevel = 5, round = 11, lift = 46, radius = 0, grow = 2 }) {
   const { gl, program } = startGpu();
   const at = (name) => gl.getUniformLocation(program, name);
   const field = pen ? distanceField(pen) : new Float32Array(width * height);
-  const outline = kind === 'ribbon' ? soften(field, width, grow) : field;
+  // Polished edges show every step in the outline; painted ones don't.
+  const outline = kind === 'ribbon' ? soften(field, width, grow) : kind === 'gold solid' ? soften(field, width, 0) : field;
   const texture = gl.createTexture();
   gl.activeTexture(gl.TEXTURE0);
   gl.bindTexture(gl.TEXTURE_2D, texture);

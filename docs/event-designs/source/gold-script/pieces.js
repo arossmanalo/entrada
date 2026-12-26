@@ -7,6 +7,8 @@ const EYE = 2700;
 const STANDS = { left: 1, centre: 0, right: -1 };
 
 const DIGITS = { font: 'Archivo Black', size: 860, margin: 130, deep: 150, bevel: 5, aside: 900, below: 420 };
+/** The number in gold: its rounder edges catch the light, since its flat front can't. */
+const GOLD_DIGITS = { ...DIGITS, bevel: 11 };
 // The peso sign comes from Crimson Pro, since Gupter has none.
 const LETTERS = { font: 'Gupter", "Crimson Pro', size: 300, margin: 64, deep: 84, bevel: 3.5, aside: 560, below: 260 };
 const SCRIPT = { font: 'Herr Von Muellerhoff', size: 460, margin: 64 };
@@ -20,7 +22,7 @@ const LEVEL = ['first', 'correct', 'congratulations', 'welcome', 'ask away'];
 
 const round = (value) => Math.round(value * 10000) / 10000;
 
-function glyph(kit, character, stand, passes) {
+function glyph(kit, character, stand, passes, gold = false) {
   const { font, size, margin, deep, bevel, aside, below } = kit;
   const pen = new OffscreenCanvas(1, 1).getContext('2d', { willReadFrequently: true });
   pen.font = `${size}px "${font}"`;
@@ -34,9 +36,9 @@ function glyph(kit, character, stand, passes) {
   pen.font = `${size}px "${font}"`;
   pen.fillText(character, left, top);
   const eye = [width / 2 + STANDS[stand] * aside, top - size * 0.35 + below, EYE];
-  const light = tracePiece({ kind: 'solid', pen, width, height, eye, passes, deep, bevel });
+  const light = tracePiece({ kind: gold ? 'gold solid' : 'solid', pen, width, height, eye, passes, deep, bevel });
   return {
-    picture: develop(light, width, height, passes, false),
+    picture: develop(light, width, height, passes, gold),
     facts: {
       width: round(width / size),
       height: round(height / size),
@@ -119,6 +121,9 @@ function listPieces() {
     for (const character of CAPITALS) {
       pieces.push([`letter-${stand}-${code(character)}`, (passes) => glyph(LETTERS, character, stand, passes)]);
     }
+  }
+  for (const character of '0123456789') {
+    pieces.push([`gold-left-${code(character)}`, (passes) => glyph(GOLD_DIGITS, character, 'left', passes, true)]);
   }
   for (const character of ENDINGS) {
     pieces.push([`digit-right-${code(character)}`, (passes) => glyph(DIGITS, character, 'right', passes)]);
