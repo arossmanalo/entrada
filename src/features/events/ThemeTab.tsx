@@ -4,7 +4,7 @@ import { updateEvent } from '../../api/events';
 import { errorMessage } from '../../api/errors';
 import { assetUrl } from '../../api/storage';
 import { EventThemeScope } from '../../components/EventThemeScope';
-import { eventNumber } from '../../lib/eventNumber';
+import { splitAtNumber } from '../../lib/eventNumber';
 import { isHexColor } from '../../lib/theme/color';
 import { LINE_MAX, THEME_PRESETS, type EventTheme, type StageDesign, type ThemeLook } from '../../lib/theme/eventTheme';
 import { EVENT_FONTS } from '../../lib/theme/fonts';
@@ -53,7 +53,7 @@ export function ThemeTab() {
   const [error, setError] = useState<string | null>(null);
   const dirty = !sameTheme(draft, event.theme);
   const logo = assetUrl(event.logoPath);
-  const number = eventNumber(event.name);
+  const numbered = splitAtNumber(event.name);
 
   function setColor(key: ColorKey, value: string) {
     setHexText((current) => ({ ...current, [key]: value }));
@@ -195,14 +195,15 @@ export function ThemeTab() {
         <EventThemeScope theme={draft} className="theme-preview event-stage">
           <StageSet
             theme={draft}
-            view={number ? 'title' : 'show'}
-            digits={number}
+            view={numbered ? 'title' : 'show'}
+            digits={numbered?.number}
+            ending={numbered?.ending}
             className="theme-preview__screen"
           >
             <TitleCard
               event={{ ...event, checkedInCount: 128 }}
               logo={logo}
-              hasNumber={number !== null}
+              hasNumber={numbered !== null}
               line={draft.line}
               qrUrl={null}
             />

@@ -295,15 +295,25 @@
   font-size: calc(1.6 * var(--u));
 }
 
-/* The number keeps its corner of the wall but leaves the words more of it. */
+/* The number keeps its side of the wall but leaves the words more of it. */
 .set--script[data-view='sign'] .wall-number {
-  transform: translateX(-50%) scale(0.74);
-  transform-origin: 0 0;
+  --line: calc(23.4 * var(--u));
+  --aside: calc(8 * var(--u));
+  --scale: 0.8;
+}
+
+.set--script[data-view='sign-tall'] .wall-number {
+  --line: calc(26 * var(--u));
+  --aside: calc(4 * var(--u));
+  --scale: 0.76;
 }
 
 .sign--numbered .sign__event {
-  left: calc(59 * var(--u));
   width: calc(33 * var(--u));
+}
+
+.sign--numbered .sign__code {
+  left: calc(4.2 * var(--u));
 }
 
 .sign--numbered .sign__name {
@@ -320,8 +330,8 @@
 }
 
 .sign--numbered .sign__ask {
-  left: calc(20 * var(--u));
-  width: calc(36 * var(--u));
+  left: calc(63.5 * var(--u));
+  width: calc(35 * var(--u));
 }
 
 /* Upright: the number and name share the top, as on the main screen, and the code hangs below. */
@@ -378,9 +388,8 @@
 }
 
 .sign--numbered.sign--tall .sign__event {
-  left: calc(59 * var(--u));
   align-items: start;
-  width: calc(37 * var(--u));
+  width: calc(40 * var(--u));
   text-align: left;
 }
 
@@ -397,10 +406,13 @@
   text-align: left;
 }
 
-/* Clear of the handwriting that runs down the left. */
+/* Clear of the handwriting that runs down beside it. */
+.sign--numbered.sign--tall {
+  --code: min(50 * var(--u), 36cqh);
+}
+
 .sign--numbered.sign--tall .sign__code {
-  right: calc(6 * var(--u));
-  left: auto;
+  left: calc(6 * var(--u));
 }
 
 /* --- Paper -------------------------------------------------------------------------------- */

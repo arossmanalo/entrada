@@ -24,11 +24,14 @@ const SETTLE_MS = 2500;
 export function ScriptSet({
   view,
   digits,
+  ending,
   flares,
 }: {
   view: StageView;
   /** Up to four digits to stand on the wall in the title view. */
   digits: string | null;
+  /** The "th" of "50th", or empty. */
+  ending: string;
   /** Goes up by one for each gust of dust. */
   flares: number;
 }) {
@@ -48,11 +51,16 @@ export function ScriptSet({
       {digits ? (
         <div className="wall-number" data-length={digits.length} aria-hidden="true">
           <span className="solid solid--digit wall-number__digits">
-            <SolidLines lines={[digits]} kind="digit" stand="left" />
+            <SolidLines lines={[digits]} kind="digit" stand="right" />
+            {ending ? (
+              <span className="wall-number__ending">
+                <SolidLines lines={[ending]} kind="digit" stand="right" />
+              </span>
+            ) : null}
+            {word ? (
+              <GoldWord key={word} text={word} upright className={`wall-number__word wall-number__word--${word}`} />
+            ) : null}
           </span>
-          {word ? (
-            <GoldWord key={word} text={word} upright className={`wall-number__word wall-number__word--${word}`} />
-          ) : null}
         </div>
       ) : null}
       <WallAir view={view} flares={flares} />

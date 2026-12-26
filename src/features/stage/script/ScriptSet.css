@@ -18,6 +18,10 @@
 /* --- The event's number ------------------------------------------------------------------ */
 
 .wall-number {
+  /* Where it stands: the line under the digits, the space at their right, and how large. */
+  --line: calc(31.6 * var(--u));
+  --aside: calc(2 * var(--u));
+  --scale: 1;
   position: absolute;
   top: 0;
   left: 50%;
@@ -27,44 +31,51 @@
   transition: opacity 500ms var(--ease-out);
 }
 
-.wall-number > * {
-  position: absolute;
-}
-
 .wall-number__digits {
-  --size: calc(46.35 * var(--u));
-  right: calc(46.3 * var(--u));
-  /* The digits stand on one line whatever their size: a little over half way down. */
-  top: calc(31.6 * var(--u) - 0.86 * var(--size));
+  --size: calc(35 * var(--scale) * var(--u));
+  position: absolute;
+  right: var(--aside);
+  top: calc(var(--line) - 0.86 * var(--size));
+  display: flex;
   font-size: var(--size);
   line-height: 1;
   letter-spacing: -0.045em;
   white-space: nowrap;
 }
 
-.wall-number[data-length='1'] .wall-number__digits {
-  right: calc(54 * var(--u));
-}
-
 .wall-number[data-length='3'] .wall-number__digits {
-  --size: calc(30 * var(--u));
+  --size: calc(26 * var(--scale) * var(--u));
 }
 
 .wall-number[data-length='4'] .wall-number__digits {
-  --size: calc(22 * var(--u));
+  --size: calc(20 * var(--scale) * var(--u));
 }
 
+/* Level with the top of the digits. */
+.wall-number__ending {
+  position: relative;
+  top: 0.3em;
+  font-size: 0.36em;
+  letter-spacing: 0.03em;
+}
+
+/* From here on in ems of the digits, so the handwriting keeps its place on them at any size. */
 .wall-number__word {
-  left: calc(4 * var(--u));
-  top: calc(3 * var(--u));
-  font-size: calc(21 * var(--u));
+  position: absolute;
+  left: 0.1em;
+  top: 0.54em;
+  font-size: 0.453em;
+}
+
+.wall-number[data-length='1'] .wall-number__word {
+  left: -0.63em;
 }
 
 /* The family's own handwriting, exactly where it runs on their welcome sign. */
 .wall-number__word--fifty {
-  left: calc(-4.3 * var(--u));
-  top: calc(0.52 * var(--u));
-  font-size: calc(44.79 * var(--u));
+  left: -0.007em;
+  top: 0.196em;
+  font-size: 0.966em;
 }
 
 .wall-number__word--fifty > .gold-word__flat {

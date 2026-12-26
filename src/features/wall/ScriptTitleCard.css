@@ -1,9 +1,9 @@
 /* The arrivals in the Gold script design, placed against the number on the wall behind. */
 .script-title__event {
   position: absolute;
-  left: calc(59 * var(--u));
+  left: calc(4.7 * var(--u));
   top: calc(10.7 * var(--u));
-  width: calc(37.4 * var(--u));
+  width: calc(33 * var(--u));
 }
 
 .script-title h1 {
@@ -72,7 +72,7 @@
 
 .script-title__line {
   position: absolute;
-  left: calc(29 * var(--u));
+  left: calc(4.7 * var(--u));
   top: calc(37.3 * var(--u));
   font-size: calc(2.6 * var(--u));
   font-style: italic;

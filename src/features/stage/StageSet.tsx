@@ -17,6 +17,8 @@ interface Props {
   view?: StageView;
   /** Up to four digits to stand in front of the sun, or on the wall, in the title view. */
   digits?: string | null;
+  /** The "th" of "50th", for the wall. The sun's number stands without it. */
+  ending?: string;
   className?: string;
   children: ReactNode;
 }
@@ -35,7 +37,7 @@ const LEAST_DUST = 0.25;
  * dust. It stays up while the scenes change, and its light glides to where the next scene needs
  * it, so the room never drops back to an empty screen.
  */
-export function StageSet({ theme, view = 'show', digits = null, className, children }: Props) {
+export function StageSet({ theme, view = 'show', digits = null, ending = '', className, children }: Props) {
   const { primary, design } = theme;
   // By colour, not by theme object: each resync brings a new object with the same colours.
   const metal = useMemo(() => {
@@ -80,7 +82,7 @@ export function StageSet({ theme, view = 'show', digits = null, className, child
           <StageLightContext.Provider value={light}>
             <StageDesignContext.Provider value={design}>
               {scripted ? (
-                <ScriptSet view={shown} digits={digits} flares={flares} />
+                <ScriptSet view={shown} digits={digits} ending={ending} flares={flares} />
               ) : (
                 <>
                   <div className="set__flat" aria-hidden="true">

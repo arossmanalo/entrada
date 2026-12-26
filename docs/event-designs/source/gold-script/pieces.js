@@ -12,6 +12,8 @@ const LETTERS = { font: 'Gupter", "Crimson Pro', size: 300, margin: 64, deep: 84
 const SCRIPT = { font: 'Herr Von Muellerhoff', size: 460, margin: 64 };
 
 const CAPITALS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZÑÁÉÍÓÚÜÇ0123456789.,’-&!:()/?+%“”₱';
+/** What "st", "nd", "rd" and "th" are written with, for an event's number at the right of the wall. */
+const ENDINGS = 'dhnrst';
 const NUMBER_WORDS = ['one', 'seven', 'eighteen', 'thirty', 'forty', 'sixty', 'seventy', 'eighty', 'ninety'];
 const UPRIGHT = ['second', 'seconds', 'vote', 'votes', 'question', 'questions', 'bingo', 'correct', 'first', ...NUMBER_WORDS];
 const LEVEL = ['first', 'correct', 'congratulations', 'welcome', 'ask away'];
@@ -117,6 +119,9 @@ function listPieces() {
     for (const character of CAPITALS) {
       pieces.push([`letter-${stand}-${code(character)}`, (passes) => glyph(LETTERS, character, stand, passes)]);
     }
+  }
+  for (const character of ENDINGS) {
+    pieces.push([`digit-right-${code(character)}`, (passes) => glyph(DIGITS, character, 'right', passes)]);
   }
   for (const text of UPRIGHT) pieces.push([`up-${slug(text)}`, (passes) => word(text, true, passes)]);
   for (const text of LEVEL) pieces.push([`word-${slug(text)}`, (passes) => word(text, false, passes)]);

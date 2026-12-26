@@ -7,7 +7,7 @@ import { QrImage } from '../../components/QrImage';
 import { useResource } from '../../hooks/useResource';
 import { QUICK_GAP_MS, useWallPing } from '../../hooks/useWallPing';
 import { checkInUrl } from '../../lib/checkInLink';
-import { eventNumber } from '../../lib/eventNumber';
+import { splitAtNumber } from '../../lib/eventNumber';
 import { ordinal } from '../../lib/ordinal';
 import { shortUrl } from '../../lib/shortUrl';
 import { resolveAnimation } from '../../lib/raffle/animationChoice';
@@ -300,14 +300,14 @@ export function WallView({
   const qrUrl = canShowQr ? checkInUrl(window.location.origin, event.slug, checkInCode) : null;
   const wall = data.data.wall;
   const raffleOnScreen = wall.mode === 'raffle' && raffle !== undefined;
-  const number = eventNumber(event.name);
+  const numbered = splitAtNumber(event.name);
   const onTitle = !raffleOnScreen && (wall.mode === 'welcome' || wall.mode === 'raffle');
-  const view = wallView(wall, raffleOnScreen, number !== null);
+  const view = wallView(wall, raffleOnScreen, numbered !== null);
   // Beside the sun there is a corner free for latecomers to check in from.
   const showJoin = view === 'side' && qrUrl !== null;
 
   return (
-    <StageSet theme={event.theme} view={view} digits={number}>
+    <StageSet theme={event.theme} view={view} digits={numbered?.number} ending={numbered?.ending}>
       {onTitle ? null : <h1 className="visually-hidden">{event.name}</h1>}
       {raffle ? raffle(raffleOnScreen) : null}
       <SceneSwitch sceneKey={raffleOnScreen ? 'raffle' : wallSceneKey(wall)}>
@@ -318,7 +318,7 @@ export function WallView({
                 <TitleCard
                   event={event}
                   logo={logo}
-                  hasNumber={number !== null}
+                  hasNumber={numbered !== null}
                   line={event.theme.line}
                   qrUrl={qrUrl}
                 />

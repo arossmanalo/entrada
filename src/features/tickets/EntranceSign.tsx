@@ -42,7 +42,8 @@ export function EntranceSign({
     <StageSet
       theme={event.theme}
       view={upright ? 'sign-tall' : 'sign'}
-      digits={numbered?.number ?? null}
+      digits={numbered?.number}
+      ending={numbered?.ending}
       className={paper ? 'sign-paper' : undefined}
     >
       <main className={['sign', ...kinds].filter(Boolean).join(' ')}>
