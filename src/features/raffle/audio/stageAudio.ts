@@ -1,6 +1,5 @@
 import type { Cue } from './cues';
 import { createBand, createDesk, type Band } from './instruments';
-import { isSoundWanted } from './soundSetting';
 
 interface Studio {
   context: AudioContext;
@@ -9,6 +8,8 @@ interface Studio {
 
 /** One for the whole page: a browser gives out only a few, and unlocking one does it for all. */
 let studio: Studio | null = null;
+/** Whether the host wants the raffle heard. */
+let wanted = true;
 const listeners = new Set<() => void>();
 
 function openStudio(): Studio | null {
@@ -24,24 +25,27 @@ function openStudio(): Studio | null {
   return studio;
 }
 
-/**
- * Browsers keep a page silent until it is clicked, or opened by a click in the admin. Never in
- * the admin's live preview, which is the main screen again in a frame.
- */
+/** The admin's live preview is the main screen again in a frame, and would play it all twice. */
+const isFramed = () => window.parent !== window;
+
+/** Browsers keep a page silent until it is clicked, or opened by a click in the admin. */
 export function unlockSound(): void {
-  if (!isSoundWanted() || window.parent !== window) return;
+  if (!wanted || isFramed()) return;
   openStudio()
     ?.context.resume()
     .catch((error: unknown) => console.error('The raffle’s sound did not start.', error));
 }
 
-/** Quiet at once, in the middle of a draw too. */
-export function silence(): void {
-  studio?.context.suspend().catch((error: unknown) => console.error('The raffle’s sound did not stop.', error));
+/** Follows the host's switch at once, in the middle of a draw too. */
+export function setSoundWanted(next: boolean): void {
+  wanted = next;
+  if (wanted) unlockSound();
+  else studio?.context.suspend().catch((error: unknown) => console.error('The raffle’s sound did not stop.', error));
 }
 
-export function isSoundOn(): boolean {
-  return studio?.context.state === 'running';
+/** True when the host wants sound and the browser won't allow it yet. */
+export function isSoundBlocked(): boolean {
+  return wanted && studio?.context.state !== 'running';
 }
 
 export function onSoundChange(listener: () => void): () => void {
@@ -62,9 +66,10 @@ const FADE = 0.08;
  * for a draw that is taken off half way. Nothing here can stop the draw itself.
  */
 export function playCues(cues: readonly Cue[], startedAt: number): () => void {
-  unlockSound();
-  const open = studio;
+  // Set up with the sound off too, so it can be turned on half way.
+  const open = isFramed() ? null : openStudio();
   if (!open) return () => {};
+  unlockSound();
   const { context, desk } = open;
   const volume = context.createGain();
   volume.connect(desk);
@@ -75,7 +80,7 @@ export function playCues(cues: readonly Cue[], startedAt: number): () => void {
     const now = (performance.now() - startedAt) / 1000;
     while (waiting[0] && waiting[0].time < now + AHEAD) {
       const cue = waiting.shift();
-      if (!cue || cue.time < now - LATE || context.state !== 'running') continue;
+      if (!cue || cue.time < now - LATE || !wanted || context.state !== 'running') continue;
       band(cue, context.currentTime + Math.max(0, cue.time - now));
     }
     if (waiting.length === 0) clearInterval(timer);

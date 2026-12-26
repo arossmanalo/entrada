@@ -1,0 +1,64 @@
+.raffle-sound {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--s4);
+}
+
+.raffle-sound__switch {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s3);
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-sm);
+  background: none;
+  color: var(--ink-1);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.raffle-sound__switch:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.raffle-sound__track {
+  width: 48px;
+  height: 28px;
+  padding: 3px;
+  border-radius: 14px;
+  background: var(--line-strong);
+}
+
+.raffle-sound__track::before {
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--on-accent);
+  content: '';
+  transition: transform 180ms var(--ease-out);
+}
+
+.raffle-sound__switch[aria-checked='true'] .raffle-sound__track {
+  background: var(--accent);
+}
+
+.raffle-sound__switch[aria-checked='true'] .raffle-sound__track::before {
+  transform: translateX(20px);
+}
+
+.raffle-sound__note {
+  margin: 0;
+  color: var(--warn);
+  font-size: var(--t-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .raffle-sound__track::before {
+    transition: none;
+  }
+}

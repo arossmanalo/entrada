@@ -8,11 +8,11 @@ export const mainScreenTab = (eventId: string) => `entrada-screen-${eventId}`;
 /**
  * Opens the main screen, or goes to it if it is open. A browser only lets a page make sound that
  * was opened by a click from a page of the same site, so it must stay linked to this one: no
- * `noreferrer`. `again` loads an open one anew, which lets it play after it was blocked.
+ * `noreferrer`.
  */
-export function openMainScreen(eventId: string, { again = false } = {}): boolean {
+export function openMainScreen(eventId: string): boolean {
   const open = opened.get(eventId);
-  if (open && !open.closed && !again) {
+  if (open && !open.closed) {
     open.focus();
     return true;
   }

@@ -11,6 +11,7 @@ import { ANIMATION_IDS, isAnimationId } from '../../lib/raffle/animationChoice';
 import { eligibleGuestIds, prizeRemaining } from '../../lib/raffle/eligibility';
 import { drawOnStage, pendingReveals, seededDecoys, type LandedDraw } from '../../lib/raffle/screenReveal';
 import { loadDraws } from '../raffle/animations/DrawStage';
+import { setSoundWanted } from '../raffle/audio/stageAudio';
 import { RevealPlayer } from '../raffle/RevealPlayer';
 import { WinnerCard } from '../raffle/WinnerCard';
 import { SceneSwitch } from '../stage/SceneSwitch';
@@ -74,6 +75,9 @@ export function RaffleScreen({ eventId, slug, onScreen }: { eventId: string; slu
     const timer = setInterval(() => void reload(), RESYNC_MS);
     return () => clearInterval(timer);
   }, [reload]);
+
+  const sound = data.data?.event.raffleSound ?? true;
+  useEffect(() => setSoundWanted(sound), [sound]);
 
   // Fetched ahead of time, so a weak connection can't hold up the first draw.
   useEffect(() => {

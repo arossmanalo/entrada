@@ -27,6 +27,7 @@ export interface EventRow {
   bannerPath: string | null;
   selfCheckinEnabled: boolean;
   excludePreviousWinners: boolean;
+  raffleSound: boolean;
   /** Carried by the venue QR; null until the venue QR migration has run. */
   checkinCode: string | null;
   createdAt: string;
@@ -47,6 +48,8 @@ export function parseEvent(value: unknown): EventRow {
     bannerPath: strOrNull(o, 'banner_path'),
     selfCheckinEnabled: bool(o, 'self_checkin_enabled'),
     excludePreviousWinners: bool(o, 'exclude_previous_winners'),
+    // Absent until migration 0024 has run: the sounds are on then.
+    raffleSound: o.raffle_sound !== false,
     checkinCode: strOrNull(o, 'checkin_code'),
     createdAt: str(o, 'created_at'),
   };

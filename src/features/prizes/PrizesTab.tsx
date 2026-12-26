@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Play, Presentation, Shuffle, Square } from 'lucide-react';
 import { showToast } from '../../components/toast';
 import { Skeleton } from '../../components/Skeleton';
@@ -16,12 +16,14 @@ import { DRAW_SECONDS } from '../../lib/raffle/drawLength';
 import { prizeRemaining } from '../../lib/raffle/eligibility';
 import { playsUntil, type PlayingDraw } from '../../lib/raffle/playingDraw';
 import { useEventContext } from '../events/eventContext';
+import { setSoundWanted } from '../raffle/audio/stageAudio';
 import { MainScreenLink } from '../screen/MainScreenLink';
 import { AddPrizeForm } from './AddPrizeForm';
 import { DrawDialog, type DrawStyle } from './DrawDialog';
 import { PreviewDialog } from './PreviewDialog';
 import { PrizeDialog } from './PrizeDialog';
 import { PrizeItem } from './PrizeItem';
+import { RaffleSoundSwitch } from './RaffleSoundSwitch';
 import { usePlayingDraw } from './usePlayingDraw';
 import './PrizesTab.css';
 
@@ -62,6 +64,9 @@ export function PrizesTab() {
   const [started, setStarted] = useState<PlayingDraw | null>(null);
   const lastAnimation = useRef<AnimationId | null>(null);
   const playing = usePlayingDraw(data.data, started);
+
+  // Preview animations plays in this page, and follows the same switch.
+  useEffect(() => setSoundWanted(event.raffleSound), [event.raffleSound]);
 
   const prizes = useMemo(() => data.data?.prizes ?? [], [data.data]);
   const draws = useMemo(() => data.data?.draws ?? [], [data.data]);
@@ -169,6 +174,7 @@ export function PrizesTab() {
           {playing ? (stopping ? 'Stopping…' : 'Stop draw') : 'Draw'}
         </button>
       </div>
+      <RaffleSoundSwitch />
 
       {data.error ? (
         <div className="notice notice--error" role="alert">
